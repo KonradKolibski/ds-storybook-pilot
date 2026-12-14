@@ -13,7 +13,7 @@ Kolejność: zmienne w Figmie → import w Tokens Studio → push `tokens/tokens
 - Token GitHub wpisuje człowiek, wyłącznie we wtyczce i w sekretach repo. Nigdy w czacie ani w pliku.
 - Nazwy czyści `scripts/normalize-tokens.mjs`. Nie zmieniaj nazw w Tokens Studio, zmieniaj je w Figmie.
 
-## Ustawienia wtyczki (Settings → Sync providers → Add new → GitHub)
+## Ustawienia wtyczki (Settings → Sync providers → Add new sync provider → GitHub)
 
 | Pole | Wartość |
 | --- | --- |
@@ -24,14 +24,14 @@ Kolejność: zmienne w Figmie → import w Tokens Studio → push `tokens/tokens
 | Token storage location | `tokens/tokens.json` |
 | Base URL | puste |
 
-Wtyczka otwiera się ekranem startowym: kliknij „New empty file”, a nie „Load example”. Przykładowe tokeny trafiłyby do repo.
+Wtyczka otwiera się ekranem startowym: kliknij „New empty file”, a nie „Load example”. Przykładowe tokeny trafiłyby do repo. Gdy ktoś kliknie przykład: prawy przycisk na każdym zestawie → Delete.
 
 Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczytałby stare zestawy `core`, `light`, `dark`.
 
 ## Każda zmiana tokenów
 
 1. W Figmie: Tokens Studio → Styles & Variables → Import Variables. „Convert numbers to dimensions” włączone, „Use rem” wyłączone.
-2. Push z opisem zmiany.
+2. Push z opisem zmiany. Okno „Create Pull Request” zamknij, PR otwiera workflow.
 3. Workflow „Figma sync – tokeny” ma być zielony.
 4. W PR porównaj `src/styles/generated/tokens.css`: zmieniło się tylko to, co zmieniono w Figmie.
 
@@ -56,5 +56,4 @@ Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczyta�
 | --- | --- | --- |
 | 2026-12-14 | Nazwy ze spacjami i nawiasami dawały niepoprawny CSS bez błędu | Nazwy czyści skrypt, build przerywa się przy błędnym tokenie |
 | 2026-12-14 | Pusty zestaw `global` z „New empty file” zatrzymałby build | Skrypt pomija puste zestawy, pilnuje tego `npm test` |
-
-Pola i przyciski wtyczki pochodzą z dokumentacji. Po pierwszym prawdziwym eksporcie popraw tu to, co się nie zgadza.
+| 2026-12-14 | Pierwszy prawdziwy eksport (wtyczka 2.13.5, format W3C DTCG) przeszedł bez poprawek | Po imporcie w lewej kolumnie jest 8 kolekcji, a `shadcn colors` ma `shadcn` i `shadcn-dark`. Dopiero wtedy push |
