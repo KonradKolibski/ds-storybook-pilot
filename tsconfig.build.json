@@ -8,5 +8,5 @@
     "rootDir": "src"
   },
   "include": ["src"],
-  "exclude": ["src/**/*.stories.tsx", "src/components/PlaceholderIcon.tsx", "src/components/StateTable.tsx"]
+  "exclude": ["src/**/*.stories.tsx", "src/components/storyKit.tsx"]
 }

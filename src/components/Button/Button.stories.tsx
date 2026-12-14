@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { PlaceholderIcon } from '../PlaceholderIcon';
-import { StateTable, statesParameters } from '../StateTable';
+import { codeExample, placeholderIcon, stateTable, statesParameters } from '../storyKit';
 import { Button } from './Button';
 
 const variants = ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const;
@@ -30,6 +29,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Variants: Story = {
+  parameters: codeExample(...variants.map((variant) => `<Button variant="${variant}">Label</Button>`)),
   render: (args) => (
     <div className="flex flex-wrap gap-md">
       {variants.map((variant) => (
@@ -42,41 +42,52 @@ export const Variants: Story = {
 };
 
 export const Sizes: Story = {
-  render: (args) => (
-    <StateTable rows={variants} states={sizes.map((size) => ({ name: size, props: { size } }))}>
-      {(variant, props) => <Button {...args} {...props} variant={variant} />}
-    </StateTable>
-  ),
+  parameters: codeExample(...sizes.map((size) => `<Button size="${size}">Label</Button>`)),
+  render: (args) =>
+    stateTable({
+      rows: variants,
+      states: sizes.map((size) => ({ name: size, props: { size } })),
+      render: (variant, props) => <Button {...args} {...props} variant={variant} />,
+    }),
 };
 
 /** Hover i Focus są tu włączone na stałe. Invalid ustawia `aria-invalid`. */
 export const States: Story = {
-  parameters: statesParameters,
-  render: (args) => (
-    <StateTable
-      rows={variants}
-      states={[
+  parameters: {
+    ...statesParameters,
+    ...codeExample(
+      '// Hover i Focus działają same, bez propsów.',
+      '<Button aria-invalid>Label</Button>',
+      '<Button disabled>Label</Button>',
+    ),
+  },
+  render: (args) =>
+    stateTable({
+      rows: variants,
+      states: [
         { name: 'Default' },
         { name: 'Hover', pseudo: 'hover' },
         { name: 'Focus', pseudo: 'focus' },
         { name: 'Invalid', props: { 'aria-invalid': true } },
         { name: 'Invalid + Focus', pseudo: 'focus', props: { 'aria-invalid': true } },
         { name: 'Disabled', props: { disabled: true } },
-      ]}
-    >
-      {(variant, props) => <Button {...args} {...props} variant={variant} />}
-    </StateTable>
-  ),
+      ],
+      render: (variant, props) => <Button {...args} {...props} variant={variant} />,
+    }),
 };
 
 export const WithIcon: Story = {
+  parameters: codeExample(
+    '<Button variant="outline" leftIcon={<Icon />}>Label</Button>',
+    '<Button variant="outline" rightIcon={<Icon />}>Label</Button>',
+  ),
   args: { variant: 'outline' },
   render: (args) => (
     <div className="flex flex-wrap gap-md">
-      <Button {...args} leftIcon={<PlaceholderIcon />}>
+      <Button {...args} leftIcon={placeholderIcon}>
         Left icon
       </Button>
-      <Button {...args} rightIcon={<PlaceholderIcon />}>
+      <Button {...args} rightIcon={placeholderIcon}>
         Right icon
       </Button>
     </div>

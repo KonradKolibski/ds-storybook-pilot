@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { PlaceholderIcon } from '../PlaceholderIcon';
-import { StateTable, statesParameters } from '../StateTable';
+import { codeExample, placeholderIcon, stateTable, statesParameters } from '../storyKit';
 import { Badge } from './Badge';
 
 const variants = [
@@ -37,6 +36,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Variants: Story = {
+  parameters: codeExample(...variants.map((variant) => `<Badge variant="${variant}">Label</Badge>`)),
   render: (args) => (
     <div className="flex flex-wrap gap-md">
       {variants.map((variant) => (
@@ -50,21 +50,26 @@ export const Variants: Story = {
 
 /** Focus jest tu włączony na stałe. W aplikacji działa, gdy odznaka ma `tabIndex`. */
 export const States: Story = {
-  parameters: statesParameters,
-  render: (args) => (
-    <StateTable rows={variants} states={[{ name: 'Default' }, { name: 'Focus', pseudo: 'focus' }]}>
-      {(variant) => <Badge {...args} variant={variant} tabIndex={0} />}
-    </StateTable>
-  ),
+  parameters: {
+    ...statesParameters,
+    ...codeExample('// Focus działa sam, gdy odznaka ma tabIndex.', '<Badge tabIndex={0}>Label</Badge>'),
+  },
+  render: (args) =>
+    stateTable({
+      rows: variants,
+      states: [{ name: 'Default' }, { name: 'Focus', pseudo: 'focus' }],
+      render: (variant) => <Badge {...args} variant={variant} tabIndex={0} />,
+    }),
 };
 
 export const WithIcon: Story = {
+  parameters: codeExample('<Badge leftIcon={<Icon />}>Label</Badge>', '<Badge rightIcon={<Icon />}>Label</Badge>'),
   render: (args) => (
     <div className="flex flex-wrap gap-md">
-      <Badge {...args} leftIcon={<PlaceholderIcon />}>
+      <Badge {...args} leftIcon={placeholderIcon}>
         Left icon
       </Badge>
-      <Badge {...args} rightIcon={<PlaceholderIcon />}>
+      <Badge {...args} rightIcon={placeholderIcon}>
         Right icon
       </Badge>
     </div>
