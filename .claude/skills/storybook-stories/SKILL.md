@@ -1,0 +1,86 @@
+---
+name: storybook-stories
+description: Reguły pisania stories dla komponentów design systemu, z listą kontrolną stanów (Hover, Focus, Disabled, Invalid), wariantów, rozmiarów i trybu dark. Używaj zawsze, gdy dodajesz albo zmieniasz komponent lub plik *.stories.tsx, także w trakcie /sync-component, oraz gdy ktoś mówi, że w Storybooku czegoś brakuje.
+---
+
+# Stories komponentu
+
+Cel: designer widzi w Storybooku każdy wariant i każdy stan z Figmy bez klikania, najeżdżania i klawisza Tab.
+
+## Układ
+
+Jedno story odpowiada na jedno pytanie. Warianty, rozmiary i stany nie mają osobnych pozycji na liście.
+Każdy komponent ma te stories, w tej kolejności, jeśli dana rzecz go dotyczy:
+
+| Story | Co pokazuje | Kiedy |
+| --- | --- | --- |
+| Docs | opis, przykłady, lista propsów | zawsze, tworzy się samo |
+| `Default` | jeden komponent z panelem Controls | zawsze |
+| `Variants` | wszystkie warianty, nazwa wariantu jako treść | jest prop `variant` |
+| `Sizes` | tabela rozmiarów | jest prop `size` |
+| `States` | tabela stanów: Hover, Focus, Invalid, Disabled i ich połączenia | zawsze |
+| `WithIcon` | ikona z lewej i z prawej | są propsy ikon |
+| `Loading` | spinner | jest prop `loading` |
+
+Dodatkowe story tylko wtedy, gdy komponent ma coś, czego ta tabela nie obejmuje (np. otwarte menu).
+
+## Kroki
+
+1. **Spisz z Figmy wszystkie właściwości zestawu** (`get_metadata`): warianty, rozmiary, stany i ich połączenia, ikony, loading.
+2. **Napisz stories** według układu. Wzór: `src/components/Button/Button.stories.tsx`.
+3. **Uruchom `npm test`.** `scripts/stories.test.mjs` porównuje propsy i stany w kodzie komponentu ze stories.
+4. **Obejrzyj Docs i `States`** w przeglądarce, w light i dark, obok zrzutu z Figmy.
+5. **Porównaj listę z kroku 1 ze stories.** Czego świadomie nie ma, wypisz w PR.
+
+## Lista kontrolna
+
+- [ ] Każda wartość wariantu, rozmiaru i stanu z Figmy jest widoczna w którymś story.
+- [ ] Połączenia stanów z Figmy są w `States` (np. Invalid + Focus, Checked + Disabled).
+- [ ] Zestawienia mają podpisy: `StateTable` albo nazwa wariantu jako treść.
+- [ ] Nad `meta` jest komentarz `/** … */`: jedno zdanie, do czego służy komponent, i link do node'a w Figmie z `figma-map.json`. To jest opis na stronie Docs.
+- [ ] Propsy, których nazwa nie wystarcza, mają komentarz `/** … */` w typie. Trafia on do tabeli w Docs.
+- [ ] `args` w `meta` ustawia domyślne wartości propsów, żeby panel Controls od razu je pokazywał.
+- [ ] Kontrolka bez widocznego tekstu ma `aria-label`.
+
+## Jak pokazać Hover i Focus
+
+Stany włącza na stałe `storybook-addon-pseudo-states`. Nie dodawaj do komponentu propsów typu `state="hover"`.
+
+```tsx
+import { StateTable, statesParameters } from '../StateTable';
+
+export const States: Story = {
+  parameters: statesParameters, // bez tego kolumny z `pseudo` wyglądają jak Default
+  render: (args) => (
+    <StateTable
+      rows={variants}
+      states={[
+        { name: 'Default' },
+        { name: 'Hover', pseudo: 'hover' },
+        { name: 'Focus', pseudo: 'focus' },
+        { name: 'Disabled', props: { disabled: true } },
+      ]}
+    >
+      {(variant, props) => <Button {...args} {...props} variant={variant} />}
+    </StateTable>
+  ),
+};
+```
+
+W komponencie focus stylujemy przez `focus-visible:`, nie `focus:`. Tabela pokazuje tylko wygląd. Działanie klawisza Tab sprawdź na story `Default`.
+
+## Dopisywanie reguł
+
+Gdy w Storybooku czegoś zabrakło albo coś było nieczytelne:
+
+1. Popraw stories.
+2. Dopisz regułę do listy kontrolnej.
+3. Jeśli da się ją sprawdzić automatycznie, dodaj ją do `scripts/stories.test.mjs`.
+4. Dopisz wiersz poniżej.
+
+| Data | Co umknęło | Reguła |
+| --- | --- | --- |
+| 2026-12-14 | Hover i Focus były widoczne dopiero po najechaniu albo po Tab | Wszystkie stany są w tabeli `States` |
+| 2026-12-14 | Zestawienie `Matrix` nie miało podpisów, nie było wiadomo, co jest czym | Zestawienia tylko przez `StateTable` z nazwami wierszy i kolumn |
+| 2026-12-14 | Osobne story na każdy wariant i stan dało 20 pozycji dla samego Buttona | Układ powyżej: jedno story na pytanie, plus strona Docs |
+| 2026-12-14 | Podgląd na stronie Docs miał białe tło w trybie dark | Tło podglądu z tokenów w `.storybook/preview.css`, Docs sprawdzamy też w dark |

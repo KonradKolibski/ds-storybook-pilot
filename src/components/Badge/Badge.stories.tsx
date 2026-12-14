@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { PlaceholderIcon } from '../PlaceholderIcon';
+import { StateTable, statesParameters } from '../StateTable';
 import { Badge } from './Badge';
 
 const variants = [
@@ -13,43 +14,61 @@ const variants = [
   'info',
 ] as const;
 
+/**
+ * Krótka etykieta statusu albo kategorii.
+ *
+ * [Komponent w Figmie](https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=1953-31170)
+ */
 const meta = {
   title: 'Components/Badge',
   component: Badge,
-  args: { children: 'Label' },
+  args: { children: 'Label', variant: 'primary', loading: false },
   argTypes: {
     variant: { control: 'select', options: variants },
     leftIcon: { control: false },
     rightIcon: { control: false },
-  },
-  parameters: {
-    design: { type: 'figma', url: 'https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=1953-31170' },
   },
 } satisfies Meta<typeof Badge>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = { args: { variant: 'primary' } };
-export const Secondary: Story = { args: { variant: 'secondary' } };
-export const Outline: Story = { args: { variant: 'outline' } };
-export const Ghost: Story = { args: { variant: 'ghost' } };
-export const Destructive: Story = { args: { variant: 'destructive' } };
-export const Success: Story = { args: { variant: 'success' } };
-export const Warning: Story = { args: { variant: 'warning' } };
-export const Info: Story = { args: { variant: 'info' } };
+/** Zmieniaj wariant i treść w panelu Controls. */
+export const Default: Story = {};
 
-export const LeftIcon: Story = { args: { leftIcon: <PlaceholderIcon /> } };
-export const RightIcon: Story = { args: { rightIcon: <PlaceholderIcon /> } };
-export const WithSpinner: Story = { args: { loading: true } };
-
-/** Zestawienie do porównania z Figmą. Tab pokazuje stan Focus. */
-export const Matrix: Story = {
+export const Variants: Story = {
   render: (args) => (
-    <div className="flex gap-xl">
+    <div className="flex flex-wrap gap-md">
       {variants.map((variant) => (
-        <Badge key={variant} {...args} variant={variant} tabIndex={0} />
+        <Badge key={variant} {...args} variant={variant}>
+          {variant}
+        </Badge>
       ))}
     </div>
   ),
 };
+
+/** Focus jest tu włączony na stałe. W aplikacji działa, gdy odznaka ma `tabIndex`. */
+export const States: Story = {
+  parameters: statesParameters,
+  render: (args) => (
+    <StateTable rows={variants} states={[{ name: 'Default' }, { name: 'Focus', pseudo: 'focus' }]}>
+      {(variant) => <Badge {...args} variant={variant} tabIndex={0} />}
+    </StateTable>
+  ),
+};
+
+export const WithIcon: Story = {
+  render: (args) => (
+    <div className="flex flex-wrap gap-md">
+      <Badge {...args} leftIcon={<PlaceholderIcon />}>
+        Left icon
+      </Badge>
+      <Badge {...args} rightIcon={<PlaceholderIcon />}>
+        Right icon
+      </Badge>
+    </div>
+  ),
+};
+
+export const Loading: Story = { args: { loading: true } };

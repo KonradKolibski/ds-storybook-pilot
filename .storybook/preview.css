@@ -10,3 +10,9 @@ body {
   background: var(--ds-color-background);
   color: var(--ds-color-foreground);
 }
+
+/* Podgląd na stronie Docs ma własne białe tło, więc bez tego tryb dark byłby nieczytelny. */
+.sbdocs .docs-story {
+  background: var(--ds-color-background);
+  color: var(--ds-color-foreground);
+}

@@ -1,40 +1,51 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { StateTable, statesParameters } from '../StateTable';
 import { Switch } from './Switch';
 
+const sizes = ['sm', 'md'] as const;
+const values = ['unchecked', 'checked'] as const;
+
+/**
+ * Włącza albo wyłącza jedno ustawienie. Zmiana działa od razu, bez przycisku „Zapisz”.
+ *
+ * [Komponent w Figmie](https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=1953-13000)
+ */
 const meta = {
   title: 'Components/Switch',
   component: Switch,
-  args: { 'aria-label': 'Ukryj niedostępne' },
+  args: { 'aria-label': 'Ukryj niedostępne', size: 'md', disabled: false },
   argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'md'] },
-  },
-  parameters: {
-    design: { type: 'figma', url: 'https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=1953-13000' },
+    size: { control: 'inline-radio', options: sizes },
   },
 } satisfies Meta<typeof Switch>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Unchecked: Story = {};
-export const Checked: Story = { args: { defaultChecked: true } };
-export const UncheckedDisabled: Story = { args: { disabled: true } };
-export const CheckedDisabled: Story = { args: { defaultChecked: true, disabled: true } };
+/** Zmieniaj rozmiar i stan w panelu Controls. */
+export const Default: Story = {};
 
-export const SmallUnchecked: Story = { args: { size: 'sm' } };
-export const SmallChecked: Story = { args: { size: 'sm', defaultChecked: true } };
-export const SmallUncheckedDisabled: Story = { args: { size: 'sm', disabled: true } };
-export const SmallCheckedDisabled: Story = { args: { size: 'sm', defaultChecked: true, disabled: true } };
-
-/** Zestawienie do porównania z Figmą. Tab pokazuje stan Focus. */
-export const Matrix: Story = {
+export const Sizes: Story = {
   render: (args) => (
-    <div className="inline-grid grid-cols-4 gap-5xl">
-      {(['md', 'sm'] as const).flatMap((size) =>
-        [{}, { defaultChecked: true }, { disabled: true }, { defaultChecked: true, disabled: true }].map((state, i) => (
-          <Switch key={`${size}-${i}`} {...args} {...state} size={size} />
-        )),
-      )}
-    </div>
+    <StateTable rows={values} states={sizes.map((size) => ({ name: size, props: { size } }))}>
+      {(value, props) => <Switch {...args} {...props} defaultChecked={value === 'checked'} />}
+    </StateTable>
+  ),
+};
+
+/** Focus jest tu włączony na stałe. */
+export const States: Story = {
+  parameters: statesParameters,
+  render: (args) => (
+    <StateTable
+      rows={values}
+      states={[
+        { name: 'Default' },
+        { name: 'Focus', pseudo: 'focus' },
+        { name: 'Disabled', props: { disabled: true } },
+      ]}
+    >
+      {(value, props) => <Switch {...args} {...props} defaultChecked={value === 'checked'} />}
+    </StateTable>
   ),
 };
