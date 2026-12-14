@@ -1,0 +1,9 @@
+node_modules/
+dist/
+storybook-static/
+*.log
+.env
+.env.*
+worker/.wrangler/
+worker/node_modules/
+.claude/settings.local.json

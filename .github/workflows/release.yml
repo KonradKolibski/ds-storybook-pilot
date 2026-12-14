@@ -1,0 +1,76 @@
+# Wydanie raz dziennie (Changesets).
+# - push do main: Changesets otwiera albo aktualizuje PR „Version Packages”.
+# - codziennie o 06:00 UTC (albo ręcznie, np. hotfix): merge PR „Version Packages”,
+#   publikacja paczki do GitHub Packages, GitHub Release i deploy Storybooka na Pages.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge PR „Version Packages” (raz dziennie albo ręcznie)
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh pr list --head changeset-release/main --base main --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr merge "$pr" --squash --delete-branch
+            git fetch origin main
+            git checkout main
+            git reset --hard origin/main
+          else
+            echo "Brak PR „Version Packages”: nic do wydania."
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@konradkolibski'
+
+      - run: npm ci
+
+      - name: Changesets
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          title: Version Packages
+          commit: 'chore(release): wersja paczki'
+          version: npx changeset version
+          publish: npm run release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+
+  storybook:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: ./.github/workflows/storybook-pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

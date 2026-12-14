@@ -1,0 +1,44 @@
+# CI dla każdego PR (wersja 1: bez bramek, tylko podstawowe kontrole).
+# Artefakt storybook-static służy designerowi do review wyglądu.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tokeny są aktualne względem tokens.json
+        run: |
+          npm run tokens
+          git diff --exit-code src/styles/generated || {
+            echo "::error::src/styles/generated nie zgadza się z tokens/tokens.json. Uruchom npm run tokens i zacommituj wynik."
+            exit 1
+          }
+
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run build-storybook
+
+      - name: Podgląd Storybooka do review
+        uses: actions/upload-artifact@v4
+        with:
+          name: storybook-static
+          path: storybook-static
+          retention-days: 14

@@ -1,0 +1,10 @@
+name = "figma-library-publish"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+GITHUB_REPO = "KonradKolibski/ds-storybook-pilot"
+
+# Sekrety ustawiasz komendami (nie wpisuj ich tutaj):
+#   npx wrangler secret put FIGMA_PASSCODE
+#   npx wrangler secret put GITHUB_TOKEN

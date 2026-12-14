@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow Figma do Storybooka</title>
+<meta name="claude:search" content="Schemat blokowy procesu: zmiana komponentu lub tokenów w Figmie trafia automatycznie do repozytorium design systemu, Storybooka i czterech aplikacji. Różowe bloki oznaczają kroki wymagające ręcznej akcji, niebieskie dzieją się automatycznie. Dwie zakładki porównują wersję z ręcznym review i wersję z automatycznymi bramkami wizualnymi i kodu. Przypomina flowchart procesu CI/CD z rozgałęzieniami i decyzjami.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical process diagram for a design + dev team
+   IDEA an atlas plate of a route: one path through stations, manual stops marked in signal pink
+   PICTURE the full flowchart, Figma at the top, 4 apps at the bottom, branches for tokens vs structure
+   COLOUR deep sea ground, sky for automatic steps, signal pink for manual steps, white for decisions
+   TYPE Hanken Grotesk 300 large titles + Hanken Grotesk text
+   LAYOUT laptop: title with figures on the right, flow left, sticky list of manual steps right; phone: one column */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--line:#5a86ad;--sky:#8fd3ff;--pink:#ff5c8a;--ink:#fff;--mute:#b6cbe0;--dark:#0a2540}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lede{margin:0;color:var(--mute);max-width:60ch}
+.lede b.m{color:var(--pink)}
+.lede b.a{color:var(--sky)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--line);padding-top:14px}
+.figs div{font-size:13px;color:var(--mute);line-height:1.3}
+.figs strong{display:block;font-size:clamp(30px,3.4vw,40px);font-weight:300;line-height:1.1;color:var(--ink);white-space:nowrap}
+.figs .m strong{color:var(--pink)}
+.figs .a strong{color:var(--sky)}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:40px;align-items:start}
+.phase{margin:0 0 4px}
+.ph-t{font-size:15px;font-weight:700;margin:0 0 10px;padding-top:10px;border-top:1px solid var(--line);color:var(--mute)}
+.blk{border-radius:10px;padding:11px 14px 12px;border:1.5px solid var(--sky);background:var(--panel)}
+.blk .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
+.who{font-size:13px;color:var(--mute)}
+.badge{font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:rgba(143,211,255,.16);color:var(--sky);white-space:nowrap}
+.blk h4{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+.blk p{margin:3px 0 0;font-size:14px;color:var(--mute)}
+.blk code{font-size:13px;background:rgba(255,255,255,.1);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+.blk .t{white-space:nowrap;font-weight:600}
+.blk.m{background:var(--pink);border-color:var(--pink);color:var(--dark)}
+.blk.m .who,.blk.m p{color:rgba(10,37,64,.82)}
+.blk.m .badge{background:var(--dark);color:var(--pink)}
+.blk.m code{background:rgba(10,37,64,.14)}
+.blk.goal{border-color:var(--ink);box-shadow:0 0 0 4px rgba(255,255,255,.14)}
+.blk.goal .badge.g{background:var(--ink);color:var(--dark);margin-left:6px}
+.dec{border:1.5px dashed var(--ink);border-radius:10px;padding:10px 14px}
+.dec h4{margin:0;font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.dec h4::before{content:"";flex:none;width:11px;height:11px;border:2px solid var(--ink);transform:rotate(45deg)}
+.dec p{margin:3px 0 0 21px;font-size:14px;color:var(--mute)}
+.dec p b{color:var(--ink)}
+.end{border-radius:99px;background:var(--ink);color:var(--dark);text-align:center;font-weight:700;padding:10px 16px}
+.ar{position:relative;height:30px}
+.ar::before{content:"";position:absolute;left:50%;top:0;bottom:7px;border-left:2px solid var(--line)}
+.ar::after{content:"";position:absolute;left:calc(50% - 5px);bottom:0;border:5px solid transparent;border-top:8px solid var(--line);border-bottom:0}
+.ar span{position:absolute;left:calc(50% + 12px);top:50%;transform:translateY(-50%);font-size:13px;color:var(--mute);white-space:nowrap}
+.paths{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.col{display:flex;flex-direction:column}
+.ph{font-size:15px;font-weight:700;color:var(--sky);margin:0}
+.ph+small{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+.tail{flex:1;min-height:12px;position:relative}
+.tail::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid var(--line)}
+.split,.merge{position:relative;height:40px}
+.split i,.merge i{position:absolute;display:block}
+.split .s,.merge .s{left:50%;border-left:2px solid var(--line)}
+.split .s{top:0;height:14px}
+.merge .s{top:14px;bottom:7px}
+.split .h,.merge .h{top:14px;left:calc(25% - 6px);right:calc(25% - 6px);border-top:2px solid var(--line)}
+.split .l,.split .r{top:14px;bottom:7px;border-left:2px solid var(--line)}
+.merge .l,.merge .r{top:0;height:14px;border-left:2px solid var(--line)}
+.l{left:calc(25% - 6px)}
+.r{left:calc(75% + 6px)}
+.split .l::after,.split .r::after,.merge .s::after{content:"";position:absolute;left:-6px;bottom:-7px;border:5px solid transparent;border-top:8px solid var(--line);border-bottom:0}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0}
+.mob{display:none}
+.note.sync{border:1.5px solid var(--sky);border-radius:10px;padding:9px 14px;margin:0;color:var(--ink);font-size:14px}
+.note.sync code{font-size:13px;background:rgba(255,255,255,.1);padding:0 4px;border-radius:4px}
+.note.rel{margin:8px 0 0;text-align:left;font-size:13px}
+aside{position:sticky;top:20px}
+aside h2{font-size:22px;font-weight:600;line-height:1.2;margin:0 0 4px}
+aside .sub{font-size:14px;color:var(--mute);margin:0 0 12px}
+.list{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--line)}
+.list li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
+.list li::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--pink);transform:translateY(1px)}
+.list b{display:block;font-size:15px}
+.list span{color:var(--mute)}
+.list em{font-style:normal;white-space:nowrap;font-weight:600}
+.per{display:grid;gap:8px;margin-bottom:24px}
+.per div{background:var(--panel);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--mute)}
+.per strong{color:var(--ink);font-size:15px;display:block}
+.fine{font-size:13px;color:var(--mute);margin:0 0 8px}
+body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tabs button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button:hover{border-color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--dark);border-color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.vlede{margin:0 0 12px;font-size:15px;color:var(--mute)}
+.gates{border:1.5px solid var(--line);border-radius:12px;padding:10px}
+.gates>p{font-size:13px;color:var(--mute);margin:0 0 8px 4px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g3 .blk h4{font-size:15px}
+.list li.x::before{background:transparent;border:2px solid var(--pink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:-4px 0 12px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--pink);margin-right:6px}
+.key span.x::before{background:transparent;border:2px solid var(--pink);box-sizing:border-box}
+@media(max-width:980px){main .wrap{grid-template-columns:minmax(0,1fr)}aside{position:static}header .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.g3{grid-template-columns:minmax(0,1fr)}.paths{grid-template-columns:minmax(0,1fr);gap:0}.split,.merge,.tail{display:none}.mob{display:block}.col+.col{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}.figs strong{font-size:28px}}
+</style>
+</head>
+<body data-v="1">
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Zmiana w Figmie → Storybook → 4 aplikacje</h1>
+   <p class="lede"><b class="m">Różowe bloki</b> wymagają człowieka. <b class="a">Niebieskie</b> dzieją się same. Białe z rombem to decyzje.</p>
+   <div class="tabs" role="tablist" aria-label="Wersje flow">
+    <button type="button" role="tab" id="t1" data-v="1" aria-selected="true" aria-controls="panel">Wersja 1: review ręczny</button>
+    <button type="button" role="tab" id="t2" data-v="2" aria-selected="false" aria-controls="panel" tabindex="-1">Wersja 2: automatyczne bramki</button>
+   </div>
+  </div>
+  <div>
+   <p class="vlede v1">Każda zmiana przechodzi przez ręczny review w repo design systemu.</p>
+   <p class="vlede v2">Bramki w PR sprawdzają wygląd i kod. Człowiek wchodzi tylko przy czerwonej bramce albo zmianie major.</p>
+   <div class="figs v1">
+    <div class="m"><strong>6</strong>ręcznych kroków w całym flow</div>
+    <div class="a"><strong>12</strong>kroków automatycznych</div>
+    <div><strong>10–20 min</strong>pracy ręcznej na zmianę w repo DS</div>
+   </div>
+   <div class="figs v2">
+    <div class="m"><strong>4 + 2</strong>ręczne kroki zawsze + tylko w wyjątkach</div>
+    <div class="a"><strong>16</strong>kroków automatycznych</div>
+    <div><strong>1–2 min</strong>pracy ręcznej na typową zmianę</div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="band" style="padding-top:0">
+ <div class="wrap">
+  <div class="flow" role="img" aria-label="Schemat: designer zmienia Figmę, zmiana idzie ścieżką tokenów albo ścieżką komponentu, łączy się w review PR, potem automatyczne wydanie, Storybook i PR w czterech aplikacjach.">
+
+   <section class="phase">
+    <h3 class="ph-t">W Figmie</h3>
+    <div class="blk m"><div class="top"><span class="who">Designer · Figma</span><span class="badge">Ręcznie</span></div>
+     <h4>Zmiana komponentu lub zmiennych w bibliotece DS</h4></div>
+    <div class="ar"></div>
+    <div class="dec"><h4>Co się zmieniło?</h4><p>Często oba naraz. Wtedy obie ścieżki, zawsze w kolejności: <b>najpierw push tokenów, potem Publish</b>.</p></div>
+   </section>
+
+   <div class="split" aria-hidden="true"><i class="s"></i><i class="h"></i><i class="l"></i><i class="r"></i></div>
+   <div class="ar mob"></div>
+
+   <div class="paths">
+    <div class="col">
+     <p class="ph">Ścieżka A: tylko wartości tokenów</p><small>kolor, typografia, spacing, radius</small>
+     <div class="blk m"><div class="top"><span class="who">Designer · Tokens Studio</span><span class="badge">Ręcznie</span></div>
+      <h4>Push tokenów do GitHuba</h4><p>Jeden przycisk w pluginie, commit <code>tokens.json</code> na branch <code>figma-sync</code>. <span class="t">ok. 30 s</span></p></div>
+     <div class="ar"><span>commit</span></div>
+     <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
+      <h4>Style Dictionary buduje tokeny</h4><p><code>tokens.json</code> → <code>tokens.css</code> (+ theme Tailwinda, jeśli jest)</p></div>
+     <div class="ar"></div>
+     <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
+      <h4>PR „Figma sync” + changeset patch</h4><p>Otwiera PR z <code>figma-sync</code> albo dopisuje do już otwartego.</p></div>
+     <div class="tail"></div>
+    </div>
+
+    <div class="col">
+     <p class="ph">Ścieżka B: struktura komponentu</p><small>nowy wariant, prop, stan, układ</small>
+     <div class="blk m"><div class="top"><span class="who">Designer · Figma</span><span class="badge">Ręcznie</span></div>
+      <h4>Publish biblioteki z opisem zmiany</h4><p>Opis trafia potem do issue i changelogu. <span class="t">ok. 1 min</span></p></div>
+     <div class="ar"><span>LIBRARY_PUBLISH</span></div>
+     <div class="blk"><div class="top"><span class="who">Webhook Figmy → Worker</span><span class="badge">Automat</span></div>
+      <h4>Lista zmienionych komponentów do GitHuba</h4><p><code>repository_dispatch</code></p></div>
+     <div class="ar"></div>
+     <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
+      <h4>Issue „Zmieniono: Button” + ping na Slacku</h4><p>Z linkiem do node'a w Figmie, przypisane do dev DS.</p></div>
+     <div class="ar"></div>
+     <div class="blk m"><div class="top"><span class="who">Developer DS · Claude Code</span><span class="badge">Ręcznie</span></div>
+      <h4>Uruchamia <code>/sync-component &lt;link&gt;</code></h4><p>Jedna komenda, potem czekanie. <span class="t">1 min + 5–10 min</span></p></div>
+     <div class="ar"></div>
+     <div class="blk"><div class="top"><span class="who">Claude Code + Figma MCP</span><span class="badge">Automat</span></div>
+      <h4>Agent aktualizuje komponent, story i changeset</h4><p>Czyta projekt przez MCP, plik znajduje w <code>figma-map.json</code>, proponuje typ wersji. Commit na <code>figma-sync</code>: dopisuje do otwartego PR „Figma sync” albo go otwiera.</p></div>
+     <div class="tail"></div>
+    </div>
+   </div>
+
+   <div class="merge" aria-hidden="true"><i class="l"></i><i class="r"></i><i class="h"></i><i class="s"></i></div>
+   <div class="ar mob"></div>
+   <p class="note sync">Obie ścieżki trafiają do <b>jednego PR „Figma sync”</b> (branch <code>figma-sync</code>), więc zmiana tokenów i komponentu naraz to jeden review.</p>
+   <div class="ar"></div>
+
+   <section class="phase v1">
+    <h3 class="ph-t">Repo design systemu</h3>
+    <div class="blk"><div class="top"><span class="who">CI</span><span class="badge">Automat</span></div>
+     <h4>Testy, build Storybooka, testy wizualne</h4><p>Podgląd zmian przed i po prosto w PR (np. Chromatic).</p></div>
+    <div class="ar"></div>
+    <div class="blk m"><div class="top"><span class="who">Developer DS + Designer</span><span class="badge">Ręcznie</span></div>
+     <h4>Review PR</h4><p>Developer sprawdza kod, designer wygląd w podglądzie. <span class="t">5–15 min</span></p></div>
+    <div class="ar"></div>
+    <div class="dec"><h4>Zgadza się z Figmą?</h4><p><b>Nie:</b> komentarz w PR, ponowne <code>/sync-component</code> albo ręczna poprawka, wraca do CI ↺</p></div>
+    <div class="ar"><span>Tak: merge</span></div>
+   </section>
+
+   <section class="phase v2">
+    <h3 class="ph-t">Repo design systemu</h3>
+    <div class="blk"><div class="top"><span class="who">CI</span><span class="badge">Automat</span></div>
+     <h4>Testy i build Storybooka</h4></div>
+    <div class="ar"></div>
+    <div class="gates">
+     <p>Bramki w PR, działają równolegle</p>
+     <div class="g3">
+      <div class="blk"><div class="top"><span class="who">uiMatch + Chromatic</span><span class="badge">Automat</span></div>
+       <h4>Wygląd: Figma ↔ Storybook</h4><p>Zgodność z Figmą ≥ 95/100, plus regresje w innych komponentach.</p></div>
+      <div class="blk"><div class="top"><span class="who">TS, ESLint, Stylelint, axe</span><span class="badge">Automat</span></div>
+       <h4>Kod: reguły i kontrakt</h4><p>Tylko tokeny, dostępność, propsy w kodzie = warianty w Figmie.</p></div>
+      <div class="blk"><div class="top"><span class="who">Claude Code (drugi agent)</span><span class="badge">Automat</span></div>
+       <h4>AI review kodu i wyglądu</h4><p>Konkretne różnice jako komentarze w PR.</p></div>
+     </div>
+    </div>
+    <div class="ar"></div>
+    <div class="dec"><h4>Wynik bramek i typ zmiany?</h4></div>
+   </section>
+
+   <div class="split v2" aria-hidden="true"><i class="s"></i><i class="h"></i><i class="l"></i><i class="r"></i></div>
+   <div class="ar mob v2"></div>
+
+   <div class="paths v2">
+    <div class="col">
+     <p class="ph">Zielone + patch lub minor</p><small>typowa zmiana</small>
+     <div class="blk"><div class="top"><span class="who">GitHub</span><span class="badge">Automat</span></div>
+      <h4>Auto-merge w repo DS</h4><p>Bez udziału człowieka.</p></div>
+     <div class="tail"></div>
+    </div>
+    <div class="col">
+     <p class="ph">Czerwona bramka albo major</p><small>wyjątek</small>
+     <div class="blk m"><div class="top"><span class="who">Developer DS + Designer</span><span class="badge">Ręcznie</span></div>
+      <h4>Review z raportem różnic</h4><p>Raport mówi, co nie przeszło. Poprawka przez <code>/sync-component</code> albo ręcznie, wraca do CI ↺ <span class="t">5–15 min</span></p></div>
+     <div class="tail"></div>
+    </div>
+   </div>
+
+   <div class="merge v2" aria-hidden="true"><i class="l"></i><i class="r"></i><i class="h"></i><i class="s"></i></div>
+   <div class="ar mob v2"></div>
+
+   <section class="phase">
+    <h3 class="ph-t">Wydanie</h3>
+    <div class="blk"><div class="top"><span class="who">Changesets</span><span class="badge">Automat</span></div>
+     <h4>Nowa wersja + CHANGELOG</h4><p>Zbiera changesety w PR „Version Packages”. Po jego auto-merge'u (raz dziennie) publikuje <code>@firma/ds</code> do GitHub Packages i robi GitHub Release.</p></div>
+    <p class="note rel">Nawet gdy zmiana poszła dwoma PR-ami, do aplikacji wychodzi jedna wersja, o ile oba PR-y weszły przed wydaniem.</p>
+    <div class="ar"></div>
+    <div class="blk goal"><div class="top"><span class="who">GitHub Action</span><span><span class="badge">Automat</span><span class="badge g">Storybook gotowy</span></span></div>
+     <h4>Deploy nowej wersji Storybooka</h4></div>
+    <div class="ar"></div>
+    <div class="blk"><div class="top"><span class="who">Slack / Teams</span><span class="badge">Automat</span></div>
+     <h4>Wiadomość na #design-system</h4><p>Wersja, changelog, link do Storybooka.</p></div>
+    <div class="ar"></div>
+   </section>
+
+   <section class="phase">
+    <h3 class="ph-t">4 aplikacje (każda w swoim repo)</h3>
+    <div class="blk"><div class="top"><span class="who">Renovate</span><span class="badge">Automat</span></div>
+     <h4>PR „Update @firma/ds 1.4.0 → 1.5.0”</h4><p>Osobno w każdej z 4 aplikacji, z changelogiem w opisie.</p></div>
+    <div class="ar"></div>
+    <div class="blk"><div class="top"><span class="who">CI aplikacji</span><span class="badge">Automat</span></div>
+     <h4>Testy aplikacji na nowej wersji DS</h4></div>
+    <div class="ar"></div>
+    <div class="dec"><h4>Typ wersji?</h4></div>
+   </section>
+
+   <div class="split" aria-hidden="true"><i class="s"></i><i class="h"></i><i class="l"></i><i class="r"></i></div>
+   <div class="ar mob"></div>
+
+   <div class="paths">
+    <div class="col">
+     <p class="ph"><span class="v1">Patch</span><span class="v2">Patch i minor</span></p><small><span class="v1">poprawka wartości, np. odcień koloru</span><span class="v2">zmiany zgodne wstecz, już sprawdzone bramkami w DS</span></small>
+     <div class="blk"><div class="top"><span class="who">Renovate</span><span class="badge">Automat</span></div>
+      <h4>Auto-merge po zielonym CI</h4></div>
+     <div class="tail"></div>
+    </div>
+    <div class="col">
+     <p class="ph"><span class="v1">Minor / major</span><span class="v2">Major</span></p><small><span class="v1">nowy wariant lub prop / usunięty prop</span><span class="v2">usunięty lub przemianowany prop albo token</span></small>
+     <div class="blk m"><div class="top"><span class="who">Developer aplikacji</span><span class="badge">Ręcznie</span></div>
+      <h4>Review i merge PR</h4><p>Przy major: migracja według changelogu. <span class="t">5 min – kilka godz.</span></p></div>
+     <div class="tail"></div>
+    </div>
+   </div>
+
+   <div class="merge" aria-hidden="true"><i class="l"></i><i class="r"></i><i class="h"></i><i class="s"></i></div>
+   <div class="ar mob"></div>
+   <div class="end">Aplikacje działają na nowej wersji design systemu</div>
+  </div>
+
+  <aside>
+   <div class="v2">
+   <h2>Kiedy potrzebny jest człowiek</h2>
+   <p class="sub">Typowa zmiana: designer i jedna komenda. Review tylko w wyjątkach.</p>
+   <div class="key"><span>zawsze</span><span class="x">tylko w wyjątkach</span></div>
+   <ul class="list">
+    <li><div><b>Designer</b><span>Zmienia komponent lub zmienne w Figmie</span></div><em>praca projektowa</em></li>
+    <li><div><b>Designer</b><span>Push tokenów w Tokens Studio (ścieżka A)</span></div><em>30 s</em></li>
+    <li><div><b>Designer</b><span>Publish biblioteki z opisem (ścieżka B)</span></div><em>1 min</em></li>
+    <li><div><b>Developer DS</b><span><code>/sync-component</code> z linkiem z issue (ścieżka B)</span></div><em>1 min</em></li>
+    <li class="x"><div><b>Developer DS + Designer</b><span>Review z raportem, gdy bramka jest czerwona albo zmiana to major</span></div><em>5–15 min</em></li>
+    <li class="x"><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko major</span></div><em>5 min+</em></li>
+   </ul>
+   <div class="per">
+    <div><strong>Zmiana samych tokenów</strong>2 ręczne kroki: zmiana i push. Dalej samo, aż do aplikacji.</div>
+    <div><strong>Zmiana struktury komponentu</strong>3 ręczne kroki: zmiana, publish, <code>/sync-component</code>. Review tylko przy czerwonej bramce lub major.</div>
+    <div><strong>Tokeny i komponent naraz</strong>Najpierw push tokenów, potem Publish. Wszystko trafia do jednego PR „Figma sync”, który bramki sprawdzają raz.</div>
+   </div>
+   <p class="fine">Start w trybie raportowania: przez pierwsze ok. 2 tygodnie bramki tylko komentują PR, a człowiek dalej zatwierdza. Auto-merge włączamy, gdy oceny automatu i ludzi się zgadzają.</p>
+   <p class="fine">Próg 95/100 to punkt startowy do kalibracji. Figma i przeglądarka renderują tekst inaczej, więc 100/100 nie jest celem.</p>
+   <p class="fine">Założenia: Figma Professional, React, GitHub, 4 aplikacje w osobnych repo. Czasy są orientacyjne. Nazwa paczki <code>@firma/ds</code> to przykład.</p>
+   </div>
+   <div class="v1">
+   <h2>Kiedy potrzebny jest człowiek</h2>
+   <p class="sub">Wszystkie 6 ręcznych kroków w jednym miejscu.</p>
+   <ul class="list">
+    <li><div><b>Designer</b><span>Zmienia komponent lub zmienne w Figmie</span></div><em>praca projektowa</em></li>
+    <li><div><b>Designer</b><span>Push tokenów w Tokens Studio (ścieżka A)</span></div><em>30 s</em></li>
+    <li><div><b>Designer</b><span>Publish biblioteki z opisem (ścieżka B)</span></div><em>1 min</em></li>
+    <li><div><b>Developer DS</b><span><code>/sync-component</code> z linkiem z issue (ścieżka B)</span></div><em>1 min</em></li>
+    <li><div><b>Developer DS + Designer</b><span>Review i merge PR w repo DS</span></div><em>5–15 min</em></li>
+    <li><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko minor i major</span></div><em>5 min+</em></li>
+   </ul>
+   <div class="per">
+    <div><strong>Zmiana samych tokenów</strong>3 ręczne kroki: zmiana, push, review. W aplikacjach zwykle auto-merge.</div>
+    <div><strong>Zmiana struktury komponentu</strong>4 ręczne kroki w DS + review PR w każdej z 4 aplikacji.</div>
+    <div><strong>Tokeny i komponent naraz</strong>Najpierw push tokenów, potem Publish. Wszystko trafia do jednego PR „Figma sync”: 5 ręcznych kroków, ale jeden review.</div>
+   </div>
+   <p class="fine">Krok <code>/sync-component</code> zniknie, gdy oficjalny Figma MCP pozwoli logować się tokenem. Wtedy agent może ruszać sam w CI.</p>
+   <p class="fine">Założenia: Figma Professional, React, GitHub, 4 aplikacje w osobnych repo. Czasy są orientacyjne. Nazwa paczki <code>@firma/ds</code> to przykład.</p>
+   </div>
+  </aside>
+ </div>
+</main>
+<script>
+{
+ const tabs=[...document.querySelectorAll('[role=tab]')];
+ const set=v=>{
+  document.body.dataset.v=v;
+  for(const b of tabs){const on=b.dataset.v===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1}
+ };
+ const fromHash=()=>set(location.hash==='#wersja-2'?'2':'1');
+ const go=v=>{set(v);try{location.hash='wersja-'+v}catch(e){}};
+ for(const b of tabs){
+  b.addEventListener('click',()=>go(b.dataset.v));
+  b.addEventListener('keydown',e=>{
+   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+   e.preventDefault();
+   const n=b.dataset.v==='1'?'2':'1';
+   go(n);
+   document.getElementById('t'+n).focus();
+  });
+ }
+ addEventListener('hashchange',fromHash);
+ fromHash();
+}
+</script>
+</body>
+</html>

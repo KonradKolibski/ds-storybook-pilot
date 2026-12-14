@@ -1,0 +1,45 @@
+/* Plik wygenerowany przez scripts/build-tokens.mjs z tokens/tokens.json. Nie edytuj ręcznie. */
+:root {
+  --ds-color-neutral-0: #ffffff;
+  --ds-color-neutral-100: #f1f3f5;
+  --ds-color-neutral-300: #c4cad1;
+  --ds-color-neutral-600: #5b6470;
+  --ds-color-neutral-900: #14181f;
+  --ds-color-blue-400: #5b8def;
+  --ds-color-blue-600: #1f5fd6;
+  --ds-color-blue-700: #174aa8;
+  --ds-color-red-600: #d12c3a;
+  --ds-color-bg-default: #ffffff;
+  --ds-color-bg-subtle: #f1f3f5;
+  --ds-color-text-default: #14181f;
+  --ds-color-text-muted: #5b6470;
+  --ds-color-text-on-primary: #ffffff;
+  --ds-color-border-default: #c4cad1;
+  --ds-color-primary-default: #1f5fd6;
+  --ds-color-primary-hover: #174aa8;
+  --ds-color-danger-default: #d12c3a;
+  --ds-spacing-xs: 4px;
+  --ds-spacing-sm: 8px;
+  --ds-spacing-md: 12px;
+  --ds-spacing-lg: 16px;
+  --ds-spacing-xl: 24px;
+  --ds-radius-sm: 4px;
+  --ds-radius-md: 8px;
+  --ds-radius-full: 999px;
+  --ds-font-size-sm: 14px;
+  --ds-font-size-md: 16px;
+  --ds-font-weight-regular: 400;
+  --ds-font-weight-semibold: 600;
+}
+
+[data-theme="dark"] {
+  --ds-color-bg-default: #14181f;
+  --ds-color-bg-subtle: #1d232c;
+  --ds-color-text-default: #ffffff;
+  --ds-color-text-muted: #c4cad1;
+  --ds-color-text-on-primary: #14181f;
+  --ds-color-border-default: #5b6470;
+  --ds-color-primary-default: #5b8def;
+  --ds-color-primary-hover: #1f5fd6;
+  --ds-color-danger-default: #d12c3a;
+}

@@ -1,0 +1,12 @@
+/* Tylko dla Storybooka: preflight Tailwinda + style paczki, tło i tekst z tokenów. */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/preflight.css" layer(base);
+@import "../src/styles/index.css";
+
+@source "../src";
+
+body {
+  background: var(--ds-color-bg-default);
+  color: var(--ds-color-text-default);
+}

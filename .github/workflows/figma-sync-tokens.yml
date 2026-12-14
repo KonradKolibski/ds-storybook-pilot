@@ -1,0 +1,70 @@
+# Ścieżka A: Tokens Studio pushuje tokens/tokens.json na branch figma-sync.
+# Ten workflow buduje tokeny, commituje wynik, dodaje changeset patch
+# i otwiera PR „Figma sync” (albo dopisuje się do już otwartego).
+#
+# Sekret FIGMA_SYNC_PAT (opcjonalny, zalecany): token z uprawnieniami contents + pull requests.
+# Bez niego commit i PR robi GITHUB_TOKEN, a GitHub nie uruchamia wtedy CI na tym commicie.
+name: Figma sync – tokeny
+
+on:
+  push:
+    branches: [figma-sync]
+    paths: ['tokens/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: figma-sync
+  cancel-in-progress: false
+
+jobs:
+  tokens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: figma-sync
+          token: ${{ secrets.FIGMA_SYNC_PAT || github.token }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build tokenów
+        run: npm run tokens
+
+      - name: Changeset patch dla tokenów (jeden na PR)
+        run: |
+          if [ ! -f .changeset/figma-sync-tokens.md ]; then
+            printf -- '---\n"@konradkolibski/ds-pilot": patch\n---\n\nTokeny zaktualizowane z Figmy (Tokens Studio).\n' > .changeset/figma-sync-tokens.md
+          fi
+
+      - name: Commit wygenerowanych plików
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/styles/generated .changeset/figma-sync-tokens.md
+          if git diff --cached --quiet; then
+            echo "Brak zmian w wygenerowanych plikach."
+          else
+            git commit -m "chore(tokens): build tokenów z tokens.json"
+            git push origin figma-sync
+          fi
+
+      - name: PR „Figma sync”
+        env:
+          GH_TOKEN: ${{ secrets.FIGMA_SYNC_PAT || github.token }}
+        run: |
+          existing=$(gh pr list --head figma-sync --base main --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh pr comment "$existing" --body "Tokeny zaktualizowane z Figmy (commit ${GITHUB_SHA::7}). Sprawdź zmiany w \`src/styles/generated/tokens.css\`."
+          else
+            gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md --label figma-sync || \
+            gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md
+          fi

@@ -1,0 +1,5 @@
+# Wersja 1 flow: każdy PR w repo DS przechodzi ręczny review.
+# W pilocie wszystko trafia do jednej osoby. Przy wdrożeniu dopisz developera DS i designera.
+*                      @KonradKolibski
+/tokens/               @KonradKolibski
+/src/components/       @KonradKolibski

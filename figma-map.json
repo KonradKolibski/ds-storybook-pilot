@@ -1,0 +1,14 @@
+{
+  "fileKey": "OvCZ51fp0RWjgvHEVQtW59",
+  "note": "Mapa komponentów Figma → kod. Zastępuje Code Connect (niedostępny na planie Professional). Klucz componentSetKey bierzemy z webhooka LIBRARY_PUBLISH albo z REST API, figmaNodeId z linku do komponentu.",
+  "components": [
+    {
+      "name": "Button",
+      "figmaNodeId": "",
+      "componentSetKey": "",
+      "source": "src/components/Button/Button.tsx",
+      "stories": "src/components/Button/Button.stories.tsx",
+      "status": "szkic – do dopasowania po uzyskaniu dostępu do pliku Figmy"
+    }
+  ]
+}

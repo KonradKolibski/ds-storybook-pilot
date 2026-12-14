@@ -1,0 +1,33 @@
+/* Plik wygenerowany przez scripts/build-tokens.mjs z tokens/tokens.json. Nie edytuj ręcznie. */
+@theme inline {
+  --color-neutral-0: var(--ds-color-neutral-0);
+  --color-neutral-100: var(--ds-color-neutral-100);
+  --color-neutral-300: var(--ds-color-neutral-300);
+  --color-neutral-600: var(--ds-color-neutral-600);
+  --color-neutral-900: var(--ds-color-neutral-900);
+  --color-blue-400: var(--ds-color-blue-400);
+  --color-blue-600: var(--ds-color-blue-600);
+  --color-blue-700: var(--ds-color-blue-700);
+  --color-red-600: var(--ds-color-red-600);
+  --color-bg-default: var(--ds-color-bg-default);
+  --color-bg-subtle: var(--ds-color-bg-subtle);
+  --color-text-default: var(--ds-color-text-default);
+  --color-text-muted: var(--ds-color-text-muted);
+  --color-text-on-primary: var(--ds-color-text-on-primary);
+  --color-border-default: var(--ds-color-border-default);
+  --color-primary-default: var(--ds-color-primary-default);
+  --color-primary-hover: var(--ds-color-primary-hover);
+  --color-danger-default: var(--ds-color-danger-default);
+  --spacing-xs: var(--ds-spacing-xs);
+  --spacing-sm: var(--ds-spacing-sm);
+  --spacing-md: var(--ds-spacing-md);
+  --spacing-lg: var(--ds-spacing-lg);
+  --spacing-xl: var(--ds-spacing-xl);
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius-md);
+  --radius-full: var(--ds-radius-full);
+  --text-sm: var(--ds-font-size-sm);
+  --text-md: var(--ds-font-size-md);
+  --font-weight-regular: var(--ds-font-weight-regular);
+  --font-weight-semibold: var(--ds-font-weight-semibold);
+}

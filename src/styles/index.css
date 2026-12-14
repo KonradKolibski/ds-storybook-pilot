@@ -1,0 +1,9 @@
+/* Style paczki: tokeny + klasy Tailwinda używane przez komponenty DS (bez preflightu). */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./generated/tokens.css";
+@import "./generated/theme.css";
+
+@source "../components";

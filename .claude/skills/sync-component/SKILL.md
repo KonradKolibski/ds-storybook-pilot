@@ -1,0 +1,53 @@
+---
+name: sync-component
+description: Synchronizuje jeden komponent design systemu z Figmy do kodu (React + Tailwind v4) i Storybooka, a potem dopisuje zmianę do PR „Figma sync” na branchu figma-sync. Używaj, gdy developer DS wklei link do komponentu w Figmie z issue „Zmieniono: …” albo napisze /sync-component <link>.
+argument-hint: <link do komponentu w Figmie> [#numer issue]
+---
+
+# /sync-component
+
+Wejście: `$ARGUMENTS` = link do komponentu (zestawu wariantów) w Figmie, opcjonalnie numer issue (`#12`).
+Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR „Figma sync” otwarty albo uzupełniony.
+
+## Zasady, których nie łamiesz
+
+- Figma jest źródłem prawdy. Przepływ jest jednokierunkowy: niczego nie zapisujesz w Figmie.
+- Style tylko z tokenów: klasy Tailwinda z `src/styles/generated/theme.css` (np. `bg-primary-default`, `px-lg`, `rounded-md`). Zero wartości arbitralnych (`bg-[#…]`, `p-[12px]`) i zero `style={{…}}` z kolorami lub px. Lint to blokuje.
+- Jeśli w Figmie jest wartość bez tokenu (np. kolor spoza zmiennych), nie wymyślaj tokenu: wypisz to w PR jako pytanie do designera.
+- Nie edytuj `tokens/tokens.json` ani `src/styles/generated/*`. Tokeny przychodzą wyłącznie z Tokens Studio (ścieżka A).
+- Nie usuwaj ani nie zmieniaj nazw istniejących propsów, chyba że Figma je usunęła. Wtedy to zmiana major.
+
+## Kroki
+
+1. **Link.** Z `$ARGUMENTS` wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ.
+
+2. **Branch.** `git fetch origin`. Jeśli istnieje `origin/figma-sync`: `git checkout figma-sync && git pull --ff-only`. Jeśli nie: `git checkout -b figma-sync origin/main`. Przy niezacommitowanych zmianach w drzewie: zatrzymaj się i zapytaj.
+
+3. **Odczyt z Figmy (MCP).**
+   - Znajdź serwer Figma MCP z dostępem do pliku: `create_session` z `fileKey`. Przy błędzie dostępu sprawdź inne serwery Figma, a gdy żaden nie działa: `whoami` i powiedz użytkownikowi, które konto trzeba podłączyć.
+   - Załaduj skill `figma:figma-design-to-code`, potem `get_design_context` dla `nodeId` (to jest REFERENCJA, nie kod do wklejenia).
+   - `get_metadata` (lista wariantów i ich właściwości), `get_variable_defs` (użyte zmienne), `get_screenshot` (do porównania wizualnego).
+
+4. **Mapa.** W `figma-map.json` znajdź wpis po `figmaNodeId`, a jeśli go brak, po nazwie.
+   - Brak wpisu = nowy komponent: utwórz `src/components/<Nazwa>/<Nazwa>.tsx` i `<Nazwa>.stories.tsx`, dodaj eksport w `src/index.ts` i wpis w `figma-map.json` (`figmaNodeId`, `source`, `stories`).
+   - Uzupełnij puste `figmaNodeId` w istniejącym wpisie.
+
+5. **Komponent.** Właściwości wariantów z Figmy (np. `Size=Small, State=Default`) mapuj na propsy (`size: 'sm' | 'md'`). Stany interakcji (hover, focus, disabled) odwzoruj klasami Tailwinda, nie osobnymi propsami. Zachowaj istniejące API.
+
+6. **Story.** Jedno story na każdy wariant z Figmy. Nazwy story zgodne z wartościami wariantów. Komponent musi wyglądać poprawnie w trybie light i dark.
+
+7. **Changeset.** Plik `.changeset/sync-<nazwa-kebab>.md` (nadpisz, jeśli istnieje):
+   - `patch`: zmiana wyglądu bez zmiany API,
+   - `minor`: nowy komponent, wariant albo prop,
+   - `major`: usunięty lub przemianowany prop albo wariant.
+   Treść: jedno zdanie po polsku, co się zmieniło.
+
+8. **Sprawdzenie.** `npm run lint`, `npm run typecheck`, `npm run build-storybook`. Napraw błędy. Porównaj zrzut z Figmy ze story: uruchom `npm run dev` i obejrzyj story w przeglądarce, jeśli masz narzędzie do zrzutów. Różnice, których nie da się usunąć tokenami, wypisz w PR.
+
+9. **Commit i PR.**
+   - `git add` tylko zmienione pliki komponentu, story, `src/index.ts`, `figma-map.json` i changeset.
+   - Commit: `feat(ds): sync <Nazwa> z Figmy`. `git push origin figma-sync`.
+   - `gh pr list --head figma-sync --base main --state open --json number`. Brak PR: `gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md`. Jest PR: `gh pr comment` z podsumowaniem.
+   - Jeśli podano numer issue: dopisz do opisu PR `Closes #<numer>` (`gh pr edit --body` z dotychczasową treścią + ta linia).
+
+10. **Raport dla użytkownika** (krótko, po polsku): co zmieniło się w komponencie, typ changesetu, link do PR, lista pytań do designera (wartości bez tokenów, niejasne warianty).
