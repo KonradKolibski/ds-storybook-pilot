@@ -1,5 +1,11 @@
 # @konradkolibski/ds-pilot
 
+## 0.2.0
+
+### Minor Changes
+
+- [#10](https://github.com/KonradKolibski/ds-storybook-pilot/pull/10) [`3fbc576`](https://github.com/KonradKolibski/ds-storybook-pilot/commit/3fbc576906f1cb07a6eb323cd327025feda918f8) Thanks [@KonradKolibski](https://github.com/KonradKolibski)! - Switch ma nowy rozmiar `lg`.
+
 ## 0.1.0
 
 ### Minor Changes
