@@ -30,10 +30,16 @@ Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczyta�
 
 ## Każda zmiana tokenów
 
-1. W Figmie: Tokens Studio → Styles & Variables → Import Variables. „Convert numbers to dimensions” włączone, „Use rem” wyłączone.
+1. W Figmie: Tokens Studio → Styles & Variables → Import Variables. „Convert numbers to dimensions” włączone, „Use rem” wyłączone. W oknie mają być tylko zmiany, które zrobiono w Figmie. Potem „Import all”.
 2. Push z opisem zmiany. Okno „Create Pull Request” zamknij, PR otwiera workflow.
 3. Workflow „Figma sync – tokeny” ma być zielony.
 4. W PR porównaj `src/styles/generated/tokens.css`: zmieniło się tylko to, co zmieniono w Figmie.
+
+## Próba i cofanie
+
+- Zmianę na próbę rób bez Publish biblioteki w Figmie i nie merguj jej PR.
+- Cofaj w Figmie, nie w repo: przywróć alias (np. `theme/neutrals/200`), a nie kolor wpisany ręcznie. Potem import i push.
+- Po cofnięciu `git diff origin/main origin/figma-sync -- tokens src/styles/generated` ma być pusty.
 
 ## Kontrola po stronie kodu
 
@@ -57,3 +63,4 @@ Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczyta�
 | 2026-12-14 | Nazwy ze spacjami i nawiasami dawały niepoprawny CSS bez błędu | Nazwy czyści skrypt, build przerywa się przy błędnym tokenie |
 | 2026-12-14 | Pusty zestaw `global` z „New empty file” zatrzymałby build | Skrypt pomija puste zestawy, pilnuje tego `npm test` |
 | 2026-12-14 | Pierwszy prawdziwy eksport (wtyczka 2.13.5, format W3C DTCG) przeszedł bez poprawek | Po imporcie w lewej kolumnie jest 8 kolekcji, a `shadcn colors` ma `shadcn` i `shadcn-dark`. Dopiero wtedy push |
+| 2026-12-14 | Dokumentacja wtyczki ostrzega, że ponowny import tworzy nowe zestawy zamiast aktualizować stare | W wersji 2.13.5 aktualizuje poprawnie: zmiana i cofnięcie jednego koloru dały po jednej linii w kodzie. Po imporcie i tak sprawdź, czy kolekcje się nie podwoiły |
