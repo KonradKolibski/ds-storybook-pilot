@@ -24,7 +24,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     outputs:
-      published: ${{ steps.changesets.outputs.published }}
+      published: ${{ steps.tag.outputs.published }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,9 +62,28 @@ jobs:
           commit: 'chore(release): wersja paczki'
           version: npx changeset version
           publish: npm run release
+          createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ github.token }}
           NODE_AUTH_TOKEN: ${{ github.token }}
+
+      # changesets/action nie rozpoznaje wyniku publikacji z Changesets 3 (nie wypycha tagu
+      # i nie tworzy GitHub Release), więc robimy to sami na podstawie tagu z `changeset publish`.
+      - name: Tag i GitHub Release
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(git tag --points-at HEAD | head -n 1)
+          if [ -n "$tag" ] && ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            git push origin "$tag"
+            version=$(node -p "require('./package.json').version")
+            notes=$(awk -v h="## $version" '$0==h{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md 2>/dev/null || true)
+            gh release create "$tag" --title "$tag" --notes "${notes:-Wydanie $tag}"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
 
   storybook:
     needs: release
