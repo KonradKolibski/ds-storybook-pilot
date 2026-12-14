@@ -82,6 +82,11 @@ test('czyta też starszy zapis value/type', () => {
   assert.deepEqual(out['spacing/shadcn'].spacing.xs, { $value: '8px', $type: 'dimension' });
 });
 
+test('stare zestawy obok kolekcji z Figmy dają jasny komunikat', () => {
+  const mixed = { core: { spacing: { xs: number(8) } }, light: {}, ...figma() };
+  assert.throws(() => normalizeTokens(mixed), /Usuń w Tokens Studio: core, light\./);
+});
+
 test('przerywa na brakującej referencji, powtórzonej nazwie i nieznanym trybie', () => {
   const ref = figma();
   ref['theme/shadcn'].theme.neutrals[900].$value = '{tw-raw.nope}';

@@ -75,6 +75,11 @@ function targetSets(names) {
     for (const s of dark) out.set(s, 'dark');
     for (const s of other) out.set(s, dark.length ? 'light' : s);
   }
+  // Zestawy z ręcznego zasilenia (core, light, dark) obok kolekcji z Figmy = te same tokeny dwa razy.
+  const old = names.filter((n) => !n.includes('/'));
+  if (old.length && old.length < names.length) {
+    throw new Error(`Stare zestawy są pomieszane z kolekcjami z Figmy. Usuń w Tokens Studio: ${old.join(', ')}. Potem zrób push jeszcze raz.`);
+  }
   return out;
 }
 
