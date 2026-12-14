@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { codeExample, stateTable, statesParameters } from '../storyKit';
 import { Switch } from './Switch';
 
-const sizes = ['sm', 'md'] as const;
+const sizes = ['sm', 'md', 'lg'] as const;
 const values = ['unchecked', 'checked'] as const;
 
 /**
