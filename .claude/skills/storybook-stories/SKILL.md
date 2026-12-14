@@ -36,38 +36,47 @@ Dodatkowe story tylko wtedy, gdy komponent ma coś, czego ta tabela nie obejmuje
 
 - [ ] Każda wartość wariantu, rozmiaru i stanu z Figmy jest widoczna w którymś story.
 - [ ] Połączenia stanów z Figmy są w `States` (np. Invalid + Focus, Checked + Disabled).
-- [ ] Zestawienia mają podpisy: `StateTable` albo nazwa wariantu jako treść.
+- [ ] Zestawienia mają podpisy: `stateTable` albo nazwa wariantu jako treść.
 - [ ] Nad `meta` jest komentarz `/** … */`: jedno zdanie, do czego służy komponent, i link do node'a w Figmie z `figma-map.json`. To jest opis na stronie Docs.
 - [ ] Propsy, których nazwa nie wystarcza, mają komentarz `/** … */` w typie. Trafia on do tabeli w Docs.
 - [ ] `args` w `meta` ustawia domyślne wartości propsów, żeby panel Controls od razu je pokazywał.
 - [ ] Kontrolka bez widocznego tekstu ma `aria-label`.
+- [ ] Zakładka Code w każdym story pokazuje kod, który można wkleić do aplikacji.
 
 ## Jak pokazać Hover i Focus
 
 Stany włącza na stałe `storybook-addon-pseudo-states`. Nie dodawaj do komponentu propsów typu `state="hover"`.
 
 ```tsx
-import { StateTable, statesParameters } from '../StateTable';
+import { codeExample, stateTable, statesParameters } from '../storyKit';
 
 export const States: Story = {
-  parameters: statesParameters, // bez tego kolumny z `pseudo` wyglądają jak Default
-  render: (args) => (
-    <StateTable
-      rows={variants}
-      states={[
+  parameters: {
+    ...statesParameters, // bez tego kolumny z `pseudo` wyglądają jak Default
+    ...codeExample('<Button disabled>Label</Button>'),
+  },
+  render: (args) =>
+    stateTable({
+      rows: variants,
+      states: [
         { name: 'Default' },
         { name: 'Hover', pseudo: 'hover' },
         { name: 'Focus', pseudo: 'focus' },
         { name: 'Disabled', props: { disabled: true } },
-      ]}
-    >
-      {(variant, props) => <Button {...args} {...props} variant={variant} />}
-    </StateTable>
-  ),
+      ],
+      render: (variant, props) => <Button {...args} {...props} variant={variant} />,
+    }),
 };
 ```
 
 W komponencie focus stylujemy przez `focus-visible:`, nie `focus:`. Tabela pokazuje tylko wygląd. Działanie klawisza Tab sprawdź na story `Default`.
+
+## Zakładka Code
+
+Developer kopiuje z niej kod do aplikacji, więc ma działać po wklejeniu.
+
+- Story z własnym `render` (Variants, Sizes, States, WithIcon) dostaje `codeExample(...)` z prostym przykładem. Bez tego Code pokazuje pomocniczy kod ze stories.
+- Rzeczy pomocnicze trzymaj w `src/components/storyKit.tsx`, z małej litery, i wywołuj jak funkcje. Storybook dopisuje import z paczki dla każdego komponentu użytego w pliku jako `<Tag />`, a pomocniczych w paczce nie ma.
 
 ## Dopisywanie reguł
 
@@ -81,6 +90,7 @@ Gdy w Storybooku czegoś zabrakło albo coś było nieczytelne:
 | Data | Co umknęło | Reguła |
 | --- | --- | --- |
 | 2026-12-14 | Hover i Focus były widoczne dopiero po najechaniu albo po Tab | Wszystkie stany są w tabeli `States` |
-| 2026-12-14 | Zestawienie `Matrix` nie miało podpisów, nie było wiadomo, co jest czym | Zestawienia tylko przez `StateTable` z nazwami wierszy i kolumn |
+| 2026-12-14 | Zestawienie `Matrix` nie miało podpisów, nie było wiadomo, co jest czym | Zestawienia tylko przez `stateTable` z nazwami wierszy i kolumn |
 | 2026-12-14 | Osobne story na każdy wariant i stan dało 20 pozycji dla samego Buttona | Układ powyżej: jedno story na pytanie, plus strona Docs |
 | 2026-12-14 | Podgląd na stronie Docs miał białe tło w trybie dark | Tło podglądu z tokenów w `.storybook/preview.css`, Docs sprawdzamy też w dark |
+| 2026-12-14 | Zakładka Code importowała z paczki pomocnicze komponenty, których tam nie ma | Sekcja „Zakładka Code”, pilnuje tego `npm test` |

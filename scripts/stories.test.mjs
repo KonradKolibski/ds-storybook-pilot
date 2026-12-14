@@ -31,6 +31,14 @@ for (const { name, figmaNodeId, source, stories } of components) {
     for (const [prop, storyName] of Object.entries(PROPS)) {
       if (new RegExp(`^  ${prop}\\?:`, 'm').test(code)) need(storyName, `komponent ma prop „${prop}”`);
     }
+    // Story z własnym render pokazuje w zakładce Code pomocniczy kod, chyba że ma codeExample.
+    for (const [storyName, block] of exported) {
+      if (block.includes('render:')) assert.ok(block.includes('codeExample('), `${stories}: ${storyName} nie ma codeExample`);
+    }
+    const helpers = [...story.matchAll(/import \{([^}]+)\} from '\.\.\//g)].flatMap((m) => m[1].split(',').map((n) => n.trim()));
+    for (const helper of helpers) {
+      assert.ok(!story.includes(`<${helper}`), `${stories}: <${helper} /> trafi do importu z paczki w zakładce Code`);
+    }
     const states = exported.get('States');
     assert.ok(states.includes('statesParameters'), `${stories}: States bez statesParameters nie pokaże Hover i Focus`);
     for (const [className, text] of Object.entries(STATES)) {

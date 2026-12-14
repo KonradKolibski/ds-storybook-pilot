@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { StateTable, statesParameters } from '../StateTable';
+import { codeExample, stateTable, statesParameters } from '../storyKit';
 import { Switch } from './Switch';
 
 const sizes = ['sm', 'md'] as const;
@@ -26,26 +26,33 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Sizes: Story = {
-  render: (args) => (
-    <StateTable rows={values} states={sizes.map((size) => ({ name: size, props: { size } }))}>
-      {(value, props) => <Switch {...args} {...props} defaultChecked={value === 'checked'} />}
-    </StateTable>
-  ),
+  parameters: codeExample(...sizes.map((size) => `<Switch size="${size}" aria-label="Ukryj niedostępne" />`)),
+  render: (args) =>
+    stateTable({
+      rows: values,
+      states: sizes.map((size) => ({ name: size, props: { size } })),
+      render: (value, props) => <Switch {...args} {...props} defaultChecked={value === 'checked'} />,
+    }),
 };
 
 /** Focus jest tu włączony na stałe. */
 export const States: Story = {
-  parameters: statesParameters,
-  render: (args) => (
-    <StateTable
-      rows={values}
-      states={[
+  parameters: {
+    ...statesParameters,
+    ...codeExample(
+      '// Focus działa sam, bez propsów.',
+      '<Switch defaultChecked aria-label="Ukryj niedostępne" />',
+      '<Switch disabled aria-label="Ukryj niedostępne" />',
+    ),
+  },
+  render: (args) =>
+    stateTable({
+      rows: values,
+      states: [
         { name: 'Default' },
         { name: 'Focus', pseudo: 'focus' },
         { name: 'Disabled', props: { disabled: true } },
-      ]}
-    >
-      {(value, props) => <Switch {...args} {...props} defaultChecked={value === 'checked'} />}
-    </StateTable>
-  ),
+      ],
+      render: (value, props) => <Switch {...args} {...props} defaultChecked={value === 'checked'} />,
+    }),
 };
