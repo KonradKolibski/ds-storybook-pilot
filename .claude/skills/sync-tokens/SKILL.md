@@ -24,6 +24,8 @@ Kolejność: zmienne w Figmie → import w Tokens Studio → push `tokens/tokens
 | Token storage location | `tokens/tokens.json` |
 | Base URL | puste |
 
+Wtyczka otwiera się ekranem startowym: kliknij „New empty file”, a nie „Load example”. Przykładowe tokeny trafiłyby do repo.
+
 Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczytałby stare zestawy `core`, `light`, `dark`.
 
 ## Każda zmiana tokenów
@@ -53,5 +55,6 @@ Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczyta�
 | Data | Co umknęło albo zaskoczyło | Reguła |
 | --- | --- | --- |
 | 2026-12-14 | Nazwy ze spacjami i nawiasami dawały niepoprawny CSS bez błędu | Nazwy czyści skrypt, build przerywa się przy błędnym tokenie |
+| 2026-12-14 | Pusty zestaw `global` z „New empty file” zatrzymałby build | Skrypt pomija puste zestawy, pilnuje tego `npm test` |
 
 Pola i przyciski wtyczki pochodzą z dokumentacji. Po pierwszym prawdziwym eksporcie popraw tu to, co się nie zgadza.

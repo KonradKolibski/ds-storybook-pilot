@@ -132,7 +132,10 @@ function composeShadows(items) {
 const withPx = (v) => (/^-?\d*\.?\d+$/.test(String(v)) ? `${v}px` : v);
 
 export function normalizeTokens(raw) {
-  const all = Object.keys(raw).filter((k) => !k.startsWith('$') && !SKIP_COLLECTIONS.includes(collectionOf(k)));
+  // „New empty file” w Tokens Studio może zostawić pusty zestaw bez kolekcji (np. global). Nic nie wnosi, więc go pomijamy.
+  const isEmptySet = (k) => !k.includes('/') && leaves(raw[k]).length === 0;
+  const all = Object.keys(raw).filter((k) => !k.startsWith('$') && !SKIP_COLLECTIONS.includes(collectionOf(k)) && !isEmptySet(k));
+  if (!all.length) throw new Error('Eksport nie zawiera żadnych tokenów. Zrób w Tokens Studio Import Variables i push jeszcze raz.');
   const listed = (raw.$metadata?.tokenSetOrder ?? []).filter((s) => all.includes(s));
   const names = [...listed, ...all.filter((s) => !listed.includes(s))];
   const setNames = targetSets(names);
