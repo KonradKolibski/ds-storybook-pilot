@@ -2,24 +2,28 @@
 //   src/styles/generated/tokens.css  zmienne CSS --ds-* (tryb light w :root, dark w [data-theme="dark"])
 //   src/styles/generated/theme.css   mapowanie na przestrzenie nazw Tailwind v4 (@theme inline)
 // Zestawy (sets) wymienione w MODES są trybami; pozostałe są wspólne dla wszystkich trybów.
+// Surowe nazwy z Figmy czyści najpierw scripts/normalize-tokens.mjs.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { register } from '@tokens-studio/sd-transforms';
+import { normalizeTokens } from './normalize-tokens.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SRC = path.join(ROOT, 'tokens', 'tokens.json');
-const OUT = path.join(ROOT, 'src', 'styles', 'generated');
+// Opcjonalne argumenty do prób na innym pliku: node scripts/build-tokens.mjs <plik.json> <katalog>
+const SRC = path.resolve(process.argv[2] ?? path.join(ROOT, 'tokens', 'tokens.json'));
+const OUT = path.resolve(process.argv[3] ?? path.join(ROOT, 'src', 'styles', 'generated'));
 const MODES = ['light', 'dark'];
 const DEFAULT_MODE = 'light';
 const PREFIX = 'ds';
+// Grupy potrzebne tylko do rozwiązania referencji (surowa paleta z Figmy). Nie trafiają do CSS.
+const INTERNAL = ['raw-colors'];
 
 register(StyleDictionary);
 
-const raw = JSON.parse(await fs.readFile(SRC, 'utf8'));
-const sets = Object.keys(raw).filter((k) => !k.startsWith('$'));
-const order = (raw.$metadata?.tokenSetOrder ?? sets).filter((s) => sets.includes(s));
-const baseSets = order.filter((s) => !MODES.includes(s));
+const raw = normalizeTokens(JSON.parse(await fs.readFile(SRC, 'utf8')));
+const sets = Object.keys(raw);
+const baseSets = sets.filter((s) => !MODES.includes(s));
 const modeSets = MODES.filter((m) => sets.includes(m));
 
 const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -53,16 +57,35 @@ async function resolveTokens(mode) {
     log: { verbosity: 'silent', warnings: 'disabled' },
   });
   const { allTokens } = await sd.getPlatformTokens('css');
-  return allTokens;
+  return check(allTokens.filter((t) => !INTERNAL.includes(t.path[0])));
+}
+
+// Przerywa build zamiast zapisać CSS, który po cichu nie działa.
+function check(tokens) {
+  const seen = new Set();
+  const errors = [];
+  for (const t of tokens) {
+    const name = cssVar(t);
+    const v = value(t);
+    if (!/^--[\w-]+$/.test(name)) errors.push(`${name}: niedozwolona nazwa zmiennej CSS`);
+    if (seen.has(name)) errors.push(`${name}: dwa tokeny dają tę samą zmienną CSS`);
+    if (!v.trim() || /[{}]|undefined|NaN|\[object/.test(v)) errors.push(`${name}: niepoprawna wartość „${v}”`);
+    // Import z Figmy może zgubić krycie aliasu; nakładka alpha-85 byłaby wtedy pełnym kolorem.
+    if (/alpha-(?!100$)\d+$/.test(name) && /^#[0-9a-f]{6}$/i.test(v)) errors.push(`${name}: brak przezroczystości (wartość ${v})`);
+    seen.add(name);
+  }
+  if (errors.length) throw new Error(`Błędne tokeny w ${path.relative(ROOT, SRC)}:\n  ${errors.join('\n  ')}`);
+  return tokens;
 }
 
 const cssVar = (t) => `--${PREFIX}-${t.path.join('-')}`;
 const type = (t) => String(t.$type ?? t.type ?? '');
 // Font z Figmy dostaje systemowy zapas na wypadek, gdy aplikacja nie załaduje pliku fontu.
 const FONT_FALLBACK = 'ui-sans-serif, system-ui, sans-serif';
+const MONO_FALLBACK = 'ui-monospace, monospace';
 const value = (t) => {
   const v = String(t.$value ?? t.value);
-  return /^fontFamil(y|ies)$/.test(type(t)) && !v.includes(',') ? `${v}, ${FONT_FALLBACK}` : v;
+  return /^fontFamil(y|ies)$/.test(type(t)) && !v.includes(',') ? `${v}, ${t.path.includes('monospace') ? MONO_FALLBACK : FONT_FALLBACK}` : v;
 };
 
 // Przestrzeń nazw Tailwind v4 dla tokenu albo null, jeśli token nie trafia do Tailwinda.
@@ -83,11 +106,13 @@ function tailwindName(t) {
 const header = '/* Plik wygenerowany przez scripts/build-tokens.mjs z tokens/tokens.json. Nie edytuj ręcznie. */\n';
 
 const defaultTokens = await resolveTokens(modeSets.includes(DEFAULT_MODE) ? DEFAULT_MODE : null);
+const defaults = new Map(defaultTokens.map((t) => [cssVar(t), value(t)]));
 let tokensCss = `${header}:root {\n${defaultTokens.map((t) => `  ${cssVar(t)}: ${value(t)};`).join('\n')}\n}\n`;
 
 for (const mode of modeSets.filter((m) => m !== DEFAULT_MODE)) {
   const own = new Set(leafPaths(raw[mode]));
-  const modeTokens = (await resolveTokens(mode)).filter((t) => own.has(t.path.join('.')));
+  // Także tokeny wspólne, które przez referencję zmieniają wartość w tym trybie (np. cień z kolorem trybu).
+  const modeTokens = (await resolveTokens(mode)).filter((t) => own.has(t.path.join('.')) || value(t) !== defaults.get(cssVar(t)));
   tokensCss += `\n[data-theme="${mode}"] {\n${modeTokens.map((t) => `  ${cssVar(t)}: ${value(t)};`).join('\n')}\n}\n`;
 }
 

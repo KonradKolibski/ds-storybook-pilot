@@ -11,6 +11,7 @@ Pilot flow „Figma → Storybook → aplikacje” w wersji 1 (ręczny review).
 | --- | --- |
 | Tokeny z Figmy (Tokens Studio → branch `figma-sync`) | `tokens/tokens.json` |
 | Build tokenów (Style Dictionary) | `scripts/build-tokens.mjs` → `src/styles/generated/` |
+| Nazwy z Figmy → nazwy w kodzie | `scripts/normalize-tokens.mjs` |
 | Komponenty React + Tailwind v4 | `src/components/` |
 | Mapa komponentów Figma → kod | `figma-map.json` |
 | Synchronizacja komponentu przez agenta | `.claude/skills/sync-component/` |
@@ -24,6 +25,7 @@ npm install
 npm run dev            # Storybook na http://localhost:6006
 npm run tokens         # tylko build tokenów
 npm run build          # paczka do dist/
+npm test               # testy nazw tokenów
 npm run lint           # ESLint + Stylelint (zakaz wartości na sztywno)
 npx changeset          # opis zmiany do najbliższego wydania
 ```

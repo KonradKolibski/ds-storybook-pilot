@@ -34,6 +34,7 @@
     "build": "npm run tokens && vite build && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
     "build-storybook": "npm run tokens && storybook build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test scripts/normalize-tokens.test.mjs",
     "lint": "eslint . && stylelint \"src/**/*.css\"",
     "changeset": "changeset",
     "release": "npm run build && changeset publish"
