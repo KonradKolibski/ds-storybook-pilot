@@ -12,7 +12,7 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
 ## Zasady, których nie łamiesz
 
 - Figma jest źródłem prawdy. Przepływ jest jednokierunkowy: niczego nie zapisujesz w Figmie.
-- Style tylko z tokenów: klasy Tailwinda z `src/styles/generated/theme.css` (np. `bg-primary-default`, `px-lg`, `rounded-md`). Zero wartości arbitralnych (`bg-[#…]`, `p-[12px]`) i zero `style={{…}}` z kolorami lub px. Lint to blokuje.
+- Style tylko z tokenów: klasy Tailwinda z `src/styles/generated/theme.css` (np. `bg-primary`, `px-lg`, `rounded-md`). Zero wartości arbitralnych (`bg-[#…]`, `p-[12px]`) i zero `style={{…}}` z kolorami lub px. Lint to blokuje.
 - Jeśli w Figmie jest wartość bez tokenu (np. kolor spoza zmiennych), nie wymyślaj tokenu: wypisz to w PR jako pytanie do designera.
 - Nie edytuj `tokens/tokens.json` ani `src/styles/generated/*`. Tokeny przychodzą wyłącznie z Tokens Studio (ścieżka A).
 - Nie usuwaj ani nie zmieniaj nazw istniejących propsów, chyba że Figma je usunęła. Wtedy to zmiana major.

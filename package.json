@@ -34,6 +34,7 @@
     "build": "npm run tokens && vite build && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
     "build-storybook": "npm run tokens && storybook build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test scripts/normalize-tokens.test.mjs",
     "lint": "eslint . && stylelint \"src/**/*.css\"",
     "changeset": "changeset",
     "release": "npm run build && changeset publish"
@@ -46,6 +47,7 @@
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
+    "@fontsource/geist": "^5.3.1",
     "@storybook/react-vite": "^11.0.5",
     "@tailwindcss/vite": "^4.3.5",
     "@tokens-studio/sd-transforms": "^2.0.3",

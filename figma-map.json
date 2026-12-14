@@ -4,11 +4,24 @@
   "components": [
     {
       "name": "Button",
-      "figmaNodeId": "",
-      "componentSetKey": "",
+      "figmaNodeId": "1953:29720",
+      "componentSetKey": "1277066882a89ce46809f00021476b8809b3a425",
       "source": "src/components/Button/Button.tsx",
-      "stories": "src/components/Button/Button.stories.tsx",
-      "status": "szkic – do dopasowania po uzyskaniu dostępu do pliku Figmy"
+      "stories": "src/components/Button/Button.stories.tsx"
+    },
+    {
+      "name": "Badge",
+      "figmaNodeId": "1953:31170",
+      "componentSetKey": "2366949aa51e2bcec849ec3e5aa9350802999c39",
+      "source": "src/components/Badge/Badge.tsx",
+      "stories": "src/components/Badge/Badge.stories.tsx"
+    },
+    {
+      "name": "Switch",
+      "figmaNodeId": "1953:13000",
+      "componentSetKey": "2d221f9a69ee902fb8b9ce534eb34491cc03d5b5",
+      "source": "src/components/Switch/Switch.tsx",
+      "stories": "src/components/Switch/Switch.stories.tsx"
     }
   ]
 }
