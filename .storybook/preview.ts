@@ -8,6 +8,7 @@ import './preview.css';
 // Przełącznik trybu light/dark w pasku Storybooka: ustawia data-theme na <html>,
 // tak jak robią to aplikacje korzystające z tokens.css.
 const preview: Preview = {
+  tags: ['autodocs'],
   globalTypes: {
     theme: {
       description: 'Tryb tokenów',

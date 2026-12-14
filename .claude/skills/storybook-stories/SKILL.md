@@ -7,36 +7,44 @@ description: Reguły pisania stories dla komponentów design systemu, z listą k
 
 Cel: designer widzi w Storybooku każdy wariant i każdy stan z Figmy bez klikania, najeżdżania i klawisza Tab.
 
+## Układ
+
+Jedno story odpowiada na jedno pytanie. Warianty, rozmiary i stany nie mają osobnych pozycji na liście.
+Każdy komponent ma te stories, w tej kolejności, jeśli dana rzecz go dotyczy:
+
+| Story | Co pokazuje | Kiedy |
+| --- | --- | --- |
+| Docs | opis, przykłady, lista propsów | zawsze, tworzy się samo |
+| `Default` | jeden komponent z panelem Controls | zawsze |
+| `Variants` | wszystkie warianty, nazwa wariantu jako treść | jest prop `variant` |
+| `Sizes` | tabela rozmiarów | jest prop `size` |
+| `States` | tabela stanów: Hover, Focus, Invalid, Disabled i ich połączenia | zawsze |
+| `WithIcon` | ikona z lewej i z prawej | są propsy ikon |
+| `Loading` | spinner | jest prop `loading` |
+
+Dodatkowe story tylko wtedy, gdy komponent ma coś, czego ta tabela nie obejmuje (np. otwarte menu).
+
 ## Kroki
 
-1. **Spisz z Figmy wszystkie właściwości zestawu** (`get_metadata`): warianty, rozmiary, stany, ikony, loading. To jest lista stories do zrobienia.
-2. **Napisz stories** według listy kontrolnej poniżej. Wzór: `src/components/Button/Button.stories.tsx`.
-3. **Uruchom `npm test`.** Test `scripts/stories.test.mjs` porównuje stany w kodzie komponentu ze stories.
-4. **Obejrzyj `States`** w przeglądarce, w light i dark, obok zrzutu z Figmy.
+1. **Spisz z Figmy wszystkie właściwości zestawu** (`get_metadata`): warianty, rozmiary, stany i ich połączenia, ikony, loading.
+2. **Napisz stories** według układu. Wzór: `src/components/Button/Button.stories.tsx`.
+3. **Uruchom `npm test`.** `scripts/stories.test.mjs` porównuje propsy i stany w kodzie komponentu ze stories.
+4. **Obejrzyj Docs i `States`** w przeglądarce, w light i dark, obok zrzutu z Figmy.
 5. **Porównaj listę z kroku 1 ze stories.** Czego świadomie nie ma, wypisz w PR.
 
 ## Lista kontrolna
 
-- [ ] Jedno story na każdy wariant (`Primary`, `Outline`…), nazwy jak w Figmie.
-- [ ] Jedno story na każdy rozmiar, a przy kilku wariantach także tabela `Sizes`.
-- [ ] Jedno story na każdy stan: `Hover`, `Focus`, `Disabled`, `Invalid`, `Checked`.
-- [ ] Połączenia stanów, które są w Figmie: np. `InvalidFocus`, `CheckedDisabled`.
-- [ ] Ikony i loading: `LeftIcon`, `RightIcon`, `WithSpinner`.
-- [ ] `States`: podpisana tabela wariant × stan. Każdy komponent ją ma.
-- [ ] `parameters.design.url` z tym samym node'em co `figma-map.json`.
+- [ ] Każda wartość wariantu, rozmiaru i stanu z Figmy jest widoczna w którymś story.
+- [ ] Połączenia stanów z Figmy są w `States` (np. Invalid + Focus, Checked + Disabled).
+- [ ] Zestawienia mają podpisy: `StateTable` albo nazwa wariantu jako treść.
+- [ ] Nad `meta` jest komentarz `/** … */`: jedno zdanie, do czego służy komponent, i link do node'a w Figmie z `figma-map.json`. To jest opis na stronie Docs.
+- [ ] Propsy, których nazwa nie wystarcza, mają komentarz `/** … */` w typie. Trafia on do tabeli w Docs.
+- [ ] `args` w `meta` ustawia domyślne wartości propsów, żeby panel Controls od razu je pokazywał.
 - [ ] Kontrolka bez widocznego tekstu ma `aria-label`.
 
 ## Jak pokazać Hover i Focus
 
 Stany włącza na stałe `storybook-addon-pseudo-states`. Nie dodawaj do komponentu propsów typu `state="hover"`.
-
-Pojedyncze story:
-
-```tsx
-export const Focus: Story = { parameters: { pseudo: { focusVisible: true } } };
-```
-
-Tabela stanów:
 
 ```tsx
 import { StateTable, statesParameters } from '../StateTable';
@@ -59,7 +67,7 @@ export const States: Story = {
 };
 ```
 
-W komponencie focus stylujemy przez `focus-visible:`, więc w stories jest `focusVisible`, a nie `focus`.
+W komponencie focus stylujemy przez `focus-visible:`, nie `focus:`. Tabela pokazuje tylko wygląd. Działanie klawisza Tab sprawdź na story `Default`.
 
 ## Dopisywanie reguł
 
@@ -72,5 +80,7 @@ Gdy w Storybooku czegoś zabrakło albo coś było nieczytelne:
 
 | Data | Co umknęło | Reguła |
 | --- | --- | --- |
-| 2026-12-14 | Hover i Focus były widoczne dopiero po najechaniu albo po Tab | Osobne story na każdy stan i tabela `States` |
+| 2026-12-14 | Hover i Focus były widoczne dopiero po najechaniu albo po Tab | Wszystkie stany są w tabeli `States` |
 | 2026-12-14 | Zestawienie `Matrix` nie miało podpisów, nie było wiadomo, co jest czym | Zestawienia tylko przez `StateTable` z nazwami wierszy i kolumn |
+| 2026-12-14 | Osobne story na każdy wariant i stan dało 20 pozycji dla samego Buttona | Układ powyżej: jedno story na pytanie, plus strona Docs |
+| 2026-12-14 | Podgląd na stronie Docs miał białe tło w trybie dark | Tło podglądu z tokenów w `.storybook/preview.css`, Docs sprawdzamy też w dark |

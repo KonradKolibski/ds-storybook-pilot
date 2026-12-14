@@ -34,7 +34,7 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
 
 5. **Komponent.** Właściwości wariantów z Figmy (np. `Size=Small, State=Default`) mapuj na propsy (`size: 'sm' | 'md'`). Stany interakcji (hover, focus, disabled) odwzoruj klasami Tailwinda, nie osobnymi propsami. Zachowaj istniejące API.
 
-6. **Story.** Załaduj skill `storybook-stories` i przejdź jego listę kontrolną: warianty, rozmiary, stany (także Hover i Focus), tabela `States`, light i dark.
+6. **Story.** Załaduj skill `storybook-stories` i trzymaj się jego układu i listy kontrolnej: Default, Variants, Sizes, States, WithIcon, Loading, strona Docs, light i dark.
 
 7. **Changeset.** Plik `.changeset/sync-<nazwa-kebab>.md` (nadpisz, jeśli istnieje):
    - `patch`: zmiana wyglądu bez zmiany API,
