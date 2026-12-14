@@ -7,6 +7,6 @@
 @source "../src";
 
 body {
-  background: var(--ds-color-bg-default);
-  color: var(--ds-color-text-default);
+  background: var(--ds-color-background);
+  color: var(--ds-color-foreground);
 }

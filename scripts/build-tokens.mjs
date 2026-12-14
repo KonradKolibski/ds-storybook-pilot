@@ -57,8 +57,13 @@ async function resolveTokens(mode) {
 }
 
 const cssVar = (t) => `--${PREFIX}-${t.path.join('-')}`;
-const value = (t) => String(t.$value ?? t.value);
 const type = (t) => String(t.$type ?? t.type ?? '');
+// Font z Figmy dostaje systemowy zapas na wypadek, gdy aplikacja nie załaduje pliku fontu.
+const FONT_FALLBACK = 'ui-sans-serif, system-ui, sans-serif';
+const value = (t) => {
+  const v = String(t.$value ?? t.value);
+  return /^fontFamil(y|ies)$/.test(type(t)) && !v.includes(',') ? `${v}, ${FONT_FALLBACK}` : v;
+};
 
 // Przestrzeń nazw Tailwind v4 dla tokenu albo null, jeśli token nie trafia do Tailwinda.
 function tailwindName(t) {
@@ -68,6 +73,7 @@ function tailwindName(t) {
   if (['spacing', 'space'].includes(head) || ty === 'spacing') return `--spacing-${(head === 'spacing' || head === 'space' ? rest : t.path).join('-')}`;
   if (['radius', 'border-radius', 'borderRadius'].includes(head) || ty === 'borderRadius') return `--radius-${rest.join('-')}`;
   if (['font-size', 'fontSize', 'font-sizes', 'fontSizes'].includes(head) || ty === 'fontSizes') return `--text-${rest.join('-')}`;
+  if (['line-height', 'lineHeight', 'line-heights', 'lineHeights'].includes(head) || ty === 'lineHeights') return `--leading-${rest.join('-')}`;
   if (['font-weight', 'fontWeight', 'font-weights', 'fontWeights'].includes(head) || ty === 'fontWeight' || ty === 'fontWeights') return `--font-weight-${rest.join('-')}`;
   if (['font-family', 'fontFamily', 'font-families', 'fontFamilies'].includes(head) || ty === 'fontFamily' || ty === 'fontFamilies') return `--font-${rest.join('-')}`;
   if (['shadow', 'box-shadow', 'boxShadow'].includes(head) || ty === 'boxShadow' || ty === 'shadow') return `--shadow-${rest.join('-')}`;
