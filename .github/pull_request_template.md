@@ -7,7 +7,7 @@
 **Developer DS: kod**
 - [ ] Komponent używa tylko tokenów (lint jest zielony)
 - [ ] Propsy w kodzie odpowiadają wariantom w Figmie
-- [ ] Każdy wariant ma swoje story
+- [ ] Każdy wariant i stan ma swoje story, a `States` pokazuje wszystkie stany
 - [ ] Changeset ma właściwy typ: patch (wartości), minor (nowy wariant lub prop), major (usunięty lub przemianowany prop albo token)
 
 **Designer: wygląd**

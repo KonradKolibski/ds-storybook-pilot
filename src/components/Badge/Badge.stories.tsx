@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { PlaceholderIcon } from '../PlaceholderIcon';
+import { StateTable, statesParameters } from '../StateTable';
 import { Badge } from './Badge';
 
 const variants = [
@@ -43,13 +44,15 @@ export const LeftIcon: Story = { args: { leftIcon: <PlaceholderIcon /> } };
 export const RightIcon: Story = { args: { rightIcon: <PlaceholderIcon /> } };
 export const WithSpinner: Story = { args: { loading: true } };
 
-/** Zestawienie do porównania z Figmą. Tab pokazuje stan Focus. */
-export const Matrix: Story = {
+/** Badge dostaje focus tylko wtedy, gdy jest interaktywny, stąd tabIndex. */
+export const Focus: Story = { args: { tabIndex: 0 }, parameters: { pseudo: { focusVisible: true } } };
+
+/** Wszystkie stany obok siebie. */
+export const States: Story = {
+  parameters: statesParameters,
   render: (args) => (
-    <div className="flex gap-xl">
-      {variants.map((variant) => (
-        <Badge key={variant} {...args} variant={variant} tabIndex={0} />
-      ))}
-    </div>
+    <StateTable rows={variants} states={[{ name: 'Default' }, { name: 'Focus', pseudo: 'focus' }]}>
+      {(variant) => <Badge {...args} variant={variant} tabIndex={0} />}
+    </StateTable>
   ),
 };

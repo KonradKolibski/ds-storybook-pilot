@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { StateTable, statesParameters } from '../StateTable';
 import { Switch } from './Switch';
 
 const meta = {
@@ -21,20 +22,35 @@ export const Checked: Story = { args: { defaultChecked: true } };
 export const UncheckedDisabled: Story = { args: { disabled: true } };
 export const CheckedDisabled: Story = { args: { defaultChecked: true, disabled: true } };
 
+export const UncheckedFocus: Story = { parameters: { pseudo: { focusVisible: true } } };
+export const CheckedFocus: Story = { args: { defaultChecked: true }, parameters: { pseudo: { focusVisible: true } } };
+
 export const SmallUnchecked: Story = { args: { size: 'sm' } };
 export const SmallChecked: Story = { args: { size: 'sm', defaultChecked: true } };
 export const SmallUncheckedDisabled: Story = { args: { size: 'sm', disabled: true } };
 export const SmallCheckedDisabled: Story = { args: { size: 'sm', defaultChecked: true, disabled: true } };
+export const SmallUncheckedFocus: Story = { args: { size: 'sm' }, parameters: { pseudo: { focusVisible: true } } };
+export const SmallCheckedFocus: Story = {
+  args: { size: 'sm', defaultChecked: true },
+  parameters: { pseudo: { focusVisible: true } },
+};
 
-/** Zestawienie do porównania z Figmą. Tab pokazuje stan Focus. */
-export const Matrix: Story = {
+/** Wszystkie stany obok siebie. */
+export const States: Story = {
+  parameters: statesParameters,
   render: (args) => (
-    <div className="inline-grid grid-cols-4 gap-5xl">
-      {(['md', 'sm'] as const).flatMap((size) =>
-        [{}, { defaultChecked: true }, { disabled: true }, { defaultChecked: true, disabled: true }].map((state, i) => (
-          <Switch key={`${size}-${i}`} {...args} {...state} size={size} />
-        )),
-      )}
-    </div>
+    <StateTable
+      rows={['md', 'sm']}
+      states={[
+        { name: 'Unchecked' },
+        { name: 'Checked', props: { defaultChecked: true } },
+        { name: 'Unchecked + Focus', pseudo: 'focus' },
+        { name: 'Checked + Focus', pseudo: 'focus', props: { defaultChecked: true } },
+        { name: 'Unchecked + Disabled', props: { disabled: true } },
+        { name: 'Checked + Disabled', props: { defaultChecked: true, disabled: true } },
+      ]}
+    >
+      {(size, props) => <Switch {...args} {...props} size={size} />}
+    </StateTable>
   ),
 };

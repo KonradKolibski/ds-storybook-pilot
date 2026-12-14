@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { PlaceholderIcon } from '../PlaceholderIcon';
+import { StateTable, statesParameters } from '../StateTable';
 import { Button } from './Button';
 
 const variants = ['primary', 'secondary', 'outline', 'link', 'ghost', 'destructive'] as const;
-const sizes = ['md', 'sm', 'lg', 'xs'] as const;
+const sizes = ['xs', 'sm', 'md', 'lg'] as const;
 
 const meta = {
   title: 'Components/Button',
@@ -11,7 +12,7 @@ const meta = {
   args: { children: 'Label' },
   argTypes: {
     variant: { control: 'select', options: variants },
-    size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
+    size: { control: 'inline-radio', options: sizes },
     leftIcon: { control: false },
     rightIcon: { control: false },
   },
@@ -37,24 +38,39 @@ export const SizeLarge: Story = { args: { size: 'lg' } };
 
 export const Invalid: Story = { args: { 'aria-invalid': true } };
 export const Disabled: Story = { args: { disabled: true } };
+export const Hover: Story = { parameters: { pseudo: { hover: true } } };
+export const Focus: Story = { parameters: { pseudo: { focusVisible: true } } };
+export const InvalidFocus: Story = { args: { 'aria-invalid': true }, parameters: { pseudo: { focusVisible: true } } };
 
 export const LeftIcon: Story = { args: { variant: 'outline', leftIcon: <PlaceholderIcon /> } };
 export const RightIcon: Story = { args: { variant: 'outline', rightIcon: <PlaceholderIcon /> } };
 export const WithSpinner: Story = { args: { variant: 'outline', loading: true } };
 
-/** Zestawienie do porównania z Figmą: wiersze = wariant i stan, kolumny = rozmiar. */
-export const Matrix: Story = {
+/** Wszystkie stany obok siebie. */
+export const States: Story = {
+  parameters: statesParameters,
   render: (args) => (
-    <div className="inline-grid grid-cols-4 items-start gap-xl">
-      {variants.flatMap((variant) =>
-        [{}, { 'aria-invalid': true }, { disabled: true }].flatMap((state, i) =>
-          sizes.map((size) => (
-            <div key={`${variant}-${i}-${size}`}>
-              <Button {...args} {...state} variant={variant} size={size} />
-            </div>
-          )),
-        ),
-      )}
-    </div>
+    <StateTable
+      rows={variants}
+      states={[
+        { name: 'Default' },
+        { name: 'Hover', pseudo: 'hover' },
+        { name: 'Focus', pseudo: 'focus' },
+        { name: 'Invalid', props: { 'aria-invalid': true } },
+        { name: 'Invalid + Focus', pseudo: 'focus', props: { 'aria-invalid': true } },
+        { name: 'Disabled', props: { disabled: true } },
+      ]}
+    >
+      {(variant, props) => <Button {...args} {...props} variant={variant} />}
+    </StateTable>
+  ),
+};
+
+/** Wszystkie rozmiary obok siebie. */
+export const Sizes: Story = {
+  render: (args) => (
+    <StateTable rows={variants} states={sizes.map((size) => ({ name: size, props: { size } }))}>
+      {(variant, props) => <Button {...args} {...props} variant={variant} />}
+    </StateTable>
   ),
 };

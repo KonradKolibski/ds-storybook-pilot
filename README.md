@@ -15,6 +15,7 @@ Pilot flow „Figma → Storybook → aplikacje” w wersji 1 (ręczny review).
 | Komponenty React + Tailwind v4 | `src/components/` |
 | Mapa komponentów Figma → kod | `figma-map.json` |
 | Synchronizacja komponentu przez agenta | `.claude/skills/sync-component/` |
+| Reguły stories (stany, warianty, lista kontrolna) | `.claude/skills/storybook-stories/`, `scripts/stories.test.mjs` |
 | Webhook LIBRARY_PUBLISH → issue | `worker/`, `.github/workflows/figma-issue.yml` |
 | Wydanie raz dziennie (Changesets) | `.github/workflows/release.yml` |
 
@@ -25,7 +26,7 @@ npm install
 npm run dev            # Storybook na http://localhost:6006
 npm run tokens         # tylko build tokenów
 npm run build          # paczka do dist/
-npm test               # testy nazw tokenów
+npm test               # testy nazw tokenów i kompletności stories
 npm run lint           # ESLint + Stylelint (zakaz wartości na sztywno)
 npx changeset          # opis zmiany do najbliższego wydania
 ```

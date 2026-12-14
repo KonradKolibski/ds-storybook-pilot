@@ -21,7 +21,7 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
 
 1. **Link.** Z `$ARGUMENTS` wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ.
 
-2. **Branch.** `git fetch origin`. Jeśli istnieje `origin/figma-sync`: `git checkout figma-sync && git pull --ff-only`. Jeśli nie: `git checkout -b figma-sync origin/main`. Przy niezacommitowanych zmianach w drzewie: zatrzymaj się i zapytaj.
+2. **Branch.** `git fetch origin`. Jeśli istnieje `origin/figma-sync`: `git checkout figma-sync && git pull --ff-only`, a potem `git merge --ff-only origin/main` (po merge'u poprzedniego PR branch jest za `main`; jeśli się nie da, zwykły `git merge origin/main`). Jeśli nie: `git checkout -b figma-sync origin/main`. Przy niezacommitowanych zmianach w drzewie: zatrzymaj się i zapytaj.
 
 3. **Odczyt z Figmy (MCP).**
    - Znajdź serwer Figma MCP z dostępem do pliku: `create_session` z `fileKey`. Przy błędzie dostępu sprawdź inne serwery Figma, a gdy żaden nie działa: `whoami` i powiedz użytkownikowi, które konto trzeba podłączyć.
@@ -34,7 +34,7 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
 
 5. **Komponent.** Właściwości wariantów z Figmy (np. `Size=Small, State=Default`) mapuj na propsy (`size: 'sm' | 'md'`). Stany interakcji (hover, focus, disabled) odwzoruj klasami Tailwinda, nie osobnymi propsami. Zachowaj istniejące API.
 
-6. **Story.** Jedno story na każdy wariant z Figmy. Nazwy story zgodne z wartościami wariantów. Komponent musi wyglądać poprawnie w trybie light i dark.
+6. **Story.** Załaduj skill `storybook-stories` i przejdź jego listę kontrolną: warianty, rozmiary, stany (także Hover i Focus), tabela `States`, light i dark.
 
 7. **Changeset.** Plik `.changeset/sync-<nazwa-kebab>.md` (nadpisz, jeśli istnieje):
    - `patch`: zmiana wyglądu bez zmiany API,
@@ -42,7 +42,7 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
    - `major`: usunięty lub przemianowany prop albo wariant.
    Treść: jedno zdanie po polsku, co się zmieniło.
 
-8. **Sprawdzenie.** `npm run lint`, `npm run typecheck`, `npm run build-storybook`. Napraw błędy. Porównaj zrzut z Figmy ze story: uruchom `npm run dev` i obejrzyj story w przeglądarce, jeśli masz narzędzie do zrzutów. Różnice, których nie da się usunąć tokenami, wypisz w PR.
+8. **Sprawdzenie.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build-storybook`. Napraw błędy. Porównaj zrzut z Figmy ze story: uruchom `npm run dev` i obejrzyj story w przeglądarce, jeśli masz narzędzie do zrzutów. Różnice, których nie da się usunąć tokenami, wypisz w PR.
 
 9. **Commit i PR.**
    - `git add` tylko zmienione pliki komponentu, story, `src/index.ts`, `figma-map.json` i changeset.
