@@ -4,21 +4,14 @@ Odbiera `LIBRARY_PUBLISH` z Figmy i uruchamia w GitHubie workflow `figma-issue.y
 
 ## Wdrożenie (jednorazowo, ok. 10 min)
 
-1. Wygeneruj passcode, np. `node -e "console.log(crypto.randomUUID())"`.
-2. W GitHubie utwórz fine-grained token: repo `ds-storybook-pilot`, uprawnienie **Contents: Read and write**.
-3. W tym folderze:
+1. Token Figmy z konta, które może edytować plik DS. Zakresy: `file_content:read`, `library_assets:read`, `webhooks:read`, `webhooks:write`.
+2. Token GitHub (fine-grained): tylko repo `ds-storybook-pilot`, **Contents: Read and write**.
+3. W katalogu głównym repo, w terminalu:
 
 ```bash
-npx wrangler login
-npx wrangler secret put FIGMA_PASSCODE
-npx wrangler secret put GITHUB_TOKEN
-npx wrangler deploy
+node scripts/setup-figma-webhook.mjs
 ```
 
-4. Zarejestruj webhook w Figmie (z katalogu głównego repo):
+Skrypt pyta o oba tokeny, wdraża Workera, zapisuje sekrety w Cloudflare i GitHubie i rejestruje webhook. Hasło między Figmą a Workerem losuje sam. Po wygaśnięciu tokenu uruchom go jeszcze raz.
 
-```bash
-FIGMA_TOKEN=... FIGMA_FILE_KEY=OvCZ51fp0RWjgvHEVQtW59 FIGMA_PASSCODE=... WEBHOOK_URL=https://figma-library-publish.<konto>.workers.dev node scripts/register-figma-webhook.mjs
-```
-
-Figma wysyła na start zdarzenie `PING`. Worker odpowiada na nie `pong`.
+Test Workera: `npm test` (`scripts/worker.test.mjs`).

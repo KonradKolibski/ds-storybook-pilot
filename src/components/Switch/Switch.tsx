@@ -4,18 +4,21 @@ import type { InputHTMLAttributes } from 'react';
 // Natywny checkbox z role="switch": działa z klawiaturą, formularzem, `checked` i `defaultChecked`.
 // Nazwę dla czytników ekranu podaje `<label htmlFor>` albo `aria-label`.
 export type SwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role' | 'size'> & {
-  /** Figma: Small = sm, Default = md. */
-  size?: 'sm' | 'md';
+  /** Figma: Small = sm, Default = md, Large = lg. */
+  size?: 'sm' | 'md' | 'lg';
 };
 
 const tracks: Record<NonNullable<SwitchProps['size']>, string> = {
   sm: 'w-xl peer-checked:*:translate-x-out-of-scale-2-5',
   md: 'w-2xl peer-checked:*:translate-x-out-of-scale-3-5',
+  // 18 px z Figmy nie ma tokenu. To dokładnie 90% szerokości kółka.
+  lg: 'w-4xl peer-checked:*:translate-x-9/10',
 };
 
 const thumbs: Record<NonNullable<SwitchProps['size']>, string> = {
   sm: 'size-sm',
   md: 'size-md',
+  lg: 'size-lg',
 };
 
 export function Switch({ size = 'md', className, ...rest }: SwitchProps) {
