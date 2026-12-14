@@ -82,6 +82,16 @@ test('czyta też starszy zapis value/type', () => {
   assert.deepEqual(out['spacing/shadcn'].spacing.xs, { $value: '8px', $type: 'dimension' });
 });
 
+test('stare zestawy obok kolekcji z Figmy dają jasny komunikat', () => {
+  const mixed = { core: { spacing: { xs: number(8) } }, light: { color: { primary: color('#000000') } }, ...figma() };
+  assert.throws(() => normalizeTokens(mixed), /Usuń w Tokens Studio: core, light\./);
+});
+
+test('pusty zestaw z „New empty file” jest pomijany, a pusty eksport przerywa', () => {
+  assert.deepEqual(normalizeTokens({ global: {}, ...figma() }), normalizeTokens(figma()));
+  assert.throws(() => normalizeTokens({ global: {} }), /nie zawiera żadnych tokenów/);
+});
+
 test('przerywa na brakującej referencji, powtórzonej nazwie i nieznanym trybie', () => {
   const ref = figma();
   ref['theme/shadcn'].theme.neutrals[900].$value = '{tw-raw.nope}';
