@@ -1,4 +1,4 @@
-// Pilnuje reguł z .claude/skills/storybook-stories/SKILL.md, które da się sprawdzić automatycznie.
+// Pilnuje reguł ze skilli storybook-stories i sync-component, które da się sprawdzić automatycznie.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -18,7 +18,7 @@ const STATES = {
 };
 
 for (const { name, figmaNodeId, source, stories } of components) {
-  test(`${name}: stories mają pełny układ`, () => {
+  test(`${name}: komponent i stories spełniają reguły`, () => {
     const code = read(source);
     const story = read(stories);
     const exported = new Map(
@@ -35,6 +35,9 @@ for (const { name, figmaNodeId, source, stories } of components) {
     assert.ok(states.includes('statesParameters'), `${stories}: States bez statesParameters nie pokaże Hover i Focus`);
     for (const [className, text] of Object.entries(STATES)) {
       if (code.includes(className)) assert.ok(states.includes(text), `${stories}: w States brakuje „${text}” (komponent ma klasy „${className}”)`);
+    }
+    if (/hover:|<button|type="(checkbox|radio)"/.test(code)) {
+      assert.match(code, /(?<![\w:-])cursor-pointer/, `${source}: element interaktywny nie ma klasy cursor-pointer`);
     }
     assert.ok(story.includes(`node-id=${figmaNodeId.replace(':', '-')}`), `${stories}: link do Figmy nie zgadza się z figma-map.json`);
   });
