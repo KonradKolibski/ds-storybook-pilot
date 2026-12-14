@@ -17,7 +17,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 // Pseudoelement `after` to „Hit area” z Figmy: cel dotyku 48 px niezależnie od rozmiaru.
 // `m-0 border-0` i `bg-transparent`: paczka nie zawiera preflightu, więc kasujemy natywny wygląd <button>.
 const base =
-  'relative m-0 inline-flex items-center justify-center border-0 font-body font-medium whitespace-nowrap outline-hidden ' +
+  'relative m-0 inline-flex cursor-pointer items-center justify-center border-0 font-body font-medium whitespace-nowrap outline-hidden ' +
   'after:absolute after:top-1/2 after:left-1/2 after:h-5xl after:w-full after:min-w-5xl after:-translate-1/2 ' +
   'focus-visible:ring-2 focus-visible:ring-ring aria-invalid:focus-visible:ring-2 aria-invalid:focus-visible:ring-ring-error ' +
   'disabled:pointer-events-none disabled:opacity-50';

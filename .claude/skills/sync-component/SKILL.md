@@ -32,7 +32,7 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
    - Brak wpisu = nowy komponent: utwórz `src/components/<Nazwa>/<Nazwa>.tsx` i `<Nazwa>.stories.tsx`, dodaj eksport w `src/index.ts` i wpis w `figma-map.json` (`figmaNodeId`, `source`, `stories`).
    - Uzupełnij puste `figmaNodeId` w istniejącym wpisie.
 
-5. **Komponent.** Właściwości wariantów z Figmy (np. `Size=Small, State=Default`) mapuj na propsy (`size: 'sm' | 'md'`). Stany interakcji (hover, focus, disabled) odwzoruj klasami Tailwinda, nie osobnymi propsami. Zachowaj istniejące API.
+5. **Komponent.** Właściwości wariantów z Figmy (np. `Size=Small, State=Default`) mapuj na propsy (`size: 'sm' | 'md'`). Stany interakcji (hover, focus, disabled) odwzoruj klasami Tailwinda, nie osobnymi propsami. Element interaktywny (przycisk, link, checkbox, przełącznik) zawsze ma `cursor-pointer`: Figma tego nie pokazuje, a przeglądarka domyślnie daje na przycisku strzałkę. Pilnuje tego `npm test`. Zachowaj istniejące API.
 
 6. **Story.** Załaduj skill `storybook-stories` i trzymaj się jego układu i listy kontrolnej: Default, Variants, Sizes, States, WithIcon, Loading, strona Docs, light i dark.
 
