@@ -76,6 +76,10 @@ async function main() {
   };
   for (const [scope, url] of Object.entries(checks)) {
     const res = await figma(figmaToken, url);
+    if (res.status === 404 && scope === 'library_assets:read') {
+      console.log(`Uwaga: ${map.components[0].name} nie jest jeszcze opublikowany w bibliotece Figmy. To nie przeszkadza w podłączeniu.`);
+      continue;
+    }
     if (!res.ok) fail(`Figma odrzuciła token (${res.status}). Sprawdź zakres ${scope} i czy token jest z konta, które może edytować plik DS.`);
   }
 
