@@ -1,5 +1,11 @@
 # @konradkolibski/ds-pilot
 
+## 0.2.1
+
+### Patch Changes
+
+- [#14](https://github.com/KonradKolibski/ds-storybook-pilot/pull/14) [`fa21719`](https://github.com/KonradKolibski/ds-storybook-pilot/commit/fa217199f20c74178acefe571c3350108544f3c0) Thanks [@KonradKolibski](https://github.com/KonradKolibski)! - `max-w-*` w aplikacjach znowu ma szerokości z Tailwinda (np. `max-w-xl` = 36rem), a nie odstępy z Figmy.
+
 ## 0.2.0
 
 ### Minor Changes
