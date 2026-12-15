@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flow Figma do Storybooka</title>
-<meta name="claude:search" content="Schemat blokowy procesu: zmiana komponentu lub tokenów w Figmie trafia automatycznie do repozytorium design systemu, Storybooka i czterech aplikacji. Jasna strona: czarne bloki oznaczają kroki wymagające ręcznej akcji, niebieskie dzieją się automatycznie. Dwie zakładki porównują wersję z ręcznym review i wersję z automatycznymi bramkami wizualnymi i kodu. Przypomina flowchart procesu CI/CD z rozgałęzieniami i decyzjami.">
+<meta name="claude:search" content="Schemat blokowy procesu: zmiana komponentu lub tokenów w Figmie trafia automatycznie do repozytorium design systemu, Storybooka i czterech aplikacji. Jasna strona: zielone bloki oznaczają kroki wymagające ręcznej akcji, niebieskie dzieją się automatycznie. Dwie zakładki porównują wersję z ręcznym review i wersję z automatycznymi bramkami wizualnymi i kodu. Przypomina flowchart procesu CI/CD z rozgałęzieniami i decyzjami.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: technical process diagram for a design + dev team
-   IDEA an atlas plate of a route: one path through stations, manual stops marked in solid black
+   IDEA an atlas plate of a route: one path through stations, manual stops marked in green
    PICTURE the full flowchart, Figma at the top, 4 apps at the bottom, branches for tokens vs structure
-   COLOUR white ground, blue for automatic steps, black for manual steps, dashed outline for decisions
+   COLOUR white ground, blue for automatic steps, green for manual steps, dashed outline for decisions
    TYPE Hanken Grotesk 300 large titles + Hanken Grotesk text
    LAYOUT laptop: title with figures on the right, flow left, sticky list of manual steps right; phone: one column */
-:root{color-scheme:light;--bg:#ffffff;--soft:#f5f7fa;--panel:#eef5ff;--line:#9aa6b5;--rule:#e1e6ec;--sky:#1f63d6;--man:#111418;--ink:#111418;--mute:#4a5463;--dark:#111418}
+:root{color-scheme:light;--bg:#ffffff;--soft:#f5f7fa;--panel:#eef5ff;--line:#9aa6b5;--rule:#e1e6ec;--sky:#1f63d6;--man:#13804a;--manbg:#e8f6ee;--ink:#111418;--mute:#4a5463;--dark:#111418}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -26,13 +26,14 @@ h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spac
 .lede{margin:0;color:var(--mute);max-width:60ch;font-size:17px}
 .lede b{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .lede b::before{content:"";width:12px;height:12px;border-radius:3px}
-.lede b.m::before{background:var(--man)}
+.lede b.m::before{background:var(--manbg);border:2px solid var(--man)}
 .lede b.a::before{background:var(--panel);border:2px solid var(--sky)}
 .lede b.d::before{border:2px dashed var(--ink);transform:rotate(45deg);width:9px;height:9px;border-radius:1px}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--line);padding-top:14px}
 .figs div{font-size:14px;color:var(--mute);line-height:1.35}
 .figs strong{display:block;font-size:clamp(30px,3.4vw,42px);font-weight:300;line-height:1.1;color:var(--ink);white-space:nowrap}
 .figs .a strong{color:var(--sky)}
+.figs .m strong{color:var(--man)}
 main.band{padding-top:clamp(28px,4vw,48px)!important}
 main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:start}
 .phase{margin:0 0 4px}
@@ -45,11 +46,8 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:
 .blk p{margin:4px 0 0;font-size:15px;color:var(--mute)}
 .blk code,.note code,.dec code,.list code,.per code,.fine code{font-size:13px;background:rgba(17,20,24,.07);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 .blk .t{white-space:nowrap;font-weight:700;color:var(--ink)}
-.blk.m{background:var(--man);border-color:var(--man);color:#fff}
-.blk.m .who,.blk.m p{color:#c9d0da}
-.blk.m .t{color:#fff}
-.blk.m .badge{background:#fff;color:var(--man)}
-.blk.m code{background:rgba(255,255,255,.16);color:#fff}
+.blk.m{background:var(--manbg);border-color:var(--man)}
+.blk.m .badge{background:var(--man);color:#fff}
 .blk.goal{border:2.5px solid var(--sky);box-shadow:0 0 0 5px rgba(31,99,214,.14)}
 .blk.goal .badge.g{background:var(--ink);color:#fff;margin-left:6px}
 .dec{border:2px dashed var(--ink);border-radius:12px;padding:12px 16px;background:#fff}
@@ -64,7 +62,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:
 .ar span{position:absolute;left:calc(50% + 12px);top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
 .paths{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .col{display:flex;flex-direction:column}
-.ph{font-size:16px;font-weight:700;color:var(--sky);margin:0}
+.ph{font-size:16px;font-weight:700;color:var(--ink);margin:0}
 .ph+small{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
 .tail{flex:1;min-height:12px;position:relative}
 .tail::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid var(--line)}
@@ -120,7 +118,7 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
  <div class="wrap">
   <div>
    <h1>Zmiana w Figmie → Storybook → 4 aplikacje</h1>
-   <p class="lede"><b class="m">Czarne bloki</b> wymagają człowieka. <b class="a">Niebieskie</b> dzieją się same. <b class="d">Przerywane z rombem</b> to decyzje.</p>
+   <p class="lede"><b class="m">Zielone bloki</b> wymagają człowieka. <b class="a">Niebieskie</b> dzieją się same. <b class="d">Przerywane z rombem</b> to decyzje.</p>
    <div class="tabs" role="tablist" aria-label="Wersje flow">
     <button type="button" role="tab" id="t1" data-v="1" aria-selected="true" aria-controls="panel">Wersja 1: review ręczny</button>
     <button type="button" role="tab" id="t2" data-v="2" aria-selected="false" aria-controls="panel" tabindex="-1">Wersja 2: automatyczne bramki</button>
