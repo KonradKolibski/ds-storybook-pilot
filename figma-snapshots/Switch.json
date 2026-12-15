@@ -1,0 +1,62 @@
+{
+  "variants": [
+    "Size=Default, State=Unchecked",
+    "Size=Default, State=Unchecked focus",
+    "Size=Default, State=Checked focus",
+    "Size=Default, State=Checked",
+    "Size=Default, State=Unchecked disabled",
+    "Size=Default, State=Checked disabled",
+    "Size=Small, State=Unchecked",
+    "Size=Small, State=Unchecked focus",
+    "Size=Small, State=Checked focus",
+    "Size=Small, State=Checked",
+    "Size=Small, State=Unchecked disabled",
+    "Size=Small, State=Checked disabled",
+    "Size=Large, State=Unchecked",
+    "Size=Large, State=Unchecked focus",
+    "Size=Large, State=Checked focus",
+    "Size=Large, State=Checked",
+    "Size=Large, State=Unchecked disabled",
+    "Size=Large, State=Checked disabled"
+  ],
+  "props": {
+    "wh": {
+      "32x18": "pozostałe",
+      "24x14": "wszystkie Size=Small",
+      "40x22": "wszystkie Size=Large"
+    },
+    "pad": { "0/0/0/0": "pozostałe" },
+    "gap": { "0": "pozostałe" },
+    "rad": { "0": "pozostałe" },
+    "minH": { "": "pozostałe" },
+    "fill": { "": "pozostałe" },
+    "stroke": { "": "pozostałe" },
+    "sw": { "1": "pozostałe" },
+    "op": {
+      "1": "pozostałe",
+      "0.3": "wszystkie State=Unchecked disabled; wszystkie State=Checked disabled"
+    },
+    "fx": { "": "pozostałe" },
+    "txt": { "": "pozostałe" },
+    "font": { "": "pozostałe" },
+    "deco": { "": "pozostałe" },
+    "parts.Background": {
+      "0 0 32 18 SOLID:shadcn colors/general/muted + SOLID:alpha/black/switch/alpha-20@0.20  radius-full 1": "pozostałe",
+      "0 0 32 18 SOLID:shadcn colors/general/primary  radius-full 1": "Size=Default, State=Checked focus; Size=Default, State=Checked",
+      "0 0 24 14 SOLID:shadcn colors/general/muted + SOLID:alpha/black/switch/alpha-20@0.20  radius-full 1": "Size=Small, State=Unchecked; Size=Small, State=Unchecked focus; Size=Small, State=Unchecked disabled; Size=Small, State=Checked disabled",
+      "0 0 24 14 SOLID:shadcn colors/general/primary  radius-full 1": "Size=Small, State=Checked focus; Size=Small, State=Checked",
+      "0 0 40 22 SOLID:shadcn colors/general/muted + SOLID:alpha/black/switch/alpha-20@0.20  radius-full 1": "Size=Large, State=Unchecked; Size=Large, State=Unchecked focus; Size=Large, State=Unchecked disabled; Size=Large, State=Checked disabled",
+      "0 0 40 22 SOLID:shadcn colors/general/primary  radius-full 1": "Size=Large, State=Checked focus; Size=Large, State=Checked"
+    },
+    "parts.Toggle": {
+      "1 1 16 16 SOLID:shadcn colors/general/primary foreground  radius-full 1": "Size=Default, State=Unchecked; Size=Default, State=Unchecked focus; Size=Default, State=Unchecked disabled",
+      "15 1 16 16 SOLID:shadcn colors/general/primary foreground  radius-full 1": "Size=Default, State=Checked focus",
+      "16 1 16 16 SOLID:shadcn colors/general/primary foreground  radius-full 1": "Size=Default, State=Checked",
+      "14 1 16 16 SOLID:shadcn colors/general/primary foreground  radius-full 1": "Size=Default, State=Checked disabled",
+      "1 1 12 12 SOLID:shadcn colors/general/primary foreground  radius-full 1": "pozostałe",
+      "11 1 12 12 SOLID:shadcn colors/general/primary foreground  radius-full 1": "Size=Small, State=Checked focus; Size=Small, State=Checked",
+      "1 1 20 20 SOLID:shadcn colors/general/primary foreground  radius-full 1": "Size=Large, State=Unchecked; Size=Large, State=Unchecked focus; Size=Large, State=Unchecked disabled",
+      "19 1 20 20 SOLID:shadcn colors/general/primary foreground  radius-full 1": "Size=Large, State=Checked focus; Size=Large, State=Checked; Size=Large, State=Checked disabled"
+    }
+  }
+}

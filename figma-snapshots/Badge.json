@@ -1,0 +1,58 @@
+{
+  "variants": [
+    "Variant=Primary, State=Default",
+    "Variant=Secondary, State=Default",
+    "Variant=Outline, State=Default",
+    "Variant=Ghost, State=Default",
+    "Variant=Destructive, State=Default",
+    "Variant=Primary, State=Focus",
+    "Variant=Secondary, State=Focus",
+    "Variant=Outline, State=Focus",
+    "Variant=Ghost, State=Focus",
+    "Variant=Destructive, State=Focus",
+    "Variant=Success, State=Default",
+    "Variant=Success, State=Focus",
+    "Variant=Warning, State=Default",
+    "Variant=Warning, State=Focus",
+    "Variant=Info, State=Default",
+    "Variant=Info, State=Focus"
+  ],
+  "props": {
+    "wh": { "48x20": "pozostałe" },
+    "pad": { "3xs/xs/3xs/xs": "pozostałe" },
+    "gap": { "2xs": "pozostałe" },
+    "rad": { "radius-full": "pozostałe" },
+    "minH": { "": "pozostałe" },
+    "fill": {
+      "SOLID:shadcn colors/general/primary": "pozostałe",
+      "SOLID:shadcn colors/general/secondary": "wszystkie Variant=Secondary",
+      "SOLID:shadcn colors/general/card": "Variant=Outline, State=Default; Variant=Ghost, State=Default",
+      "SOLID:shadcn colors/general/destructive + SOLID:alpha/white/switch/alpha-85@0.85": "wszystkie Variant=Destructive",
+      "SOLID:alpha/white/switch/alpha-001@0.00": "Variant=Outline, State=Focus; Variant=Ghost, State=Focus",
+      "SOLID:shadcn colors/general/success + SOLID:alpha/white/switch/alpha-85@0.85": "wszystkie Variant=Success",
+      "SOLID:shadcn colors/general/warning + SOLID:alpha/white/switch/alpha-85@0.85": "wszystkie Variant=Warning",
+      "SOLID:shadcn colors/general/info + SOLID:alpha/white/switch/alpha-85@0.85": "wszystkie Variant=Info"
+    },
+    "stroke": {
+      "": "pozostałe",
+      "SOLID:shadcn colors/general/border": "wszystkie Variant=Outline"
+    },
+    "sw": { "1": "pozostałe" },
+    "op": { "1": "pozostałe" },
+    "fx": { "": "pozostałe", "DROP_SHADOW:2:0:v": "wszystkie State=Focus" },
+    "txt": {
+      "SOLID:shadcn colors/general/primary foreground": "wszystkie Variant=Primary",
+      "SOLID:shadcn colors/general/secondary foreground": "wszystkie Variant=Secondary",
+      "SOLID:shadcn colors/general/foreground": "pozostałe",
+      "SOLID:shadcn colors/general/destructive foreground": "wszystkie Variant=Destructive",
+      "SOLID:shadcn colors/general/success foreground": "wszystkie Variant=Success",
+      "SOLID:shadcn colors/general/warning foreground": "wszystkie Variant=Warning",
+      "SOLID:shadcn colors/general/info foreground": "wszystkie Variant=Info"
+    },
+    "font": { "SemiBold 12/16": "pozostałe" },
+    "deco": { "NONE": "pozostałe" },
+    "parts.Spinner": { "ukryty 12x12": "pozostałe" },
+    "parts.Left icon": { "ukryty 12x12": "pozostałe" },
+    "parts.Right icon": { "ukryty 12x12": "pozostałe" }
+  }
+}
