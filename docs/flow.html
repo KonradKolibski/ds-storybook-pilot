@@ -161,10 +161,10 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
       <h4>Push tokenów do GitHuba</h4><p>Jeden przycisk w pluginie, commit <code>tokens.json</code> na branch <code>figma-sync</code>. <span class="t">ok. 30 s</span></p></div>
      <div class="ar"><span>commit</span></div>
      <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
-      <h4>Style Dictionary buduje tokeny</h4><p><code>tokens.json</code> → <code>tokens.css</code> (+ theme Tailwinda, jeśli jest)</p></div>
+      <h4>Style Dictionary buduje tokeny</h4><p><code>tokens.json</code> → <code>tokens.css</code> + <code>theme.css</code> dla Tailwinda. Odstępy z Figmy nie zmieniają szerokości <code>max-w-*</code> w aplikacjach.</p></div>
      <div class="ar"></div>
      <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
-      <h4>PR „Figma sync” + changeset patch</h4><p>Otwiera PR z <code>figma-sync</code> albo dopisuje do już otwartego.</p></div>
+      <h4>PR „Figma sync” + changeset patch</h4><p>Otwiera PR z <code>figma-sync</code> albo dopisuje do już otwartego. Gdy znika nazwa tokenu, wpisuje do PR ich listę.</p></div>
      <div class="tail"></div>
     </div>
 
@@ -192,6 +192,8 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
    <div class="ar mob"></div>
    <p class="note sync">Obie ścieżki trafiają do <b>jednego PR „Figma sync”</b> (branch <code>figma-sync</code>), więc zmiana tokenów i komponentu naraz to jeden review.</p>
    <div class="ar"></div>
+   <div class="dec"><h4>CI: znika nazwa tokenu?</h4><p>Usunięta albo przemianowana zmienna z Figmy po cichu psuje aplikacje, więc CI zatrzymuje PR i pokazuje listę nazw.<br><b>Pomyłka:</b> designer przywraca nazwę w Figmie i robi push ↺<br><b>Celowo:</b> changeset <code>major</code> z listą „stara nazwa → nowa nazwa”. W aplikacjach ta wersja wymaga review.</p></div>
+   <div class="ar"><span>Nic nie znika albo jest major</span></div>
 
    <section class="phase v1">
     <h3 class="ph-t">Repo design systemu</h3>
@@ -282,7 +284,7 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
      <div class="tail"></div>
     </div>
     <div class="col">
-     <p class="ph"><span class="v1">Minor / major</span><span class="v2">Major</span></p><small><span class="v1">nowy wariant lub prop / usunięty prop</span><span class="v2">usunięty lub przemianowany prop albo token</span></small>
+     <p class="ph"><span class="v1">Minor / major</span><span class="v2">Major</span></p><small><span class="v1">nowy wariant lub prop / usunięty prop albo token</span><span class="v2">usunięty lub przemianowany prop albo token</span></small>
      <div class="blk m"><div class="top"><span class="who">Developer aplikacji</span><span class="badge">Ręcznie</span></div>
       <h4>Review i merge PR</h4><p>Przy major: migracja według changelogu. <span class="t">5 min – kilka godz.</span></p></div>
      <div class="tail"></div>
@@ -308,7 +310,7 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
     <li class="x"><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko major</span></div><em>5 min+</em></li>
    </ul>
    <div class="per">
-    <div><strong>Zmiana samych tokenów</strong>2 ręczne kroki: zmiana i push. Dalej samo, aż do aplikacji.</div>
+    <div><strong>Zmiana samych tokenów</strong>2 ręczne kroki: zmiana i push. Dalej samo, aż do aplikacji. Wyjątek: usunięty token zatrzymuje PR.</div>
     <div><strong>Zmiana struktury komponentu</strong>3 ręczne kroki: zmiana, publish, <code>/sync-component</code>. Review tylko przy czerwonej bramce lub major.</div>
     <div><strong>Tokeny i komponent naraz</strong>Najpierw push tokenów, potem Publish. Wszystko trafia do jednego PR „Figma sync”, który bramki sprawdzają raz.</div>
    </div>
@@ -328,7 +330,7 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
     <li><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko minor i major</span></div><em>5 min+</em></li>
    </ul>
    <div class="per">
-    <div><strong>Zmiana samych tokenów</strong>3 ręczne kroki: zmiana, push, review. W aplikacjach zwykle auto-merge.</div>
+    <div><strong>Zmiana samych tokenów</strong>3 ręczne kroki: zmiana, push, review. W aplikacjach zwykle auto-merge. Usunięty token to major, więc tam review.</div>
     <div><strong>Zmiana struktury komponentu</strong>4 ręczne kroki w DS + review PR w każdej z 4 aplikacji.</div>
     <div><strong>Tokeny i komponent naraz</strong>Najpierw push tokenów, potem Publish. Wszystko trafia do jednego PR „Figma sync”: 5 ręcznych kroków, ale jeden review.</div>
    </div>
