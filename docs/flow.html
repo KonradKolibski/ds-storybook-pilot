@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flow Figma do Storybooka</title>
-<meta name="claude:search" content="Schemat blokowy procesu: zmiana komponentu lub tokenów w Figmie trafia automatycznie do repozytorium design systemu, Storybooka i czterech aplikacji. Jasna strona: zielone bloki oznaczają kroki wymagające ręcznej akcji, niebieskie dzieją się automatycznie. Dwie zakładki porównują wersję z ręcznym review i wersję z automatycznymi bramkami wizualnymi i kodu. Przypomina flowchart procesu CI/CD z rozgałęzieniami i decyzjami. Pod schematem jest słownik pojęć w tabelach, z oznaczeniem, co już działa, a co jest planem.">
+<meta name="claude:search" content="Schemat blokowy procesu: zmiana komponentu lub tokenów w Figmie trafia automatycznie do repozytorium design systemu, Storybooka i czterech aplikacji. Jasna strona: zielone bloki oznaczają kroki wymagające ręcznej akcji, niebieskie dzieją się automatycznie. Dwie zakładki porównują wersję z ręcznym review i wersję z automatycznymi bramkami wizualnymi i kodu. Przypomina flowchart procesu CI/CD z rozgałęzieniami i decyzjami. Druga zakładka to słownik pojęć w tabelach, z oznaczeniem, co już działa, a co jest planem.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -133,19 +133,33 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
 .gl ul{margin:8px 0 0;padding-left:20px;color:var(--mute)}
 .gl li{margin:0 0 6px}
 .gl ul.q li::marker{content:"? ";font-weight:700;color:var(--ink)}
-.jump{display:inline-block;margin-top:14px;font-size:15px;font-weight:600;color:var(--sky)}
+.top{background:#fff;border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;min-height:60px}
+.brand{font-weight:700;font-size:15px}
+.pages{display:flex;gap:4px;align-self:stretch}
+.pages a{display:flex;align-items:center;padding:0 16px;min-height:60px;font-size:16px;font-weight:600;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent}
+.pages a:hover{color:var(--ink)}
+.pages a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+.pages a:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
+body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!important}
+.gl{border-top:0!important}
 @media(max-width:600px){.gl table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(14px + 7.5em);width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-size:12px;font-weight:600;color:var(--mute)}.gl-nav{position:static}}
 @media(max-width:980px){main .wrap{grid-template-columns:minmax(0,1fr)}aside{position:static}header .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.g3{grid-template-columns:minmax(0,1fr)}.paths{grid-template-columns:minmax(0,1fr);gap:0}.split,.merge,.tail{display:none}.mob{display:block}.col+.col{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}.figs strong{font-size:28px}aside{padding:16px}}
 </style>
 </head>
-<body data-v="1">
+<body data-v="1" data-p="f">
+<nav class="top" aria-label="Strony">
+ <div class="wrap">
+  <span class="brand">Design system: Figma → aplikacje</span>
+  <div class="pages"><a href="#schemat" id="p-f" aria-current="page">Schemat</a><a href="#slownik" id="p-g">Słownik</a></div>
+ </div>
+</nav>
 <header class="band">
  <div class="wrap">
   <div>
    <h1>Zmiana w Figmie → Storybook → 4 aplikacje</h1>
    <p class="lede"><b class="m">Zielone bloki</b> wymagają człowieka. <b class="a">Niebieskie</b> dzieją się same. <b class="d">Przerywane z rombem</b> to decyzje.</p>
-   <a class="jump" href="#slownik">Słownik pojęć ↓</a>
    <div class="tabs" role="tablist" aria-label="Wersje flow">
     <button type="button" role="tab" id="t1" data-v="1" aria-selected="true" aria-controls="panel">Wersja 1: review ręczny</button>
     <button type="button" role="tab" id="t2" data-v="2" aria-selected="false" aria-controls="panel" tabindex="-1">Wersja 2: automatyczne bramki</button>
@@ -370,7 +384,7 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
  </div>
 </main>
 <!--GLOSSARY-->
-<section class="band gl" id="slownik" aria-labelledby="gl-h">
+<section class="band gl" id="slownik-sekcja" aria-labelledby="gl-h">
  <div class="wrap">
   <h2 id="gl-h">Słownik</h2>
   <p class="gl-lede">Pojęcia ze schematu w kolejności przepływu. Kolumna „U nas” mówi, jak używamy ich w naszym flow. <span class="st ok">działa</span> = działa w pilocie, <span class="st pl">plan</span> = jeszcze nie podłączone.</p>
@@ -501,7 +515,18 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
   document.body.dataset.v=v;
   for(const b of tabs){const on=b.dataset.v===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1}
  };
- const fromHash=()=>{if(location.hash==='#wersja-2')set('2');else if(location.hash==='#wersja-1'||!location.hash)set('1')};
+ const gIds=['slownik',...[...document.querySelectorAll('.gl [id]')].map(e=>e.id)];
+ const fromHash=()=>{
+  const h=location.hash.slice(1);
+  const g=gIds.includes(h);
+  document.body.dataset.p=g?'g':'f';
+  document.getElementById('p-f').toggleAttribute('aria-current',!g);
+  document.getElementById('p-g').toggleAttribute('aria-current',g);
+  if(g){document.getElementById('p-g').setAttribute('aria-current','page');if(h==='slownik')scrollTo(0,0);else document.getElementById(h).scrollIntoView();return}
+  document.getElementById('p-f').setAttribute('aria-current','page');
+  if(h==='schemat')scrollTo(0,0);
+  set(h==='wersja-2'?'2':'1');
+ };
  const go=v=>{set(v);try{location.hash='wersja-'+v}catch(e){}};
  for(const b of tabs){
   b.addEventListener('click',()=>go(b.dataset.v));
