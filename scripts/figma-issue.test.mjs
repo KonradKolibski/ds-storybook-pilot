@@ -1,0 +1,139 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { test } from "node:test";
+import { buildIssue, fetchComponentIndex } from "./figma-issue.mjs";
+
+const map = JSON.parse(fs.readFileSync("figma-map.json", "utf8"));
+const BUTTON_SET = map.components.find(
+  (m) => m.name === "Button",
+).componentSetKey;
+
+// Jak przypadkowy Publish całej biblioteki 15.12.2026: zestaw Buttona, 144 jego warianty, inne zestawy i luźne ikony.
+const sizes = ["Default", "Large", "Small", "Extra small"];
+const buttonVariants = Array.from({ length: 144 }, (_, i) => ({
+  key: `btn-${i}`,
+  name: `Size=${sizes[i % 4]}, Variant=Primary, State=S${i}`,
+}));
+const accordionVariants = Array.from({ length: 20 }, (_, i) => ({
+  key: `acc-${i}`,
+  name: `State=Open, Type=T${i}`,
+}));
+const icons = Array.from({ length: 40 }, (_, i) => ({
+  key: `icon-${i}`,
+  name: `Lucide / icon-${i}`,
+}));
+const publish = {
+  file_key: "F",
+  file_name: "DS",
+  description: "Changed button",
+  created_components: [
+    { key: BUTTON_SET, name: "Button - Nova" },
+    ...buttonVariants,
+    ...accordionVariants,
+    ...icons,
+  ],
+};
+const index = new Map([
+  [BUTTON_SET, { nodeId: "1953:29720", name: "Button - Nova" }],
+  ...buttonVariants.map((v) => [
+    v.key,
+    { nodeId: "1953:29720", name: "Button - Nova" },
+  ]),
+  ...accordionVariants.map((v) => [
+    v.key,
+    { nodeId: "1953:33181", name: "Accordion - Nova" },
+  ]),
+  ...icons.map((v, i) => [v.key, { nodeId: `9:${i}`, name: v.name }]),
+]);
+
+test("Publish całej biblioteki: Button w jednym wierszu na górze, reszta zwinięta", () => {
+  const issue = buildIssue(publish, map, index);
+  assert.equal(issue.skip, false);
+  assert.equal(issue.title, "Zmieniono: Button - Nova (+41 spoza kodu)");
+  const top = issue.body.split("<details>")[0];
+  assert.match(
+    top,
+    /\| Button - Nova \| nowy \| 144 \| \[otwórz\]\(https:\/\/www\.figma\.com\/design\/F\/\?node-id=1953-29720\) \| `src\/components\/Button\/Button\.tsx` \|/,
+  );
+  assert.equal(top.match(/^\| (?!Komponent|---)/gm).length, 1);
+  assert.match(
+    issue.body,
+    /<details><summary>Inne komponenty z tego Publish \(41\)/,
+  );
+  assert.match(issue.body, /\| Accordion - Nova \| nowy \| 20 \|/);
+  assert.match(
+    issue.body,
+    /^\/sync-component https:\/\/www\.figma\.com\/design\/F\/\?node-id=1953-29720$/m,
+  );
+  assert.doesNotMatch(issue.body, /\| (Large|Default|Small) \|/);
+});
+
+test("Figma nie odpowiada: Button rozpoznany po kluczu z figma-map.json, warianty policzone zbiorczo", () => {
+  const issue = buildIssue(publish, map, new Map());
+  assert.match(issue.title, /^Zmieniono: Button \(\+40 spoza kodu\)$/);
+  assert.match(
+    issue.body,
+    /\| Button \| nowy \| – \| \[otwórz\]\(https:\/\/www\.figma\.com\/design\/F\/\?node-id=1953-29720\)/,
+  );
+  assert.match(
+    issue.body,
+    /Pominięte warianty bez rozpoznanego zestawu: 164\./,
+  );
+});
+
+test("duża paczka bez komponentów z kodu nie zakłada issue, mała z nowym komponentem zakłada", () => {
+  const onlyIcons = { ...publish, created_components: icons };
+  assert.equal(buildIssue(onlyIcons, map, index).skip, true);
+  const one = buildIssue(
+    { ...publish, created_components: icons.slice(0, 1) },
+    map,
+    index,
+  );
+  assert.equal(one.skip, false);
+  assert.equal(one.title, "Nowe w Figmie: Lucide / icon-0");
+  assert.equal(
+    buildIssue({ ...publish, created_components: [] }, map, index),
+    null,
+  );
+});
+
+test("indeks: jedno zapytanie o komponenty pliku, ponowienie po 429, pojedyncze klucze tylko dla braków", async () => {
+  const urls = [];
+  let first = true;
+  const fetchImpl = async (url) => {
+    urls.push(url);
+    if (url.endsWith("/files/F/components")) {
+      if (first) {
+        first = false;
+        return new Response("", {
+          status: 429,
+          headers: { "retry-after": "0" },
+        });
+      }
+      return Response.json({
+        meta: {
+          components: [
+            {
+              key: "a",
+              node_id: "1:2",
+              name: "Size=sm",
+              containing_frame: {
+                containingComponentSet: { nodeId: "1:1", name: "Button" },
+              },
+            },
+          ],
+        },
+      });
+    }
+    return Response.json({ meta: { key: "b", node_id: "5:5", name: "Badge" } });
+  };
+  const index = await fetchComponentIndex("F", "token", ["a", "b"], {
+    fetchImpl,
+  });
+  assert.deepEqual(index.get("a"), { nodeId: "1:1", name: "Button" });
+  assert.deepEqual(index.get("b"), { nodeId: "5:5", name: "Badge" });
+  assert.deepEqual(
+    urls.map((u) => u.replace("https://api.figma.com/v1", "")),
+    ["/files/F/components", "/files/F/components", "/components/b"],
+  );
+});

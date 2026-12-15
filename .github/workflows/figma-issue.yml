@@ -1,6 +1,7 @@
 # Ścieżka B: Publish biblioteki w Figmie → Worker → repository_dispatch → issue „Zmieniono: …”.
 # Issue zawiera linki do zmienionych komponentów i gotową komendę /sync-component dla developera DS.
-# Sekret FIGMA_TOKEN (personal access token, file read) służy do odczytu node'ów komponentów.
+# Sekret FIGMA_TOKEN (personal access token, file read) służy do odczytu listy komponentów pliku.
+# Logika i testy: scripts/figma-issue.mjs.
 name: Figma – issue po Publish
 
 on:
@@ -25,99 +26,27 @@ jobs:
             const fs = require('node:fs');
             const figma = context.payload.client_payload?.figma ?? {};
             const map = JSON.parse(fs.readFileSync('figma-map.json', 'utf8'));
-            const changed = [
-              ...(figma.created_components ?? []).map((c) => ({ ...c, change: 'nowy' })),
-              ...(figma.modified_components ?? []).map((c) => ({ ...c, change: 'zmieniony' })),
-              ...(figma.deleted_components ?? []).map((c) => ({ ...c, change: 'usunięty' })),
-            ];
-            const variablesChanged =
-              (figma.created_variables?.length ?? 0) + (figma.modified_variables?.length ?? 0) + (figma.deleted_variables?.length ?? 0);
+            const { buildIssue, fetchComponentIndex } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/figma-issue.mjs`);
 
-            if (changed.length === 0) {
-              core.notice(`Publish bez zmian w komponentach (zmienne: ${variablesChanged}). Tokeny idą ścieżką A, issue nie powstaje.`);
+            const changedCount =
+              (figma.created_components?.length ?? 0) + (figma.modified_components?.length ?? 0) + (figma.deleted_components?.length ?? 0);
+            if (changedCount === 0) {
+              core.notice('Publish bez zmian w komponentach. Tokeny idą ścieżką A, issue nie powstaje.');
               return;
             }
 
-            // Klucz komponentu → node w pliku (REST API). Warianty grupujemy po zestawie komponentów.
-            async function lookup(key) {
-              if (!process.env.FIGMA_TOKEN) return null;
-              try {
-                const res = await fetch(`https://api.figma.com/v1/components/${key}`, {
-                  headers: { 'X-Figma-Token': process.env.FIGMA_TOKEN },
-                });
-                if (!res.ok) return null;
-                const meta = (await res.json()).meta ?? {};
-                const set = meta.containing_frame?.containingComponentSet;
-                return {
-                  nodeId: set?.nodeId ?? meta.node_id,
-                  name: set?.name ?? meta.name,
-                  fileKey: meta.file_key ?? figma.file_key,
-                };
-              } catch {
-                return null;
-              }
+            // Jedno zapytanie o wszystkie komponenty pliku: z niego bierzemy zestaw (Button) dla każdego wariantu.
+            const keys = [...(figma.created_components ?? []), ...(figma.modified_components ?? [])].map((c) => c.key);
+            const index = await fetchComponentIndex(figma.file_key, process.env.FIGMA_TOKEN, keys);
+            const issue = buildIssue(figma, map, index);
+            core.notice(`Komponenty w kodzie: ${issue.inCode}, spoza kodu: ${issue.others}, nierozpoznane warianty: ${issue.unknownVariants}.`);
+            if (issue.skip) {
+              core.notice('Duży Publish bez komponentów z kodu (np. cała biblioteka): issue nie powstaje.');
+              return;
             }
 
-            const groups = new Map();
-            for (const c of changed) {
-              const info = c.change === 'usunięty' ? null : await lookup(c.key);
-              const name = info?.name ?? c.name.split(',')[0].split('=').pop()?.trim() ?? c.name;
-              const id = info?.nodeId ?? `key:${c.key}`;
-              const g = groups.get(id) ?? { name, nodeId: info?.nodeId, fileKey: info?.fileKey ?? figma.file_key, keys: [], changes: new Set() };
-              g.keys.push(c.key);
-              g.changes.add(c.change);
-              groups.set(id, g);
-            }
-
-            const esc = (s) => String(s ?? '').replace(/[|<>`]/g, (ch) => `\\${ch}`);
-            const rows = [...groups.values()].map((g) => {
-              const link = g.nodeId
-                ? `https://www.figma.com/design/${g.fileKey}/?node-id=${g.nodeId.replace(':', '-')}`
-                : '';
-              const mapped = map.components.find(
-                (m) => (g.nodeId && m.figmaNodeId === g.nodeId) || m.name.toLowerCase() === String(g.name).toLowerCase(),
-              );
-              g.link = link;
-              return `| ${esc(g.name)} | ${[...g.changes].join(', ')} | ${link ? `[otwórz](${link})` : 'brak linku'} | ${mapped ? `\`${mapped.source}\`` : 'nowy, brak w figma-map.json'} |`;
-            });
-
-            const commands = [...groups.values()]
-              .filter((g) => g.link)
-              .map((g) => `/sync-component ${g.link}`)
-              .join('\n');
-
-            const names = [...groups.values()].map((g) => g.name).join(', ');
-            const body = [
-              `**Publish biblioteki** w pliku ${esc(figma.file_name)} przez ${esc(figma.triggered_by) || 'designera'}.`,
-              '',
-              `> ${esc(figma.description) || 'Brak opisu zmiany. Następnym razem dodaj opis przy Publish.'}`,
-              '',
-              '| Komponent | Zmiana | Figma | Plik w kodzie |',
-              '| --- | --- | --- | --- |',
-              ...rows,
-              '',
-              '### Do zrobienia (developer DS)',
-              'Uruchom w Claude Code, w repo ds-storybook-pilot:',
-              '```',
-              commands || '/sync-component <link do komponentu w Figmie>',
-              '```',
-              variablesChanged
-                ? `\n**Uwaga:** ten Publish zmienił też ${variablesChanged} zmiennych. Upewnij się, że designer zrobił push tokenów w Tokens Studio (zasada: najpierw tokeny, potem Publish).`
-                : '',
-            ].join('\n');
-
-            const issue = await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: `Zmieniono: ${names}`.slice(0, 200),
-              body,
-              labels: ['figma-sync'],
-            }).catch(() =>
-              github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title: `Zmieniono: ${names}`.slice(0, 200),
-                body,
-              }),
-            );
-            core.notice(`Utworzono issue #${issue.data.number}`);
+            const params = { owner: context.repo.owner, repo: context.repo.repo, title: issue.title, body: issue.body };
+            const created = await github.rest.issues
+              .create({ ...params, labels: ['figma-sync'] })
+              .catch(() => github.rest.issues.create(params));
+            core.notice(`Utworzono issue #${created.data.number}`);
