@@ -133,8 +133,8 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
 .gl ul{margin:8px 0 0;padding-left:20px;color:var(--mute)}
 .gl li{margin:0 0 6px}
 .gl ul.q li::marker{content:"? ";font-weight:700;color:var(--ink)}
-.top{background:#fff;border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;min-height:60px}
+.topbar{background:#fff;border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.topbar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;min-height:60px}
 .brand{font-weight:700;font-size:15px}
 .pages{display:flex;gap:4px;align-self:stretch}
 .pages a{display:flex;align-items:center;padding:0 16px;min-height:60px;font-size:16px;font-weight:600;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent}
@@ -149,7 +149,7 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
 </style>
 </head>
 <body data-v="1" data-p="f">
-<nav class="top" aria-label="Strony">
+<nav class="topbar" aria-label="Strony">
  <div class="wrap">
   <span class="brand">Design system: Figma → aplikacje</span>
   <div class="pages"><a href="#schemat" id="p-f" aria-current="page">Schemat</a><a href="#slownik" id="p-g">Słownik</a></div>
