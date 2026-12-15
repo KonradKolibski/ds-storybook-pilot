@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # porównanie nazw tokenów z main
 
       - uses: actions/setup-node@v4
         with:
@@ -30,6 +32,9 @@ jobs:
             echo "::error::src/styles/generated nie zgadza się z tokens/tokens.json. Uruchom npm run tokens i zacommituj wynik."
             exit 1
           }
+
+      - name: Nazwy tokenów nie znikają (albo jest changeset major)
+        run: node scripts/check-token-names.mjs origin/${{ github.base_ref || 'main' }}
 
       - run: npm test
       - run: npm run typecheck

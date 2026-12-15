@@ -4,63 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flow Figma do Storybooka</title>
-<meta name="claude:search" content="Schemat blokowy procesu: zmiana komponentu lub tokenów w Figmie trafia automatycznie do repozytorium design systemu, Storybooka i czterech aplikacji. Różowe bloki oznaczają kroki wymagające ręcznej akcji, niebieskie dzieją się automatycznie. Dwie zakładki porównują wersję z ręcznym review i wersję z automatycznymi bramkami wizualnymi i kodu. Przypomina flowchart procesu CI/CD z rozgałęzieniami i decyzjami.">
+<meta name="claude:search" content="Schemat blokowy procesu: zmiana komponentu lub tokenów w Figmie trafia automatycznie do repozytorium design systemu, Storybooka i czterech aplikacji. Jasna strona: zielone bloki oznaczają kroki wymagające ręcznej akcji, niebieskie dzieją się automatycznie. Dwie zakładki porównują wersję z ręcznym review i wersję z automatycznymi bramkami wizualnymi i kodu. Przypomina flowchart procesu CI/CD z rozgałęzieniami i decyzjami. Druga zakładka to słownik pojęć w tabelach, z oznaczeniem, co już działa, a co jest planem.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: technical process diagram for a design + dev team
-   IDEA an atlas plate of a route: one path through stations, manual stops marked in signal pink
+   IDEA an atlas plate of a route: one path through stations, manual stops marked in green
    PICTURE the full flowchart, Figma at the top, 4 apps at the bottom, branches for tokens vs structure
-   COLOUR deep sea ground, sky for automatic steps, signal pink for manual steps, white for decisions
+   COLOUR white ground, blue for automatic steps, green for manual steps, dashed outline for decisions
    TYPE Hanken Grotesk 300 large titles + Hanken Grotesk text
    LAYOUT laptop: title with figures on the right, flow left, sticky list of manual steps right; phone: one column */
-:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--line:#5a86ad;--sky:#8fd3ff;--pink:#ff5c8a;--ink:#fff;--mute:#b6cbe0;--dark:#0a2540}
+:root{color-scheme:light;--bg:#ffffff;--soft:#f5f7fa;--panel:#eef5ff;--line:#9aa6b5;--rule:#e1e6ec;--sky:#1f63d6;--man:#13804a;--manbg:#e8f6ee;--ink:#111418;--mute:#4a5463;--dark:#111418}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header.band{background:var(--soft);border-bottom:1px solid var(--rule)}
 .wrap{max-width:1240px;margin:0 auto}
-header .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
-h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-.lede{margin:0;color:var(--mute);max-width:60ch}
-.lede b.m{color:var(--pink)}
-.lede b.a{color:var(--sky)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:end}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.lede{margin:0;color:var(--mute);max-width:60ch;font-size:17px}
+.lede b{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.lede b::before{content:"";width:12px;height:12px;border-radius:3px}
+.lede b.m::before{background:var(--manbg);border:2px solid var(--man)}
+.lede b.a::before{background:var(--panel);border:2px solid var(--sky)}
+.lede b.d::before{border:2px dashed var(--ink);transform:rotate(45deg);width:9px;height:9px;border-radius:1px}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--line);padding-top:14px}
-.figs div{font-size:13px;color:var(--mute);line-height:1.3}
-.figs strong{display:block;font-size:clamp(30px,3.4vw,40px);font-weight:300;line-height:1.1;color:var(--ink);white-space:nowrap}
-.figs .m strong{color:var(--pink)}
+.figs div{font-size:14px;color:var(--mute);line-height:1.35}
+.figs strong{display:block;font-size:clamp(30px,3.4vw,42px);font-weight:300;line-height:1.1;color:var(--ink);white-space:nowrap}
 .figs .a strong{color:var(--sky)}
-main .wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:40px;align-items:start}
+.figs .m strong{color:var(--man)}
+main.band{padding-top:clamp(28px,4vw,48px)!important}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:start}
 .phase{margin:0 0 4px}
-.ph-t{font-size:15px;font-weight:700;margin:0 0 10px;padding-top:10px;border-top:1px solid var(--line);color:var(--mute)}
-.blk{border-radius:10px;padding:11px 14px 12px;border:1.5px solid var(--sky);background:var(--panel)}
-.blk .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
+.ph-t{font-size:13px;font-weight:700;letter-spacing:.02em;margin:8px 0 12px;padding:6px 12px;border-radius:6px;background:var(--soft);color:var(--ink);display:inline-block}
+.blk{border-radius:12px;padding:13px 16px 14px;border:1.5px solid var(--sky);background:var(--panel)}
+.blk .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;margin-bottom:4px}
 .who{font-size:13px;color:var(--mute)}
-.badge{font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:rgba(143,211,255,.16);color:var(--sky);white-space:nowrap}
-.blk h4{margin:0;font-size:16px;font-weight:600;line-height:1.3}
-.blk p{margin:3px 0 0;font-size:14px;color:var(--mute)}
-.blk code{font-size:13px;background:rgba(255,255,255,.1);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
-.blk .t{white-space:nowrap;font-weight:600}
-.blk.m{background:var(--pink);border-color:var(--pink);color:var(--dark)}
-.blk.m .who,.blk.m p{color:rgba(10,37,64,.82)}
-.blk.m .badge{background:var(--dark);color:var(--pink)}
-.blk.m code{background:rgba(10,37,64,.14)}
-.blk.goal{border-color:var(--ink);box-shadow:0 0 0 4px rgba(255,255,255,.14)}
-.blk.goal .badge.g{background:var(--ink);color:var(--dark);margin-left:6px}
-.dec{border:1.5px dashed var(--ink);border-radius:10px;padding:10px 14px}
-.dec h4{margin:0;font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.badge{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--sky);color:#fff;white-space:nowrap}
+.blk h4{margin:0;font-size:17px;font-weight:700;line-height:1.3}
+.blk p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.blk code,.note code,.dec code,.list code,.per code,.fine code{font-size:13px;background:rgba(17,20,24,.07);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.blk .t{white-space:nowrap;font-weight:700;color:var(--ink)}
+.blk.m{background:var(--manbg);border-color:var(--man)}
+.blk.m .badge{background:var(--man);color:#fff}
+.blk.goal{border:2.5px solid var(--sky);box-shadow:0 0 0 5px rgba(31,99,214,.14)}
+.blk.goal .badge.g{background:var(--ink);color:#fff;margin-left:6px}
+.dec{border:2px dashed var(--ink);border-radius:12px;padding:12px 16px;background:#fff}
+.dec h4{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
 .dec h4::before{content:"";flex:none;width:11px;height:11px;border:2px solid var(--ink);transform:rotate(45deg)}
-.dec p{margin:3px 0 0 21px;font-size:14px;color:var(--mute)}
+.dec p{margin:4px 0 0 21px;font-size:15px;color:var(--mute)}
 .dec p b{color:var(--ink)}
-.end{border-radius:99px;background:var(--ink);color:var(--dark);text-align:center;font-weight:700;padding:10px 16px}
-.ar{position:relative;height:30px}
+.end{border-radius:99px;background:var(--sky);color:#fff;text-align:center;font-weight:700;padding:12px 16px;font-size:17px}
+.ar{position:relative;height:32px}
 .ar::before{content:"";position:absolute;left:50%;top:0;bottom:7px;border-left:2px solid var(--line)}
 .ar::after{content:"";position:absolute;left:calc(50% - 5px);bottom:0;border:5px solid transparent;border-top:8px solid var(--line);border-bottom:0}
-.ar span{position:absolute;left:calc(50% + 12px);top:50%;transform:translateY(-50%);font-size:13px;color:var(--mute);white-space:nowrap}
+.ar span{position:absolute;left:calc(50% + 12px);top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
 .paths{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .col{display:flex;flex-direction:column}
-.ph{font-size:15px;font-weight:700;color:var(--sky);margin:0}
-.ph+small{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+.ph{font-size:16px;font-weight:700;color:var(--ink);margin:0}
+.ph+small{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
 .tail{flex:1;min-height:12px;position:relative}
 .tail::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid var(--line)}
 .split,.merge{position:relative;height:40px}
@@ -74,49 +77,89 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap
 .l{left:calc(25% - 6px)}
 .r{left:calc(75% + 6px)}
 .split .l::after,.split .r::after,.merge .s::after{content:"";position:absolute;left:-6px;bottom:-7px;border:5px solid transparent;border-top:8px solid var(--line);border-bottom:0}
-.note{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0}
+.note{font-size:14px;color:var(--mute);text-align:center;margin:6px 0 0}
 .mob{display:none}
-.note.sync{border:1.5px solid var(--sky);border-radius:10px;padding:9px 14px;margin:0;color:var(--ink);font-size:14px}
-.note.sync code{font-size:13px;background:rgba(255,255,255,.1);padding:0 4px;border-radius:4px}
-.note.rel{margin:8px 0 0;text-align:left;font-size:13px}
-aside{position:sticky;top:20px}
-aside h2{font-size:22px;font-weight:600;line-height:1.2;margin:0 0 4px}
-aside .sub{font-size:14px;color:var(--mute);margin:0 0 12px}
-.list{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--line)}
-.list li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
-.list li::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--pink);transform:translateY(1px)}
+.note.sync{border:1.5px solid var(--rule);background:var(--soft);border-radius:12px;padding:10px 16px;margin:0;color:var(--ink);font-size:15px}
+.note.rel{margin:8px 0 0;text-align:left;font-size:14px}
+aside{position:sticky;top:20px;background:var(--soft);border-radius:16px;padding:20px}
+aside h2{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 4px}
+aside .sub{font-size:15px;color:var(--mute);margin:0 0 12px}
+.list{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--rule)}
+.list li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:14px;align-items:baseline}
+.list li::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--man);transform:translateY(1px)}
 .list b{display:block;font-size:15px}
 .list span{color:var(--mute)}
-.list em{font-style:normal;white-space:nowrap;font-weight:600}
-.per{display:grid;gap:8px;margin-bottom:24px}
-.per div{background:var(--panel);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--mute)}
+.list em{font-style:normal;white-space:nowrap;font-weight:700}
+.per{display:grid;gap:8px;margin-bottom:20px}
+.per div{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:11px 14px;font-size:14px;color:var(--mute)}
 .per strong{color:var(--ink);font-size:15px;display:block}
 .fine{font-size:13px;color:var(--mute);margin:0 0 8px}
 body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.tabs button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.tabs button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 18px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .tabs button:hover{border-color:var(--ink)}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--dark);border-color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tabs button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.vlede{margin:0 0 12px;font-size:15px;color:var(--mute)}
-.gates{border:1.5px solid var(--line);border-radius:12px;padding:10px}
-.gates>p{font-size:13px;color:var(--mute);margin:0 0 8px 4px}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.g3 .blk h4{font-size:15px}
-.list li.x::before{background:transparent;border:2px solid var(--pink)}
+.vlede{margin:0 0 12px;font-size:16px;color:var(--mute)}
+.gates{border:1.5px solid var(--rule);background:var(--soft);border-radius:14px;padding:12px}
+.gates>p{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 10px 4px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.g3 .blk h4{font-size:16px}
+.list li.x::before{background:transparent;border:2px solid var(--man)}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:-4px 0 12px}
-.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--pink);margin-right:6px}
-.key span.x::before{background:transparent;border:2px solid var(--pink);box-sizing:border-box}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--man);margin-right:6px}
+.key span.x::before{background:transparent;border:2px solid var(--man);box-sizing:border-box}
+.gl{border-top:1px solid var(--rule);background:var(--soft)}
+.gl h2{font-weight:300;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.gl-lede{color:var(--mute);max-width:75ch;margin:0 0 16px}
+.gl-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;position:sticky;top:0;z-index:2;background:var(--soft);padding:10px 0}
+.gl-nav a{font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center}
+.gl-nav a:hover{border-color:var(--ink)}
+.gl-nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.gl h3{font-size:22px;font-weight:700;margin:32px 0 4px;scroll-margin-top:72px}
+.gl-sub{color:var(--mute);margin:0 0 12px;max-width:80ch}
+.gl table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow:hidden;font-size:15px}
+.gl th{text-align:left;font-size:13px;color:var(--mute);font-weight:700;padding:10px 14px;background:#fff;border-bottom:1.5px solid var(--line)}
+.gl td{padding:11px 14px;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--mute)}
+.gl tr:last-child td{border-bottom:0}
+.gl td:first-child{font-weight:700;color:var(--ink);width:22%}
+.gl td:nth-child(2){width:33%}
+.gl .proc td:nth-child(2){width:20%}
+.gl code{font-size:13px;background:rgba(17,20,24,.07);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.st.ok{background:var(--panel);color:var(--sky);border:1px solid var(--sky)}
+.st.pl{background:#fff;color:var(--mute);border:1px dashed var(--line)}
+.gl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 40px}
+.gl ul{margin:8px 0 0;padding-left:20px;color:var(--mute)}
+.gl li{margin:0 0 6px}
+.gl ul.q li::marker{content:"? ";font-weight:700;color:var(--ink)}
+.topbar{background:#fff;border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+.topbar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;min-height:60px}
+.brand{font-weight:700;font-size:15px}
+.pages{display:flex;gap:4px;align-self:stretch}
+.pages a{display:flex;align-items:center;padding:0 16px;min-height:60px;font-size:16px;font-weight:600;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent}
+.pages a:hover{color:var(--ink)}
+.pages a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+.pages a:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
+body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!important}
+.gl{border-top:0!important}
+@media(max-width:600px){.gl table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(14px + 7.5em);width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-size:12px;font-weight:600;color:var(--mute)}.gl-nav{position:static}}
 @media(max-width:980px){main .wrap{grid-template-columns:minmax(0,1fr)}aside{position:static}header .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.g3{grid-template-columns:minmax(0,1fr)}.paths{grid-template-columns:minmax(0,1fr);gap:0}.split,.merge,.tail{display:none}.mob{display:block}.col+.col{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}.figs strong{font-size:28px}}
+@media(max-width:640px){.g3{grid-template-columns:minmax(0,1fr)}.paths{grid-template-columns:minmax(0,1fr);gap:0}.split,.merge,.tail{display:none}.mob{display:block}.col+.col{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}.figs strong{font-size:28px}aside{padding:16px}}
 </style>
 </head>
-<body data-v="1">
+<body data-v="1" data-p="f">
+<nav class="topbar" aria-label="Strony">
+ <div class="wrap">
+  <span class="brand">Design system: Figma → aplikacje</span>
+  <div class="pages"><a href="#schemat" id="p-f" aria-current="page">Schemat</a><a href="#slownik" id="p-g">Słownik</a></div>
+ </div>
+</nav>
 <header class="band">
  <div class="wrap">
   <div>
    <h1>Zmiana w Figmie → Storybook → 4 aplikacje</h1>
-   <p class="lede"><b class="m">Różowe bloki</b> wymagają człowieka. <b class="a">Niebieskie</b> dzieją się same. Białe z rombem to decyzje.</p>
+   <p class="lede"><b class="m">Zielone bloki</b> wymagają człowieka. <b class="a">Niebieskie</b> dzieją się same. <b class="d">Przerywane z rombem</b> to decyzje.</p>
    <div class="tabs" role="tablist" aria-label="Wersje flow">
     <button type="button" role="tab" id="t1" data-v="1" aria-selected="true" aria-controls="panel">Wersja 1: review ręczny</button>
     <button type="button" role="tab" id="t2" data-v="2" aria-selected="false" aria-controls="panel" tabindex="-1">Wersja 2: automatyczne bramki</button>
@@ -139,7 +182,7 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
  </div>
 </header>
 
-<main class="band" style="padding-top:0">
+<main class="band">
  <div class="wrap">
   <div class="flow" role="img" aria-label="Schemat: designer zmienia Figmę, zmiana idzie ścieżką tokenów albo ścieżką komponentu, łączy się w review PR, potem automatyczne wydanie, Storybook i PR w czterech aplikacjach.">
 
@@ -161,10 +204,10 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
       <h4>Push tokenów do GitHuba</h4><p>Jeden przycisk w pluginie, commit <code>tokens.json</code> na branch <code>figma-sync</code>. <span class="t">ok. 30 s</span></p></div>
      <div class="ar"><span>commit</span></div>
      <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
-      <h4>Style Dictionary buduje tokeny</h4><p><code>tokens.json</code> → <code>tokens.css</code> (+ theme Tailwinda, jeśli jest)</p></div>
+      <h4>Style Dictionary buduje tokeny</h4><p><code>tokens.json</code> → <code>tokens.css</code> + <code>theme.css</code> dla Tailwinda. Odstępy z Figmy nie zmieniają szerokości <code>max-w-*</code> w aplikacjach.</p></div>
      <div class="ar"></div>
      <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
-      <h4>PR „Figma sync” + changeset patch</h4><p>Otwiera PR z <code>figma-sync</code> albo dopisuje do już otwartego.</p></div>
+      <h4>PR „Figma sync” + changeset patch</h4><p>Otwiera PR z <code>figma-sync</code> albo dopisuje do już otwartego. Gdy znika nazwa tokenu, wpisuje do PR ich listę.</p></div>
      <div class="tail"></div>
     </div>
 
@@ -192,6 +235,8 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
    <div class="ar mob"></div>
    <p class="note sync">Obie ścieżki trafiają do <b>jednego PR „Figma sync”</b> (branch <code>figma-sync</code>), więc zmiana tokenów i komponentu naraz to jeden review.</p>
    <div class="ar"></div>
+   <div class="dec"><h4>CI: znika nazwa tokenu?</h4><p>Usunięta albo przemianowana zmienna z Figmy po cichu psuje aplikacje, więc CI zatrzymuje PR i pokazuje listę nazw.<br><b>Pomyłka:</b> designer przywraca nazwę w Figmie i robi push ↺<br><b>Celowo:</b> changeset <code>major</code> z listą „stara nazwa → nowa nazwa”. W aplikacjach ta wersja wymaga review.</p></div>
+   <div class="ar"><span>Nic nie znika albo jest major</span></div>
 
    <section class="phase v1">
     <h3 class="ph-t">Repo design systemu</h3>
@@ -282,7 +327,7 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
      <div class="tail"></div>
     </div>
     <div class="col">
-     <p class="ph"><span class="v1">Minor / major</span><span class="v2">Major</span></p><small><span class="v1">nowy wariant lub prop / usunięty prop</span><span class="v2">usunięty lub przemianowany prop albo token</span></small>
+     <p class="ph"><span class="v1">Minor / major</span><span class="v2">Major</span></p><small><span class="v1">nowy wariant lub prop / usunięty prop albo token</span><span class="v2">usunięty lub przemianowany prop albo token</span></small>
      <div class="blk m"><div class="top"><span class="who">Developer aplikacji</span><span class="badge">Ręcznie</span></div>
       <h4>Review i merge PR</h4><p>Przy major: migracja według changelogu. <span class="t">5 min – kilka godz.</span></p></div>
      <div class="tail"></div>
@@ -308,7 +353,7 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
     <li class="x"><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko major</span></div><em>5 min+</em></li>
    </ul>
    <div class="per">
-    <div><strong>Zmiana samych tokenów</strong>2 ręczne kroki: zmiana i push. Dalej samo, aż do aplikacji.</div>
+    <div><strong>Zmiana samych tokenów</strong>2 ręczne kroki: zmiana i push. Dalej samo, aż do aplikacji. Wyjątek: usunięty token zatrzymuje PR.</div>
     <div><strong>Zmiana struktury komponentu</strong>3 ręczne kroki: zmiana, publish, <code>/sync-component</code>. Review tylko przy czerwonej bramce lub major.</div>
     <div><strong>Tokeny i komponent naraz</strong>Najpierw push tokenów, potem Publish. Wszystko trafia do jednego PR „Figma sync”, który bramki sprawdzają raz.</div>
    </div>
@@ -328,7 +373,7 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
     <li><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko minor i major</span></div><em>5 min+</em></li>
    </ul>
    <div class="per">
-    <div><strong>Zmiana samych tokenów</strong>3 ręczne kroki: zmiana, push, review. W aplikacjach zwykle auto-merge.</div>
+    <div><strong>Zmiana samych tokenów</strong>3 ręczne kroki: zmiana, push, review. W aplikacjach zwykle auto-merge. Usunięty token to major, więc tam review.</div>
     <div><strong>Zmiana struktury komponentu</strong>4 ręczne kroki w DS + review PR w każdej z 4 aplikacji.</div>
     <div><strong>Tokeny i komponent naraz</strong>Najpierw push tokenów, potem Publish. Wszystko trafia do jednego PR „Figma sync”: 5 ręcznych kroków, ale jeden review.</div>
    </div>
@@ -338,6 +383,131 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
   </aside>
  </div>
 </main>
+<!--GLOSSARY-->
+<section class="band gl" id="slownik-sekcja" aria-labelledby="gl-h">
+ <div class="wrap">
+  <h2 id="gl-h">Słownik</h2>
+  <p class="gl-lede">Pojęcia ze schematu w kolejności przepływu. Kolumna „U nas” mówi, jak używamy ich w naszym flow. <span class="st ok">działa</span> = działa w pilocie, <span class="st pl">plan</span> = jeszcze nie podłączone.</p>
+  <nav class="gl-nav" aria-label="Sekcje słownika"><a href="#figma">Figma</a><a href="#tokeny">Tokeny</a><a href="#most">Most Figma ↔ kod</a><a href="#github">GitHub i praca z kodem</a><a href="#storybook">Storybook i kontrola jakości</a><a href="#wydanie">Wersjonowanie i dystrybucja</a><a href="#procesy">Nasze procesy</a><a href="#ustalenia">Ustalenia</a></nav>
+  <h3 id="figma">Figma</h3><p class="gl-sub">Figma jest jedynym źródłem prawdy: każda zmiana designu zaczyna się w bibliotece DS.</p>
+  <table class="stack"><thead><tr><th>Pojęcie</th><th>Co to jest</th><th>U nas</th></tr></thead><tbody>
+   <tr><td data-l="Pojęcie">Design system (DS)</td><td data-l="Co to jest">Zestaw tokenów, komponentów i zasad, z których budujemy interfejsy.</td><td data-l="U nas">Jeden DS dla 4 aplikacji.</td></tr>
+   <tr><td data-l="Pojęcie">Komponent</td><td data-l="Co to jest">Element UI wielokrotnego użytku (np. Button), zdefiniowany raz i używany w wielu miejscach.</td><td data-l="U nas"><span class="st ok">działa</span>Każdy komponent z Figmy ma odpowiednik w React i swoje stories. W pilocie: Button, Badge, Switch.</td></tr>
+   <tr><td data-l="Pojęcie">Wariant (variant)</td><td data-l="Co to jest">Wersja komponentu różniąca się wartością właściwości, np. size=small albo state=hover.</td><td data-l="U nas"><span class="st ok">działa</span>Warianty w Figmie odpowiadają propsom w kodzie, np. Switch <code>Size=Large</code> → <code>size="lg"</code>.</td></tr>
+   <tr><td data-l="Pojęcie">Właściwości komponentu</td><td data-l="Co to jest">Parametry komponentu w Figmie: wariant, tekst, boolean, instance swap.</td><td data-l="U nas"><span class="st ok">działa</span>Agent mapuje je na propsy komponentu React.</td></tr>
+   <tr><td data-l="Pojęcie">Biblioteka (library)</td><td data-l="Co to jest">Plik Figmy, którego komponenty i zmienne są udostępniane innym plikom.</td><td data-l="U nas"><span class="st ok">działa</span>Biblioteka DS to jedyne miejsce, w którym zmieniamy komponenty.</td></tr>
+   <tr><td data-l="Pojęcie">Publish biblioteki</td><td data-l="Co to jest">Akcja w Figmie, która udostępnia zmiany biblioteki innym plikom.</td><td data-l="U nas"><span class="st ok">działa</span>Ręczny krok designera, zawsze z opisem zmiany. Wyzwala webhook <code>LIBRARY_PUBLISH</code> (ścieżka B). Sprawdzone 14.12 na Switchu.</td></tr>
+   <tr><td data-l="Pojęcie">Variables (zmienne)</td><td data-l="Co to jest">Nazwane wartości w Figmie (kolory, liczby, teksty) używane przez komponenty.</td><td data-l="U nas"><span class="st ok">działa</span>Źródło tokenów. Eksportujemy je przez Tokens Studio. Usunięcie albo zmiana nazwy to zmiana łamiąca (major).</td></tr>
+   <tr><td data-l="Pojęcie">Tryby (modes)</td><td data-l="Co to jest">Różne zestawy wartości tych samych zmiennych, np. light i dark.</td><td data-l="U nas"><span class="st ok">działa</span>Każdy tryb staje się osobnym zestawem tokenów w kodzie. Skrypt zna light i dark.</td></tr>
+   <tr><td data-l="Pojęcie">Node / node-id</td><td data-l="Co to jest">Identyfikator konkretnego elementu w pliku Figmy, widoczny w linku.</td><td data-l="U nas"><span class="st ok">działa</span>Link z node-id trafia do issue i do komendy <code>/sync-component</code>.</td></tr>
+   <tr><td data-l="Pojęcie">Plan Professional</td><td data-l="Co to jest">Nasz plan Figmy.</td><td data-l="U nas">Brak Variables REST API i Code Connect, dlatego używamy Tokens Studio i <code>figma-map.json</code>.</td></tr>
+   <tr><td data-l="Pojęcie">Miejsce Dev / Full (seat)</td><td data-l="Co to jest">Rodzaj miejsca w zespole Figmy, decyduje o uprawnieniach i limitach.</td><td data-l="U nas">Potrzebne do pracy z Figma MCP. Na miejscach View i Collab limit to ok. 6 wywołań miesięcznie.</td></tr>
+  </tbody></table>
+  <h3 id="tokeny">Tokeny</h3><p class="gl-sub">Tokeny przenoszą decyzje projektowe z Figmy do kodu bez udziału AI: ta sama zmiana zawsze daje ten sam wynik.</p>
+  <table class="stack"><thead><tr><th>Pojęcie</th><th>Co to jest</th><th>U nas</th></tr></thead><tbody>
+   <tr><td data-l="Pojęcie">Design token</td><td data-l="Co to jest">Nazwana decyzja projektowa (kolor, rozmiar, odstęp) zapisana jako dane, np. color.primary = #0055FF.</td><td data-l="U nas"><span class="st ok">działa</span>Komponenty w kodzie używają wyłącznie tokenów. W pilocie jest ich 289.</td></tr>
+   <tr><td data-l="Pojęcie">DTCG</td><td data-l="Co to jest">Standard formatu tokenów od W3C Design Tokens Community Group.</td><td data-l="U nas"><span class="st ok">działa</span>Format naszego pliku <code>tokens.json</code>.</td></tr>
+   <tr><td data-l="Pojęcie">tokens.json</td><td data-l="Co to jest">Plik ze wszystkimi tokenami w repo DS.</td><td data-l="U nas"><span class="st ok">działa</span>Tokens Studio zapisuje go na branchu <code>figma-sync</code>. Nikt nie edytuje go ręcznie.</td></tr>
+   <tr><td data-l="Pojęcie">Tokens Studio</td><td data-l="Co to jest">Plugin do Figmy, który zarządza tokenami i synchronizuje je z GitHubem.</td><td data-l="U nas"><span class="st ok">działa</span>Wersja 2.13.5, darmowa. Designer robi Import Variables, potem push (ścieżka A).</td></tr>
+   <tr><td data-l="Pojęcie">Push tokenów</td><td data-l="Co to jest">Wysłanie aktualnych tokenów z Figmy do repo jako commit.</td><td data-l="U nas"><span class="st ok">działa</span>Ręczny krok designera, ok. 30 s. Zawsze przed Publish.</td></tr>
+   <tr><td data-l="Pojęcie">Style Dictionary</td><td data-l="Co to jest">Narzędzie, które zamienia tokens.json na pliki dla platform: CSS, JS, Tailwind.</td><td data-l="U nas"><span class="st ok">działa</span>Uruchamia się samo w workflow „Figma sync – tokeny”. Przerywa build przy błędnym tokenie.</td></tr>
+   <tr><td data-l="Pojęcie">Zmienne CSS</td><td data-l="Co to jest">Zmienne w CSS, np. <code>var(--ds-color-primary)</code>.</td><td data-l="U nas"><span class="st ok">działa</span>Główny format wyjściowy tokenów: plik <code>tokens.css</code>.</td></tr>
+   <tr><td data-l="Pojęcie">Tailwind theme</td><td data-l="Co to jest">Konfiguracja motywu Tailwinda wygenerowana z tokenów.</td><td data-l="U nas"><span class="st ok">działa</span>Tailwind v4, plik <code>theme.css</code> (@theme). Daje klasy typu <code>bg-primary</code>, <code>gap-xl</code>.</td></tr>
+   <tr><td data-l="Pojęcie">Ochrona szerokości max-w</td><td data-l="Co to jest">Odstępy z Figmy mają te same nazwy co szerokości Tailwinda (<code>xl</code>, <code>2xl</code>…).</td><td data-l="U nas"><span class="st ok">działa</span>Bez ochrony <code>max-w-xl</code> miałby 24 px zamiast 576 px. Build dopisuje szerokości Tailwinda, a odstępy dalej działają w <code>gap-*</code> i <code>p-*</code>. Od 15.12.</td></tr>
+   <tr><td data-l="Pojęcie">Kontrola nazw tokenów</td><td data-l="Co to jest">Skrypt w CI, który porównuje nazwy tokenów w PR z wersją na <code>main</code>.</td><td data-l="U nas"><span class="st ok">działa</span>Gdy nazwa znika bez changesetu major, PR jest czerwony i pokazuje listę. Pomyłka → przywróć nazwę w Figmie. Od 15.12, sprawdzone na próbnym PR.</td></tr>
+   <tr><td data-l="Pojęcie">Wartość na sztywno (hardcoded)</td><td data-l="Co to jest">Kolor lub rozmiar wpisany ręcznie w kodzie zamiast tokenu.</td><td data-l="U nas"><span class="st ok">działa</span>Zakazana. Blokują ją ESLint i Stylelint.</td></tr>
+  </tbody></table>
+  <h3 id="most">Most Figma ↔ kod</h3><p class="gl-sub">Te elementy przenoszą zmiany komponentów z Figmy do kodu. Jedyny ręczny krok to komenda /sync-component, bo Figma MCP wymaga logowania w przeglądarce.</p>
+  <table class="stack"><thead><tr><th>Pojęcie</th><th>Co to jest</th><th>U nas</th></tr></thead><tbody>
+   <tr><td data-l="Pojęcie">Figma REST API</td><td data-l="Co to jest">Interfejs HTTP do odczytu plików Figmy przez skrypty.</td><td data-l="U nas"><span class="st ok">działa</span>Skrypt <code>setup-figma-webhook</code> rejestruje nim webhook.</td></tr>
+   <tr><td data-l="Pojęcie">Personal access token (PAT)</td><td data-l="Co to jest">Token dostępu do API Figmy przypisany do konkretnej osoby.</td><td data-l="U nas"><span class="st ok">działa</span>Trzymany w sekretach GitHuba i Cloudflare. Gdy wygaśnie, ponownie uruchamiamy skrypt <code>setup-figma-webhook</code>.</td></tr>
+   <tr><td data-l="Pojęcie">Webhook</td><td data-l="Co to jest">Powiadomienie, które Figma wysyła na wskazany adres, gdy coś się wydarzy.</td><td data-l="U nas"><span class="st ok">działa</span>Ustawiony na zdarzenie <code>LIBRARY_PUBLISH</code>, podłączony 14.12.</td></tr>
+   <tr><td data-l="Pojęcie">LIBRARY_PUBLISH</td><td data-l="Co to jest">Zdarzenie webhooka przy publikacji biblioteki. Zawiera listę zmienionych komponentów, stylów i zmiennych.</td><td data-l="U nas"><span class="st ok">działa</span>Start ścieżki B.</td></tr>
+   <tr><td data-l="Pojęcie">Worker (funkcja serverless)</td><td data-l="Co to jest">Mały program w chmurze, który odbiera webhook.</td><td data-l="U nas"><span class="st ok">działa</span>Cloudflare Worker <code>figma-library-publish</code>. Sprawdza hasło Figmy i przekazuje zdarzenie do GitHuba.</td></tr>
+   <tr><td data-l="Pojęcie">repository_dispatch</td><td data-l="Co to jest">Sposób uruchomienia GitHub Action z zewnątrz.</td><td data-l="U nas"><span class="st ok">działa</span>Worker wywołuje go, a Action tworzy issue w kilka sekund.</td></tr>
+   <tr><td data-l="Pojęcie">Figma MCP</td><td data-l="Co to jest">Oficjalny serwer Figmy, który daje agentom AI kontekst projektu: kod referencyjny, zrzuty, zmienne.</td><td data-l="U nas"><span class="st ok">działa</span>Używa go Claude Code w <code>/sync-component</code>. Tylko odczyt, nigdy nie zapisujemy w Figmie.</td></tr>
+   <tr><td data-l="Pojęcie">OAuth</td><td data-l="Co to jest">Logowanie przez przeglądarkę z akceptacją dostępu.</td><td data-l="U nas">Figma MCP przyjmuje tylko OAuth, więc nie działa w CI bez człowieka.</td></tr>
+   <tr><td data-l="Pojęcie">Code Connect</td><td data-l="Co to jest">Funkcja Figmy łącząca komponent w Figmie z plikiem w kodzie.</td><td data-l="U nas">Niedostępna na planie Professional. Zastępuje ją <code>figma-map.json</code>.</td></tr>
+   <tr><td data-l="Pojęcie">figma-map.json</td><td data-l="Co to jest">Nasz plik mapujący komponent w Figmie na plik <code>.tsx</code>.</td><td data-l="U nas"><span class="st ok">działa</span>Z niego agent wie, który plik edytować.</td></tr>
+   <tr><td data-l="Pojęcie">Claude Code</td><td data-l="Co to jest">Agent AI do pracy z kodem, w terminalu albo aplikacji.</td><td data-l="U nas"><span class="st ok">działa</span>Wykonuje <code>/sync-component</code> i pilnuje reguł zapisanych w skillach.</td></tr>
+   <tr><td data-l="Pojęcie">Skill</td><td data-l="Co to jest">Zapisana instrukcja dla Claude Code, uruchamiana komendą albo automatycznie przy pasującym zadaniu.</td><td data-l="U nas"><span class="st ok">działa</span>W repo: <code>sync-component</code>, <code>sync-tokens</code>, <code>storybook-stories</code>. Gdy coś umknie, dopisujemy regułę do skilla w tym samym PR.</td></tr>
+   <tr><td data-l="Pojęcie">/sync-component</td><td data-l="Co to jest">Nasz skill do synchronizacji jednego komponentu.</td><td data-l="U nas"><span class="st ok">działa</span>Developer DS uruchamia go z linkiem z issue. Agent aktualizuje komponent, stories i changeset. Sprawdzone 14.12 na Switchu <code>lg</code>.</td></tr>
+   <tr><td data-l="Pojęcie">Claude Code Action</td><td data-l="Co to jest">Claude Code uruchamiany w GitHub Actions.</td><td data-l="U nas"><span class="st pl">plan</span>Drugi agent robiący AI review w PR (wersja 2).</td></tr>
+   <tr><td data-l="Pojęcie">Figma Console MCP / Desktop Bridge</td><td data-l="Co to jest">Nieoficjalny serwer MCP (open source) z pluginem do Figmy Desktop. Daje agentowi pełny dostęp do Plugin API.</td><td data-l="U nas">Oceniony 11.12: nie w głównym flow. Działa tylko z otwartą Figmą Desktop. Ryzyka: wykonuje dowolny kod, WebSocket bez uwierzytelnienia, jeden autor. Ewentualnie pilotaż jako zamiennik Tokens Studio.</td></tr>
+  </tbody></table>
+  <h3 id="github">GitHub i praca z kodem</h3><p class="gl-sub">Każda zmiana z Figmy trafia do kodu przez pull request na branchu figma-sync, nigdy bezpośrednio do main.</p>
+  <table class="stack"><thead><tr><th>Pojęcie</th><th>Co to jest</th><th>U nas</th></tr></thead><tbody>
+   <tr><td data-l="Pojęcie">Repozytorium (repo)</td><td data-l="Co to jest">Miejsce przechowywania kodu i jego historii na GitHubie.</td><td data-l="U nas"><span class="st ok">działa</span>Pilot: <code>ds-storybook-pilot</code> (DS) i <code>ds-pilot-app</code> (aplikacja testowa). Układ 4 aplikacji do potwierdzenia.</td></tr>
+   <tr><td data-l="Pojęcie">main</td><td data-l="Co to jest">Główna wersja kodu w repo.</td><td data-l="U nas"><span class="st ok">działa</span>Tu trafiają zmiany po merge'u.</td></tr>
+   <tr><td data-l="Pojęcie">Branch</td><td data-l="Co to jest">Równoległa wersja kodu, na której robi się zmiany bez ruszania main.</td><td data-l="U nas"><span class="st ok">działa</span>Zmiany z Figmy idą na <code>figma-sync</code>.</td></tr>
+   <tr><td data-l="Pojęcie">figma-sync</td><td data-l="Co to jest">Nasz wspólny branch na zmiany z Figmy.</td><td data-l="U nas"><span class="st ok">działa</span>Push tokenów i commit agenta lądują tu, w jednym PR.</td></tr>
+   <tr><td data-l="Pojęcie">Commit</td><td data-l="Co to jest">Zapisana paczka zmian w repo.</td><td data-l="U nas"><span class="st ok">działa</span>Robi go Tokens Studio, workflow tokenów albo agent.</td></tr>
+   <tr><td data-l="Pojęcie">Pull request (PR)</td><td data-l="Co to jest">Prośba o włączenie zmian z brancha do main, z miejscem na review i testy.</td><td data-l="U nas"><span class="st ok">działa</span>PR „Figma sync” w repo DS, PR od Renovate w aplikacjach.</td></tr>
+   <tr><td data-l="Pojęcie">Review</td><td data-l="Co to jest">Sprawdzenie PR przez człowieka przed włączeniem.</td><td data-l="U nas"><span class="st ok">działa</span>Wersja 1: zawsze. Wersja 2: tylko przy czerwonej bramce albo major.</td></tr>
+   <tr><td data-l="Pojęcie">Merge</td><td data-l="Co to jest">Włączenie zmian z PR do main.</td><td data-l="U nas"><span class="st ok">działa</span>Po review i zielonym CI.</td></tr>
+   <tr><td data-l="Pojęcie">Auto-merge</td><td data-l="Co to jest">Automatyczny merge, gdy spełnione są warunki, np. zielone CI.</td><td data-l="U nas"><span class="st ok">działa</span>Dziś: patch w aplikacjach. Wersja 2: także patch i minor w DS.</td></tr>
+   <tr><td data-l="Pojęcie">Issue</td><td data-l="Co to jest">Zgłoszenie zadania na GitHubie.</td><td data-l="U nas"><span class="st ok">działa</span>Tworzone automatycznie po Publish: „Zmieniono: Switch - Nova” z opisem i linkiem do Figmy. Po merge'u PR zamyka się samo.</td></tr>
+   <tr><td data-l="Pojęcie">GitHub Actions</td><td data-l="Co to jest">Automatyzacje uruchamiane przez zdarzenia w repo.</td><td data-l="U nas"><span class="st ok">działa</span>Budują tokeny, otwierają PR, tworzą issue, wydają wersje, publikują Storybooka.</td></tr>
+   <tr><td data-l="Pojęcie">CI</td><td data-l="Co to jest">Automatyczne testy i build przy każdej zmianie.</td><td data-l="U nas"><span class="st ok">działa</span>Na każdym PR w DS: tokeny, kontrola nazw, testy, typy, lint, build, Storybook. W aplikacji: build na nowej wersji DS.</td></tr>
+   <tr><td data-l="Pojęcie">Secrets</td><td data-l="Co to jest">Zaszyfrowane tokeny i hasła w ustawieniach repo.</td><td data-l="U nas"><span class="st ok">działa</span>Tu trzymamy token Figmy, token do paczek i klucz do commitów workflow. Wpisuje je człowiek, nigdy agent.</td></tr>
+   <tr><td data-l="Pojęcie">Monorepo</td><td data-l="Co to jest">Jedno repo z wieloma projektami.</td><td data-l="U nas">Alternatywa, jeśli 4 aplikacje są w jednym repo.</td></tr>
+  </tbody></table>
+  <h3 id="storybook">Storybook i kontrola jakości</h3><p class="gl-sub">Storybook pokazuje komponenty, a kontrole w PR sprawdzają, czy kod i wygląd zgadzają się z Figmą. W wersji 2 bramki zastępują ręczny review.</p>
+  <table class="stack"><thead><tr><th>Pojęcie</th><th>Co to jest</th><th>U nas</th></tr></thead><tbody>
+   <tr><td data-l="Pojęcie">Storybook</td><td data-l="Co to jest">Narzędzie do przeglądania i testowania komponentów w izolacji.</td><td data-l="U nas"><span class="st ok">działa</span>Publiczny katalog na GitHub Pages, przełącznik light / dark, zakładka Code z gotowym kodem.</td></tr>
+   <tr><td data-l="Pojęcie">Story</td><td data-l="Co to jest">Jeden zapisany stan komponentu w Storybooku, np. Button / Primary / Disabled.</td><td data-l="U nas"><span class="st ok">działa</span>Każdy wariant i stan z Figmy ma swoje story, a każdy komponent tabelę States.</td></tr>
+   <tr><td data-l="Pojęcie">Deploy Storybooka</td><td data-l="Co to jest">Publikacja nowej wersji Storybooka pod stałym adresem.</td><td data-l="U nas"><span class="st ok">działa</span>Automatycznie po wydaniu. To moment „Storybook gotowy” na schemacie.</td></tr>
+   <tr><td data-l="Pojęcie">Test wizualny (regresja wizualna)</td><td data-l="Co to jest">Porównanie zrzutów ekranu przed zmianą i po niej.</td><td data-l="U nas"><span class="st pl">plan</span>Wykrywa niezamierzone zmiany w innych komponentach.</td></tr>
+   <tr><td data-l="Pojęcie">Chromatic</td><td data-l="Co to jest">Usługa twórców Storybooka do testów wizualnych i przeglądu zmian.</td><td data-l="U nas"><span class="st pl">plan</span>Podgląd różnic w każdym PR.</td></tr>
+   <tr><td data-l="Pojęcie">uiMatch</td><td data-l="Co to jest">Narzędzie open source, które porównuje ramkę z Figmy ze story i daje wynik 0–100.</td><td data-l="U nas"><span class="st pl">plan</span>Bramka wyglądu w wersji 2.</td></tr>
+   <tr><td data-l="Pojęcie">Próg zgodności</td><td data-l="Co to jest">Minimalny wynik, przy którym PR przechodzi bramkę.</td><td data-l="U nas"><span class="st pl">plan</span>95/100 na start, do kalibracji. 100/100 nie jest celem, bo Figma i przeglądarka renderują tekst inaczej.</td></tr>
+   <tr><td data-l="Pojęcie">Bramka (quality gate)</td><td data-l="Co to jest">Automatyczna kontrola, która musi przejść, żeby PR mógł wejść.</td><td data-l="U nas"><span class="st ok">działa</span>Dziś: tokeny, nazwy tokenów, testy, typy, lint, build. Wersja 2: także wygląd i AI review.</td></tr>
+   <tr><td data-l="Pojęcie">TypeScript</td><td data-l="Co to jest">JavaScript z typami, wyłapuje błędy typów przed uruchomieniem.</td><td data-l="U nas"><span class="st ok">działa</span>Część kontroli kodu w CI.</td></tr>
+   <tr><td data-l="Pojęcie">ESLint / Stylelint</td><td data-l="Co to jest">Lintery, czyli automatyczne reguły dla kodu i stylów.</td><td data-l="U nas"><span class="st ok">działa</span>Zakazują wartości na sztywno.</td></tr>
+   <tr><td data-l="Pojęcie">Testy reguł (npm test)</td><td data-l="Co to jest">Nasze testy pilnujące zasad workflow.</td><td data-l="U nas"><span class="st ok">działa</span>Sprawdzają m.in. stany w stories, <code>cursor-pointer</code>, nazwy tokenów, szerokości <code>max-w-*</code>.</td></tr>
+   <tr><td data-l="Pojęcie">axe (a11y)</td><td data-l="Co to jest">Automatyczne testy dostępności.</td><td data-l="U nas"><span class="st pl">plan</span>Uruchamiane w Storybook test-runner.</td></tr>
+   <tr><td data-l="Pojęcie">Kontrakt propsów</td><td data-l="Co to jest">Skrypt porównujący propsy komponentu w kodzie z wariantami w Figmie.</td><td data-l="U nas"><span class="st pl">plan</span>Każda niezgodność blokuje PR.</td></tr>
+   <tr><td data-l="Pojęcie">AI review</td><td data-l="Co to jest">Przegląd PR przez drugiego agenta AI według checklisty.</td><td data-l="U nas"><span class="st pl">plan</span>Komentuje różnice w kodzie i wyglądzie. Uwagi blokujące zatrzymują auto-merge.</td></tr>
+   <tr><td data-l="Pojęcie">Tryb raportowania</td><td data-l="Co to jest">Okres, w którym bramki tylko komentują PR, a decyzję podejmuje człowiek.</td><td data-l="U nas"><span class="st pl">plan</span>Pierwsze ok. 2 tygodnie wersji 2.</td></tr>
+   <tr><td data-l="Pojęcie">Kalibracja progów</td><td data-l="Co to jest">Dostrajanie progów, aż ocena automatu zgadza się z oceną ludzi.</td><td data-l="U nas"><span class="st pl">plan</span>W trakcie trybu raportowania, przed włączeniem auto-merge.</td></tr>
+  </tbody></table>
+  <h3 id="wydanie">Wersjonowanie i dystrybucja</h3><p class="gl-sub">Nowa wersja DS wychodzi raz dziennie i sama trafia do aplikacji jako PR od Renovate. Typ wersji decyduje, czy ktoś musi go przejrzeć.</p>
+  <table class="stack"><thead><tr><th>Pojęcie</th><th>Co to jest</th><th>U nas</th></tr></thead><tbody>
+   <tr><td data-l="Pojęcie">Wersja (SemVer)</td><td data-l="Co to jest">Numer wersji w formacie MAJOR.MINOR.PATCH, np. 1.4.2.</td><td data-l="U nas"><span class="st ok">działa</span>Każde wydanie DS dostaje nowy numer. Pilot: 0.2.0.</td></tr>
+   <tr><td data-l="Pojęcie">Patch</td><td data-l="Co to jest">Poprawka bez zmiany API, np. odcień koloru.</td><td data-l="U nas"><span class="st ok">działa</span>0.2.0 → 0.2.1. W aplikacjach auto-merge.</td></tr>
+   <tr><td data-l="Pojęcie">Minor</td><td data-l="Co to jest">Nowa funkcja zgodna wstecz, np. nowy wariant lub prop.</td><td data-l="U nas"><span class="st ok">działa</span>0.1.0 → 0.2.0 (Switch <code>lg</code>). Dziś review w aplikacji, w wersji 2 auto-merge.</td></tr>
+   <tr><td data-l="Pojęcie">Major</td><td data-l="Co to jest">Zmiana łamiąca zgodność, np. usunięty lub przemianowany prop albo token.</td><td data-l="U nas"><span class="st ok">działa</span>1.x → 2.0.0. Zawsze review człowieka i migracja. Usunięty token bez major zatrzymuje PR.</td></tr>
+   <tr><td data-l="Pojęcie">Breaking change</td><td data-l="Co to jest">Zmiana, po której kod aplikacji może przestać działać.</td><td data-l="U nas"><span class="st ok">działa</span>Zawsze wersja major + lista „stara nazwa → nowa nazwa” w changelogu.</td></tr>
+   <tr><td data-l="Pojęcie">Changeset</td><td data-l="Co to jest">Mały plik w PR opisujący zmianę i jej typ (patch, minor, major).</td><td data-l="U nas"><span class="st ok">działa</span>Workflow tokenów dodaje patch, agent dobiera typ przy komponencie. Człowiek może poprawić typ.</td></tr>
+   <tr><td data-l="Pojęcie">Changesets</td><td data-l="Co to jest">Narzędzie, które zbiera changesety w nową wersję i changelog.</td><td data-l="U nas"><span class="st ok">działa</span>Działa w GitHub Action.</td></tr>
+   <tr><td data-l="Pojęcie">PR „Version Packages”</td><td data-l="Co to jest">PR otwierany przez Changesets, zbierający zmiany do najbliższego wydania.</td><td data-l="U nas"><span class="st ok">działa</span>Merge codziennie o 7:00 (workflow wydania). Zmiany z jednego dnia wychodzą jako jedna wersja.</td></tr>
+   <tr><td data-l="Pojęcie">CHANGELOG</td><td data-l="Co to jest">Lista zmian w każdej wersji.</td><td data-l="U nas"><span class="st ok">działa</span>Generowany automatycznie, trafia do opisu PR w aplikacjach.</td></tr>
+   <tr><td data-l="Pojęcie">Wydanie (release)</td><td data-l="Co to jest">Opublikowanie nowej wersji paczki.</td><td data-l="U nas"><span class="st ok">działa</span>Codziennie o 7:00. Ręcznie jednym poleceniem, gdy nie chcemy czekać.</td></tr>
+   <tr><td data-l="Pojęcie">GitHub Release</td><td data-l="Co to jest">Strona wydania na GitHubie z opisem zmian.</td><td data-l="U nas"><span class="st ok">działa</span>Tworzona automatycznie przy wydaniu.</td></tr>
+   <tr><td data-l="Pojęcie">Paczka npm</td><td data-l="Co to jest">Spakowany DS, który aplikacje instalują jako zależność.</td><td data-l="U nas"><span class="st ok">działa</span>Pilot: <code>@konradkolibski/ds-pilot</code>. Docelowa nazwa do ustalenia.</td></tr>
+   <tr><td data-l="Pojęcie">GitHub Packages</td><td data-l="Co to jest">Prywatny rejestr paczek na GitHubie.</td><td data-l="U nas"><span class="st ok">działa</span>Tu publikujemy DS. Aplikacja musi mieć dostęp w „Manage Actions access”.</td></tr>
+   <tr><td data-l="Pojęcie">Renovate</td><td data-l="Co to jest">Bot, który wykrywa nowe wersje zależności i otwiera PR z aktualizacją.</td><td data-l="U nas"><span class="st ok">działa</span>Mend (hostowany). W aplikacji testowej działa od 14.12: patch auto-merge, minor i major czekają na review.</td></tr>
+   <tr><td data-l="Pojęcie">Dependabot</td><td data-l="Co to jest">Wbudowana w GitHub alternatywa dla Renovate.</td><td data-l="U nas">Opcja zapasowa.</td></tr>
+   <tr><td data-l="Pojęcie">Migracja</td><td data-l="Co to jest">Zmiany w kodzie aplikacji potrzebne po wersji major.</td><td data-l="U nas">Opisana w changelogu, robi ją developer aplikacji.</td></tr>
+   <tr><td data-l="Pojęcie">Hotfix</td><td data-l="Co to jest">Pilna poprawka, która nie może czekać do kolejnego wydania.</td><td data-l="U nas"><span class="st ok">działa</span>Wydanie uruchamiamy ręcznie, bez czekania do 7:00.</td></tr>
+   <tr><td data-l="Pojęcie">Powiadomienie na Slacku / Teams</td><td data-l="Co to jest">Wiadomość o nowej wersji na kanale zespołu.</td><td data-l="U nas"><span class="st pl">plan</span>Kanał #design-system: wersja, changelog, link do Storybooka.</td></tr>
+  </tbody></table>
+  <h3 id="procesy">Nasze procesy</h3><p class="gl-sub">Rozgałęzienia i kolejność kroków pokazuje schemat wyżej (wersja 1 i wersja 2).</p>
+  <table class="stack proc"><thead><tr><th>Proces</th><th>Kiedy</th><th>Przebieg</th><th>Ręcznie</th></tr></thead><tbody>
+   <tr><td data-l="Proces">Ścieżka A: tokeny</td><td data-l="Kiedy">Zmieniły się tylko wartości: kolor, typografia, spacing, radius.</td><td data-l="Przebieg"><span class="st ok">działa</span>Import i push w Tokens Studio → build tokenów → PR „Figma sync” → CI z kontrolą nazw.</td><td data-l="Ręcznie">Push (designer).</td></tr>
+   <tr><td data-l="Proces">Ścieżka B: komponent</td><td data-l="Kiedy">Zmieniła się struktura: wariant, prop, stan, układ.</td><td data-l="Przebieg"><span class="st ok">działa</span>Publish → webhook → Worker → issue → <code>/sync-component</code> → agent → PR „Figma sync” → CI.</td><td data-l="Ręcznie">Publish (designer), <code>/sync-component</code> (developer DS).</td></tr>
+   <tr><td data-l="Proces">Tokeny i komponent naraz</td><td data-l="Kiedy">Obie zmiany w jednej sesji designera.</td><td data-l="Przebieg"><span class="st ok">działa</span>Najpierw push tokenów, potem Publish. Obie zmiany trafiają do jednego PR „Figma sync”.</td><td data-l="Ręcznie">Push, Publish, <code>/sync-component</code>.</td></tr>
+   <tr><td data-l="Proces">Usunięty albo przemianowany token</td><td data-l="Kiedy">Zmienna zniknęła z Figmy.</td><td data-l="Przebieg"><span class="st ok">działa</span>CI zatrzymuje PR z listą nazw. Pomyłka → przywrócenie w Figmie. Celowo → changeset major.</td><td data-l="Ręcznie">Decyzja designera.</td></tr>
+   <tr><td data-l="Proces">Review w repo DS (wersja 1)</td><td data-l="Kiedy">Każdy PR.</td><td data-l="Przebieg"><span class="st ok">działa</span>Developer sprawdza kod, designer wygląd. Niezgodność → poprawka i ponowne CI.</td><td data-l="Ręcznie">Zawsze, 5–15 min.</td></tr>
+   <tr><td data-l="Proces">Bramki i review w wyjątkach (wersja 2)</td><td data-l="Kiedy">Każdy PR.</td><td data-l="Przebieg"><span class="st pl">plan</span>Bramki: wygląd, kod, AI. Zielone + patch lub minor → auto-merge. Czerwona bramka albo major → review z raportem różnic.</td><td data-l="Ręcznie">Tylko w wyjątkach, 5–15 min.</td></tr>
+   <tr><td data-l="Proces">Wydanie</td><td data-l="Kiedy">Codziennie o 7:00.</td><td data-l="Przebieg"><span class="st ok">działa</span>Changesets → wersja + changelog → GitHub Packages → deploy Storybooka.</td><td data-l="Ręcznie">Brak. Ręcznie tylko hotfix.</td></tr>
+   <tr><td data-l="Proces">Aktualizacja aplikacji</td><td data-l="Kiedy">Po każdym wydaniu.</td><td data-l="Przebieg"><span class="st ok">działa</span>Renovate otwiera PR w aplikacjach → CI → auto-merge albo review.</td><td data-l="Ręcznie">Wersja 1: minor i major. Wersja 2: tylko major.</td></tr>
+  </tbody></table>
+  <div class="gl-two"><div><h3 id="ustalenia">Ustalenia</h3><ul><li>Plan Figmy: Professional. Stack: React. Repozytoria: GitHub.</li><li>Źródło prawdy: tylko Figma, zmiany płyną w jedną stronę (Figma → kod).</li><li>Odbiorcy: 4 aplikacje. Wydanie nowej wersji DS: codziennie o 7:00.</li><li>Wspólny branch i PR dla zmian z Figmy: <code>figma-sync</code> / „Figma sync”.</li><li>Pilot (od 14.12.2026): repo <code>ds-storybook-pilot</code>, React + TypeScript + Tailwind v4, Storybook na GitHub Pages, paczka <code>@konradkolibski/ds-pilot</code> 0.2.0, aplikacja testowa <code>ds-pilot-app</code>.</li><li>Sprawdzone od początku do końca: zmiana koloru (ścieżka A) i nowy rozmiar Switcha (ścieżka B), aż do aplikacji testowej.</li></ul></div>
+  <div><h3>Otwarte pytania</h3><ul class="q"><li>Czy aplikacje używają Tailwinda?</li><li>Czy 4 aplikacje są w osobnych repo, czy w monorepo?</li><li>Kto z developerów ma miejsce Dev albo Full w Figmie (potrzebne do Figma MCP)?</li><li>Docelowa nazwa paczki DS.</li></ul></div></div>
+ </div>
+</section>
+<!--/GLOSSARY-->
 <script>
 {
  const tabs=[...document.querySelectorAll('[role=tab]')];
@@ -345,7 +515,18 @@ body[data-v="1"] .v2,body[data-v="2"] .v1{display:none!important}
   document.body.dataset.v=v;
   for(const b of tabs){const on=b.dataset.v===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1}
  };
- const fromHash=()=>set(location.hash==='#wersja-2'?'2':'1');
+ const gIds=['slownik',...[...document.querySelectorAll('.gl [id]')].map(e=>e.id)];
+ const fromHash=()=>{
+  const h=location.hash.slice(1);
+  const g=gIds.includes(h);
+  document.body.dataset.p=g?'g':'f';
+  document.getElementById('p-f').toggleAttribute('aria-current',!g);
+  document.getElementById('p-g').toggleAttribute('aria-current',g);
+  if(g){document.getElementById('p-g').setAttribute('aria-current','page');if(h==='slownik')scrollTo(0,0);else document.getElementById(h).scrollIntoView();return}
+  document.getElementById('p-f').setAttribute('aria-current','page');
+  if(h==='schemat')scrollTo(0,0);
+  set(h==='wersja-2'?'2':'1');
+ };
  const go=v=>{set(v);try{location.hash='wersja-'+v}catch(e){}};
  for(const b of tabs){
   b.addEventListener('click',()=>go(b.dataset.v));
