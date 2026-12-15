@@ -22,7 +22,7 @@ export const hasMajorChangeset = (files) => files.some((text) => /^\s*["']?@konr
 function main() {
   const [ref = 'origin/main', mode] = process.argv.slice(2);
   const removed = FILES.flatMap((file) => {
-    let before = '';
+    let before;
     try {
       before = execFileSync('git', ['show', `${ref}:${file}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     } catch {
