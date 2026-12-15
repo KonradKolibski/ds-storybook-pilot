@@ -28,6 +28,7 @@ jobs:
         with:
           ref: figma-sync
           token: ${{ secrets.FIGMA_SYNC_PAT || github.token }}
+          fetch-depth: 0 # porównanie nazw tokenów z main
 
       - uses: actions/setup-node@v4
         with:
@@ -61,10 +62,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.FIGMA_SYNC_PAT || github.token }}
         run: |
+          # Lista znikających nazw trafia do PR, żeby designer widział ją bez otwierania logów CI.
+          removed=$(node scripts/check-token-names.mjs origin/main --markdown)
           existing=$(gh pr list --head figma-sync --base main --state open --json number --jq '.[0].number')
           if [ -n "$existing" ]; then
-            gh pr comment "$existing" --body "Tokeny zaktualizowane z Figmy (commit ${GITHUB_SHA::7}). Sprawdź zmiany w \`src/styles/generated/tokens.css\`."
+            printf 'Tokeny zaktualizowane z Figmy (commit %s). Sprawdź zmiany w `src/styles/generated/tokens.css`.\n\n%s\n' "${GITHUB_SHA::7}" "$removed" > /tmp/comment.md
+            gh pr comment "$existing" --body-file /tmp/comment.md
           else
-            gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md --label figma-sync || \
-            gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md
+            { cat .github/pull_request_template.md; printf '\n%s\n' "$removed"; } > /tmp/body.md
+            gh pr create --base main --head figma-sync --title "Figma sync" --body-file /tmp/body.md --label figma-sync || \
+            gh pr create --base main --head figma-sync --title "Figma sync" --body-file /tmp/body.md
           fi

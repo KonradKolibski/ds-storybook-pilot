@@ -4,6 +4,7 @@
 // Zestawy (sets) wymienione w MODES są trybami; pozostałe są wspólne dla wszystkich trybów.
 // Surowe nazwy z Figmy czyści najpierw scripts/normalize-tokens.mjs.
 import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { register } from '@tokens-studio/sd-transforms';
@@ -120,7 +121,17 @@ const themeLines = defaultTokens
   .map((t) => [tailwindName(t), cssVar(t)])
   .filter(([name]) => name && !name.endsWith('-'))
   .map(([name, v]) => `  ${name}: var(${v});`);
-const themeCss = `${header}@theme inline {\n${themeLines.join('\n')}\n}\n`;
+// Odstęp z Figmy o nazwie xl nadpisałby w Tailwindzie max-w-xl (36rem) wartością 24px i ścisnął stronę.
+// Tailwind najpierw czyta --max-width-*, więc dla nazw wspólnych z jego szerokościami (--container-*)
+// przywracamy tu wartości Tailwinda. w-*, min-w-* i size-* zostają przy odstępach z Figmy: używają ich komponenty.
+const containers = new Map(
+  [...(await fs.readFile(createRequire(import.meta.url).resolve('tailwindcss/theme.css'), 'utf8')).matchAll(/--container-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
+);
+const maxWidthLines = themeLines
+  .map((line) => line.match(/^ {2}--spacing-([\w-]+):/)?.[1])
+  .filter((name) => containers.has(name))
+  .map((name) => `  --max-width-${name}: ${containers.get(name)};`);
+const themeCss = `${header}@theme inline {\n${[...themeLines, ...maxWidthLines].join('\n')}\n}\n`;
 
 await fs.mkdir(OUT, { recursive: true });
 await fs.writeFile(path.join(OUT, 'tokens.css'), tokensCss);

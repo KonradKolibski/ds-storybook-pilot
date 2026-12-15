@@ -45,7 +45,19 @@ Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczyta�
 
 - Próba na dowolnym pliku, bez zmian w repo: `node scripts/build-tokens.mjs <plik.json> <katalog>`.
 - `npm test` sprawdza reguły nazw.
-- Zmienna, która zniknęła z `tokens.css`, a jest użyta w komponencie, nie daje błędu buildu. Sprawdź usunięte linie w diffie.
+- Zmienna albo klasa, która zniknęła, nie daje błędu buildu ani w paczce, ani w aplikacji. Dlatego CI uruchamia `node scripts/check-token-names.mjs`: porównuje nazwy w `tokens.css` i `theme.css` z `main` i zatrzymuje PR, gdy coś znika. Workflow tokenów wpisuje tę listę do PR.
+
+## Usunięta albo przemianowana zmienna
+
+1. Pomyłka: przywróć nazwę w Figmie, zrób import i push. CI zrobi się zielone.
+2. Zmiana celowa: dodaj `.changeset/usuniete-tokeny.md` z `"@konradkolibski/ds-pilot": major` i listą „stara nazwa → nowa nazwa”. Usuń changeset `patch` od workflow. Major nie wchodzi w aplikacjach sam, developer zatwierdza go ręcznie.
+3. Nigdy nie zmieniaj changesetu na major tylko po to, żeby CI było zielone, bez listy dla aplikacji.
+
+## Odstępy a szerokości Tailwinda
+
+- Odstępy z Figmy mają nazwy `3xs`–`10xl`, takie same jak szerokości Tailwinda (`max-w-xl` = 36rem). Bez ochrony `max-w-xl` brałby odstęp 24 px.
+- `build-tokens.mjs` dopisuje do `theme.css` `--max-width-*` z wartościami Tailwinda dla każdej wspólnej nazwy. `gap-*`, `p-*`, `m-*`, `w-*`, `size-*` i `min-w-*` dalej biorą odstępy z Figmy, bo używają ich komponenty.
+- W aplikacjach `max-w-xl` działa jak w zwykłym Tailwindzie. Pilnuje tego `scripts/tailwind-widths.test.mjs`, który kompiluje klasy prawdziwym Tailwindem.
 
 ## Gdy workflow jest czerwony
 
@@ -64,3 +76,4 @@ Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczyta�
 | 2026-12-14 | Pusty zestaw `global` z „New empty file” zatrzymałby build | Skrypt pomija puste zestawy, pilnuje tego `npm test` |
 | 2026-12-14 | Pierwszy prawdziwy eksport (wtyczka 2.13.5, format W3C DTCG) przeszedł bez poprawek | Po imporcie w lewej kolumnie jest 8 kolekcji, a `shadcn colors` ma `shadcn` i `shadcn-dark`. Dopiero wtedy push |
 | 2026-12-14 | Dokumentacja wtyczki ostrzega, że ponowny import tworzy nowe zestawy zamiast aktualizować stare | W wersji 2.13.5 aktualizuje poprawnie: zmiana i cofnięcie jednego koloru dały po jednej linii w kodzie. Po imporcie i tak sprawdź, czy kolekcje się nie podwoiły |
+| 2026-12-15 | Usunięty token i `max-w-xl` = 24 px psuły aplikację po cichu, CI było zielone (issue #8) | Kontrola nazw w CI z wymogiem changesetu major, `--max-width-*` z wartościami Tailwinda. Obie rzeczy mają testy |
