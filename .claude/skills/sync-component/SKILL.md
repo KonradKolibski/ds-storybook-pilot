@@ -28,26 +28,39 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
    - Załaduj skill `figma:figma-design-to-code`, potem `get_design_context` dla `nodeId` (to jest REFERENCJA, nie kod do wklejenia).
    - `get_metadata` (lista wariantów i ich właściwości), `get_variable_defs` (użyte zmienne), `get_screenshot` (do porównania wizualnego).
 
-4. **Mapa.** W `figma-map.json` znajdź wpis po `figmaNodeId`, a jeśli go brak, po nazwie.
+4. **Co się zmieniło (sam, bez pytania designera).** Designer nie opisuje zmian wartość po wartości: listę daje porównanie ze zrzutem.
+   - Uruchom `scripts/figma-snapshot.js` przez `use_figma` (tylko odczyt), podmieniając `__NODE_ID__` na node zestawu. Wynik zapisz do pliku tymczasowego.
+   - `node scripts/figma-diff.mjs figma-snapshots/<Nazwa>.json <plik tymczasowy>` wypisuje zmiany, np. `rad: "radius-lg" → "radius-xl" (wszystkie Size=Large)`. Tę listę synchronizujesz w kodzie i wklejasz do PR.
+   - Brak zrzutu (nowy komponent) albo pusta lista przy zgłoszonej zmianie: porównaj wszystkie warianty z kodem, nie tylko jeden. Nigdy nie pytaj designera, co zmienił.
+   - Niespójności między wariantami tego samego rozmiaru lub stanu (np. jeden rozmiar bez podkreślenia) nie przenoś do kodu: wypisz je w PR jako pytania do designera.
+   - Na koniec nadpisz `figma-snapshots/<Nazwa>.json` nowym zrzutem (`npx prettier --write`) i dodaj go do commita.
+
+5. **Mapa.** W `figma-map.json` znajdź wpis po `figmaNodeId`, a jeśli go brak, po nazwie.
    - Brak wpisu = nowy komponent: utwórz `src/components/<Nazwa>/<Nazwa>.tsx` i `<Nazwa>.stories.tsx`, dodaj eksport w `src/index.ts` i wpis w `figma-map.json` (`figmaNodeId`, `source`, `stories`).
    - Uzupełnij puste `figmaNodeId` w istniejącym wpisie.
 
-5. **Komponent.** Właściwości wariantów z Figmy (np. `Size=Small, State=Default`) mapuj na propsy (`size: 'sm' | 'md'`). Stany interakcji (hover, focus, disabled) odwzoruj klasami Tailwinda, nie osobnymi propsami. Element interaktywny (przycisk, link, checkbox, przełącznik) zawsze ma `cursor-pointer`: Figma tego nie pokazuje, a przeglądarka domyślnie daje na przycisku strzałkę. Pilnuje tego `npm test`. Zachowaj istniejące API.
+6. **Komponent.** Właściwości wariantów z Figmy (np. `Size=Small, State=Default`) mapuj na propsy (`size: 'sm' | 'md'`). Stany interakcji (hover, focus, disabled) odwzoruj klasami Tailwinda, nie osobnymi propsami. Element interaktywny (przycisk, link, checkbox, przełącznik) zawsze ma `cursor-pointer`: Figma tego nie pokazuje, a przeglądarka domyślnie daje na przycisku strzałkę. Pilnuje tego `npm test`. Zachowaj istniejące API.
 
-6. **Story.** Załaduj skill `storybook-stories` i trzymaj się jego układu i listy kontrolnej: Default, Variants, Sizes, States, WithIcon, Loading, strona Docs, light i dark.
+7. **Story.** Załaduj skill `storybook-stories` i trzymaj się jego układu i listy kontrolnej: Default, Variants, Sizes, States, WithIcon, Loading, strona Docs, light i dark.
 
-7. **Changeset.** Plik `.changeset/sync-<nazwa-kebab>.md` (nadpisz, jeśli istnieje):
+8. **Changeset.** Plik `.changeset/sync-<nazwa-kebab>.md` (nadpisz, jeśli istnieje):
    - `patch`: zmiana wyglądu bez zmiany API,
    - `minor`: nowy komponent, wariant albo prop,
    - `major`: usunięty lub przemianowany prop albo wariant.
    Treść: jedno zdanie po polsku, co się zmieniło.
 
-8. **Sprawdzenie.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build-storybook`. Napraw błędy. Porównaj zrzut z Figmy ze story: uruchom `npm run dev` i obejrzyj story w przeglądarce, jeśli masz narzędzie do zrzutów. Różnice, których nie da się usunąć tokenami, wypisz w PR.
+9. **Sprawdzenie.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build-storybook`. Napraw błędy. Porównaj zrzut z Figmy ze story: uruchom `npm run dev` i obejrzyj story w przeglądarce, jeśli masz narzędzie do zrzutów. Różnice, których nie da się usunąć tokenami, wypisz w PR.
 
-9. **Commit i PR.**
-   - `git add` tylko zmienione pliki komponentu, story, `src/index.ts`, `figma-map.json` i changeset.
+10. **Commit i PR.**
+   - `git add` tylko zmienione pliki komponentu, story, `src/index.ts`, `figma-map.json`, `figma-snapshots/<Nazwa>.json` i changeset.
    - Commit: `feat(ds): sync <Nazwa> z Figmy`. `git push origin figma-sync`.
    - `gh pr list --head figma-sync --base main --state open --json number`. Brak PR: `gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md`. Jest PR: `gh pr comment` z podsumowaniem.
    - Jeśli podano numer issue: dopisz do opisu PR `Closes #<numer>` (`gh pr edit --body` z dotychczasową treścią + ta linia).
 
-10. **Raport dla użytkownika** (krótko, po polsku): co zmieniło się w komponencie, typ changesetu, link do PR, lista pytań do designera (wartości bez tokenów, niejasne warianty).
+11. **Raport dla użytkownika** (krótko, po polsku): co zmieniło się w komponencie, typ changesetu, link do PR, lista pytań do designera (wartości bez tokenów, niejasne warianty).
+
+## Dopisywanie reguł
+
+| Data | Co umknęło | Reguła |
+| --- | --- | --- |
+| 2026-12-15 | Agent zapytał designera, co zmienił w Buttonie (144 warianty) | Krok 4: zrzut `figma-snapshots/` i `figma-diff.mjs` same wypisują zmiany |
