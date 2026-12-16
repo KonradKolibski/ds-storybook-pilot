@@ -20,6 +20,7 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
 ## Kroki
 
 1. **Link.** Z `$ARGUMENTS` wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ.
+   - Link nie musi pochodzić z issue. Komponent opublikowany wcześniej, którego nie ma w kodzie, synchronizujesz tak samo: designer kopiuje link do zestawu wariantów (Copy link to selection), bez nowego Publish i bez numeru issue. To zawsze nowy komponent (krok 5) i changeset minor.
 
 2. **Branch.** `git fetch origin`. Jeśli istnieje `origin/figma-sync`: `git checkout figma-sync && git pull --ff-only`, a potem `git merge --ff-only origin/main` (po merge'u poprzedniego PR branch jest za `main`; jeśli się nie da, zwykły `git merge origin/main`). Jeśli nie: `git checkout -b figma-sync origin/main`. Przy niezacommitowanych zmianach w drzewie: zatrzymaj się i zapytaj.
 
@@ -67,3 +68,4 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
 | --- | --- | --- |
 | 2026-12-15 | Agent zapytał designera, co zmienił w Buttonie (144 warianty) | Krok 4: zrzut `figma-snapshots/` i `figma-diff.mjs` same wypisują zmiany |
 | 2026-12-16 | Designer szukał nowych kolorów na publicznym Storybooku przed merge'em | Krok 11: raport każe sprawdzić `npm run dev` przed merge'em |
+| 2026-12-16 | Nie było opisane, co zrobić z komponentem opublikowanym przed podłączeniem webhooka | Krok 1: link prosto z Figmy, bez issue i bez nowego Publish |
