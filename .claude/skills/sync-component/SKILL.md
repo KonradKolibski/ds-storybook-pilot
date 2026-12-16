@@ -1,12 +1,12 @@
 ---
 name: sync-component
-description: Synchronizuje jeden komponent design systemu z Figmy do kodu (React + Tailwind v4) i Storybooka, a potem dopisuje zmianę do PR „Figma sync” na branchu figma-sync. Używaj, gdy developer DS wklei link do komponentu w Figmie z issue „Zmieniono: …” albo napisze /sync-component <link>.
-argument-hint: <link do komponentu w Figmie> [#numer issue]
+description: Synchronizuje komponenty design systemu z Figmy do kodu (React + Tailwind v4) i Storybooka, a potem dopisuje zmiany do PR „Figma sync” na branchu figma-sync. Przyjmuje link do komponentu, kilka linków albo link do całej strony Figmy. Używaj, gdy developer DS wklei link z issue „Zmieniono: …”, link do strony z komponentami albo napisze /sync-component <link>.
+argument-hint: <link do komponentu albo strony w Figmie> [kolejne linki] [#numer issue]
 ---
 
 # /sync-component
 
-Wejście: `$ARGUMENTS` = link do komponentu (zestawu wariantów) w Figmie, opcjonalnie numer issue (`#12`).
+Wejście: `$ARGUMENTS` = jeden albo kilka linków do Figmy (zestaw wariantów, komponent, ramka, sekcja albo cała strona), opcjonalnie numer issue (`#12`).
 Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR „Figma sync” otwarty albo uzupełniony.
 
 ## Zasady, których nie łamiesz
@@ -19,8 +19,12 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
 
 ## Kroki
 
-1. **Link.** Z `$ARGUMENTS` wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ.
-   - Link nie musi pochodzić z issue. Komponent opublikowany wcześniej, którego nie ma w kodzie, synchronizujesz tak samo: designer kopiuje link do zestawu wariantów (Copy link to selection), bez nowego Publish i bez numeru issue. To zawsze nowy komponent (krok 5) i changeset minor.
+1. **Linki i plan.** Z każdego linku wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ.
+   - Link nie musi pochodzić z issue. Komponent opublikowany wcześniej, którego nie ma w kodzie, synchronizujesz tak samo: designer kopiuje link (Copy link to selection), bez nowego Publish i bez numeru issue. To nowy komponent (krok 5) i changeset minor.
+   - Dla każdego linku uruchom `scripts/figma-page-components.js` przez `use_figma` (tylko odczyt, `__NODE_ID__` = node z linku). Link do zestawu wariantów da jeden komponent, link do strony, sekcji albo ramki da wszystkie komponenty główne w środku. Instancji skrypt nie zwraca, więc przykłady zbudowane z instancji odpadają same.
+   - Połącz wyniki w jeden plik JSON i uruchom `node scripts/figma-plan.mjs <plik>`. Dzieli listę na: „sprawdzę” (są w `figma-map.json`), „utworzę” (nowe), „pominięte” (nazwa od `.` albo `_` = prywatne; ramka lub sekcja „Examples”, „Usage”, „Docs”, „Przykłady” = przykłady) i „na następny raz” (ponad limit 5 na uruchomienie, z gotową komendą).
+   - Gdy plan ma więcej niż jeden komponent albo cokolwiek pominiętego: pokaż go designerowi i poczekaj na potwierdzenie. Designer może dopisać „bez X” albo „dodaj też X”. Przy jednym komponencie z linku do zestawu idź dalej bez pytania.
+   - Kroki 3–9 wykonaj dla każdego komponentu z planu po kolei, każdy kończąc osobnym commitem (krok 10). Komponent z „sprawdzę”, dla którego diff w kroku 4 jest pusty, pomiń bez commita i wypisz w raporcie jako „bez zmian”.
 
 2. **Branch.** `git fetch origin`. Jeśli istnieje `origin/figma-sync`: `git checkout figma-sync && git pull --ff-only`, a potem `git merge --ff-only origin/main` (po merge'u poprzedniego PR branch jest za `main`; jeśli się nie da, zwykły `git merge origin/main`). Jeśli nie: `git checkout -b figma-sync origin/main`. Przy niezacommitowanych zmianach w drzewie: zatrzymaj się i zapytaj.
 
@@ -69,3 +73,4 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
 | 2026-12-15 | Agent zapytał designera, co zmienił w Buttonie (144 warianty) | Krok 4: zrzut `figma-snapshots/` i `figma-diff.mjs` same wypisują zmiany |
 | 2026-12-16 | Designer szukał nowych kolorów na publicznym Storybooku przed merge'em | Krok 11: raport każe sprawdzić `npm run dev` przed merge'em |
 | 2026-12-16 | Nie było opisane, co zrobić z komponentem opublikowanym przed podłączeniem webhooka | Krok 1: link prosto z Figmy, bez issue i bez nowego Publish |
+| 2026-12-16 | Kilka komponentów z jednej strony wymagało osobnych komend i linków | Krok 1: link do strony albo kilka linków, plan z `figma-plan.mjs`, limit 5 na uruchomienie |
