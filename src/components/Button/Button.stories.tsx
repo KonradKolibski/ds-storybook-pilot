@@ -13,6 +13,8 @@ const sizes = ['xs', 'sm', 'md', 'lg'] as const;
 const meta = {
   title: 'Components/Button',
   component: Button,
+  // Zakładka Design: podgląd z Figmy, widoczny po zalogowaniu do Figmy z dostępem do pliku.
+  parameters: { design: { type: 'figma', url: 'https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=1953-29720' } },
   args: { children: 'Label', variant: 'primary', size: 'md', loading: false, disabled: false },
   argTypes: {
     variant: { control: 'select', options: variants },

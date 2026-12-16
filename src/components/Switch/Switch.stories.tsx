@@ -13,6 +13,8 @@ const values = ['unchecked', 'checked'] as const;
 const meta = {
   title: 'Components/Switch',
   component: Switch,
+  // Zakładka Design: podgląd z Figmy, widoczny po zalogowaniu do Figmy z dostępem do pliku.
+  parameters: { design: { type: 'figma', url: 'https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=1953-13000' } },
   args: { 'aria-label': 'Ukryj niedostępne', size: 'md', disabled: false },
   argTypes: {
     size: { control: 'inline-radio', options: sizes },

@@ -48,5 +48,8 @@ for (const { name, figmaNodeId, source, stories } of components) {
       assert.match(code, /(?<![\w:-])cursor-pointer/, `${source}: element interaktywny nie ma klasy cursor-pointer`);
     }
     assert.ok(story.includes(`node-id=${figmaNodeId.replace(':', '-')}`), `${stories}: link do Figmy nie zgadza się z figma-map.json`);
+    const design = story.match(/design: \{ type: 'figma', url: '([^']+)' \}/);
+    assert.ok(design, `${stories}: brak parameters.design (zakładka Design z podglądem Figmy)`);
+    assert.ok(design[1].endsWith(`node-id=${figmaNodeId.replace(':', '-')}`), `${stories}: zakładka Design wskazuje inny node niż figma-map.json`);
   });
 }
