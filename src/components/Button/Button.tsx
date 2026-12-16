@@ -44,9 +44,9 @@ const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
 };
 
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  xs: 'gap-out-of-scale-1-5 rounded-md px-sm py-xs text-mini leading-mini',
-  sm: 'gap-out-of-scale-1-5 rounded-md px-sm py-xs text-small leading-small',
-  md: 'min-h-4xl gap-out-of-scale-1-5 rounded-lg px-md py-out-of-scale-2-5 text-small leading-small',
+  xs: 'gap-xs rounded-xl px-sm py-xs text-mini leading-mini',
+  sm: 'gap-xs rounded-xl px-sm py-xs text-small leading-small',
+  md: 'min-h-4xl gap-xs rounded-xl px-md py-out-of-scale-2-5 text-small leading-small',
   lg: 'min-h-5xl gap-xs rounded-xl px-md py-sm text-regular leading-regular',
 };
 
