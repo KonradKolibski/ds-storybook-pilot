@@ -21,6 +21,8 @@ const variants = [
 const meta = {
   title: 'Components/Badge',
   component: Badge,
+  // Zakładka Design: podgląd z Figmy, widoczny po zalogowaniu do Figmy z dostępem do pliku.
+  parameters: { design: { type: 'figma', url: 'https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=1953-31170' } },
   args: { children: 'Label', variant: 'primary', loading: false },
   argTypes: {
     variant: { control: 'select', options: variants },

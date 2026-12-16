@@ -40,6 +40,7 @@ Dodatkowe story tylko wtedy, gdy komponent ma coś, czego ta tabela nie obejmuje
 - [ ] Nad `meta` jest komentarz `/** … */`: jedno zdanie, do czego służy komponent, i link do node'a w Figmie z `figma-map.json`. To jest opis na stronie Docs.
 - [ ] Propsy, których nazwa nie wystarcza, mają komentarz `/** … */` w typie. Trafia on do tabeli w Docs.
 - [ ] `args` w `meta` ustawia domyślne wartości propsów, żeby panel Controls od razu je pokazywał.
+- [ ] `meta` ma `parameters: { design: { type: 'figma', url: '…?node-id=<node z figma-map.json>' } }`. Daje zakładkę Design z podglądem komponentu z Figmy obok wersji z kodu.
 - [ ] Kontrolka bez widocznego tekstu ma `aria-label`.
 - [ ] Zakładka Code w każdym story pokazuje kod, który można wkleić do aplikacji.
 
@@ -94,3 +95,4 @@ Gdy w Storybooku czegoś zabrakło albo coś było nieczytelne:
 | 2026-12-14 | Osobne story na każdy wariant i stan dało 20 pozycji dla samego Buttona | Układ powyżej: jedno story na pytanie, plus strona Docs |
 | 2026-12-14 | Podgląd na stronie Docs miał białe tło w trybie dark | Tło podglądu z tokenów w `.storybook/preview.css`, Docs sprawdzamy też w dark |
 | 2026-12-14 | Zakładka Code importowała z paczki pomocnicze komponenty, których tam nie ma | Sekcja „Zakładka Code”, pilnuje tego `npm test` |
+| 2026-12-16 | Nie dało się porównać story z Figmą bez przełączania okien | Zakładka Design (`@storybook/addon-designs`), pilnuje tego `npm test` |
