@@ -11,9 +11,9 @@ async function getJson(url, token, fetchImpl) {
       await new Promise((r) => setTimeout(r, Math.min(wait, 60) * 1000));
       continue;
     }
-    return res.ok ? res.json() : null;
+    return { status: res.status, body: res.ok ? await res.json() : null };
   }
-  return null;
+  return { status: 429, body: null };
 }
 
 const entry = (meta) => {
@@ -34,14 +34,16 @@ export async function fetchComponentIndex(
 ) {
   const index = new Map();
   if (!token || !fileKey) return index;
-  const all = await getJson(
+  const { status, body: all } = await getJson(
     `https://api.figma.com/v1/files/${fileKey}/components`,
     token,
     fetchImpl,
   );
+  // Status zbiorczego zapytania trafia do logu workflow: 403 oznacza token bez uprawnienia library_content:read.
+  index.bulkStatus = status;
   for (const c of all?.meta?.components ?? []) index.set(c.key, entry(c));
   for (const key of keys.filter((k) => !index.has(k)).slice(0, maxSingle)) {
-    const one = await getJson(
+    const { body: one } = await getJson(
       `https://api.figma.com/v1/components/${key}`,
       token,
       fetchImpl,
@@ -151,7 +153,7 @@ export function buildIssue(figma, map, index) {
         ]
       : []),
     unknownVariants
-      ? `Pominięte warianty bez rozpoznanego zestawu: ${unknownVariants}.\n`
+      ? `Liczba wariantów w tabeli może być niepełna: Figma nie podała zestawu dla ${unknownVariants} wariantów.\n`
       : "",
     "### Do zrobienia (developer DS)",
     "Uruchom w Claude Code, w repo ds-storybook-pilot:",

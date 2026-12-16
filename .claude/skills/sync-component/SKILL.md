@@ -50,6 +50,7 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
    Treść: jedno zdanie po polsku, co się zmieniło.
 
 9. **Sprawdzenie.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build-storybook`. Napraw błędy. Porównaj zrzut z Figmy ze story: uruchom `npm run dev` i obejrzyj story w przeglądarce, jeśli masz narzędzie do zrzutów. Różnice, których nie da się usunąć tokenami, wypisz w PR.
+   - Publiczny Storybook pokazuje tylko `main`, więc przed merge'em zmianę widać wyłącznie lokalnie.
 
 10. **Commit i PR.**
    - `git add` tylko zmienione pliki komponentu, story, `src/index.ts`, `figma-map.json`, `figma-snapshots/<Nazwa>.json` i changeset.
@@ -58,9 +59,11 @@ Wynik: komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR �
    - Jeśli podano numer issue: dopisz do opisu PR `Closes #<numer>` (`gh pr edit --body` z dotychczasową treścią + ta linia).
 
 11. **Raport dla użytkownika** (krótko, po polsku): co zmieniło się w komponencie, typ changesetu, link do PR, lista pytań do designera (wartości bez tokenów, niejasne warianty).
+    Raport kończy się zawsze tym samym krokiem: przed merge'em uruchom `npm run dev` na `figma-sync` i porównaj story z Figmą w zakładce Design (kolory z tokenów i zmieniony komponent). Merge dopiero, gdy się zgadza.
 
 ## Dopisywanie reguł
 
 | Data | Co umknęło | Reguła |
 | --- | --- | --- |
 | 2026-12-15 | Agent zapytał designera, co zmienił w Buttonie (144 warianty) | Krok 4: zrzut `figma-snapshots/` i `figma-diff.mjs` same wypisują zmiany |
+| 2026-12-16 | Designer szukał nowych kolorów na publicznym Storybooku przed merge'em | Krok 11: raport każe sprawdzić `npm run dev` przed merge'em |
