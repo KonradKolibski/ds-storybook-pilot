@@ -157,12 +157,8 @@
       "sm/md/sm/md": "wszystkie Size=Large",
       "xs/sm/xs/sm": "pozostałe"
     },
-    "gap": { "out-of-scale/1,5": "pozostałe", "xs": "wszystkie Size=Large" },
-    "rad": {
-      "radius-lg (radius)": "wszystkie Size=Default",
-      "radius-xl": "wszystkie Size=Large",
-      "radius-md": "pozostałe"
-    },
+    "gap": { "xs": "pozostałe" },
+    "rad": { "radius-xl": "pozostałe" },
     "minH": {
       "4xl": "wszystkie Size=Default",
       "5xl": "wszystkie Size=Large",
