@@ -45,6 +45,13 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:
 .blk h4{margin:0;font-size:17px;font-weight:700;line-height:1.3}
 .blk p{margin:4px 0 0;font-size:15px;color:var(--mute)}
 .blk code,.note code,.dec code,.list code,.per code,.fine code{font-size:13px;background:rgba(17,20,24,.07);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+details.how{margin:8px 0 0 21px;font-size:14px;color:var(--mute)}
+.blk details.how{margin-left:0}
+details.how summary{cursor:pointer;color:var(--sky);font-weight:700;width:fit-content}
+details.how summary code{color:var(--sky)}
+details.how ol{margin:6px 0 0;padding-left:20px}
+details.how li{margin:2px 0}
+details.how p{margin:6px 0 0}
 .blk .t{white-space:nowrap;font-weight:700;color:var(--ink)}
 .blk.m{background:var(--manbg);border-color:var(--man)}
 .blk.m .badge{background:var(--man);color:#fff}
@@ -223,7 +230,8 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
       <h4>Publish biblioteki z opisem zmiany</h4><p>Opis trafia potem do issue i changelogu. <span class="t">ok. 1 min</span></p></div>
      <div class="ar"><span>LIBRARY_PUBLISH</span></div>
      <div class="blk"><div class="top"><span class="who">Webhook Figmy → Worker</span><span class="badge">Automat</span></div>
-      <h4>Lista zmienionych komponentów do GitHuba</h4><p><code>repository_dispatch</code></p></div>
+      <h4>Lista zmienionych komponentów do GitHuba</h4><p><code>repository_dispatch</code></p>
+      <details class="how"><summary>Dlaczego Worker?</summary><p>Figma umie tylko wysłać webhook na adres URL, a GitHub nie przyjmuje go bezpośrednio, więc mały program na Cloudflare (Cloudflare Worker) odbiera go, sprawdza hasło i przekazuje do GitHuba.</p></details></div>
      <div class="ar"></div>
      <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
       <h4>Issue „Zmieniono: Button”</h4><p>Na górze komponenty, które są w kodzie, z linkiem do Figmy. Reszta jest zwinięta. <span class="pln">plan</span> ping na Slacku</p></div>
@@ -241,7 +249,14 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <div class="ar mob"></div>
    <p class="note sync">Obie ścieżki trafiają do <b>jednego PR „Figma sync”</b> (branch <code>figma-sync</code>), więc zmiana tokenów i komponentu naraz to jeden review.</p>
    <div class="ar"></div>
-   <div class="dec"><h4>CI: znika nazwa tokenu?</h4><p>Usunięta albo przemianowana zmienna z Figmy po cichu psuje aplikacje, więc CI zatrzymuje PR i pokazuje listę nazw.<br><b>Pomyłka:</b> designer przywraca nazwę w Figmie i robi push ↺<br><b>Celowo:</b> changeset <code>major</code> z listą „stara nazwa → nowa nazwa”. W aplikacjach ta wersja wymaga review.</p></div>
+   <div class="dec"><h4>CI: znika nazwa tokenu?</h4><p>Usunięta albo przemianowana zmienna z Figmy po cichu psuje aplikacje, więc CI zatrzymuje PR i pokazuje listę nazw.<br><b>Pomyłka:</b> designer przywraca nazwę w Figmie i robi push ↺<br><b>Celowo:</b> changeset <code>major</code> z listą „stara nazwa → nowa nazwa”. W aplikacjach ta wersja wymaga review.</p>
+    <details class="how"><summary>Skrypt <code>check-token-names.mjs</code>: jak działa</summary><ol>
+     <li>Bierze pliki CSS z tokenami z <code>main</code>, czyli stan sprzed zmiany.</li>
+     <li>Bierze te same pliki z PR, czyli stan po zmianie.</li>
+     <li>Z obu wyciąga nazwy zmiennych, np. <code>--color-secondary</code>. Z nich Tailwind robi klasy, np. <code>bg-secondary</code>.</li>
+     <li>Sprawdza, które nazwy były przed zmianą, a po zmianie zniknęły.</li>
+     <li>Jeśli coś zniknęło, a w PR nie ma changesetu <code>major</code>, CI jest czerwone, a lista nazw trafia do komentarza w PR.</li>
+    </ol><p>To nasz skrypt w repo (Node.js, z własnym testem). GitHub Actions tylko go uruchamia przy każdym PR. Zmiana samej wartości tokenu przechodzi. Blokuje tylko znikająca nazwa, bo Tailwind po cichu pomija nieznaną klasę i build tego nie wyłapie.</p></details></div>
    <div class="ar"><span>Nic nie znika albo jest major</span></div>
 
    <section class="phase v1">
