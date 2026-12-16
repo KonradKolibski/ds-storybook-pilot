@@ -38,6 +38,12 @@ jobs:
             // Jedno zapytanie o wszystkie komponenty pliku: z niego bierzemy zestaw (Button) dla każdego wariantu.
             const keys = [...(figma.created_components ?? []), ...(figma.modified_components ?? [])].map((c) => c.key);
             const index = await fetchComponentIndex(figma.file_key, process.env.FIGMA_TOKEN, keys);
+            if (index.bulkStatus !== 200) {
+              core.warning(
+                `Lista komponentów pliku z Figmy: HTTP ${index.bulkStatus}.` +
+                  (index.bulkStatus === 403 ? ' Token FIGMA_TOKEN nie ma uprawnienia library_content:read: zestawy wariantów ustalamy pojedynczo, najwyżej 30.' : ''),
+              );
+            }
             const issue = buildIssue(figma, map, index);
             core.notice(`Komponenty w kodzie: ${issue.inCode}, spoza kodu: ${issue.others}, nierozpoznane warianty: ${issue.unknownVariants}.`);
             if (issue.skip) {

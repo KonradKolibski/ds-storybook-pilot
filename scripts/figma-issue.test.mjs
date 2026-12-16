@@ -77,7 +77,7 @@ test("Figma nie odpowiada: Button rozpoznany po kluczu z figma-map.json, wariant
   );
   assert.match(
     issue.body,
-    /Pominięte warianty bez rozpoznanego zestawu: 164\./,
+    /Figma nie podała zestawu dla 164 wariantów\./,
   );
 });
 
