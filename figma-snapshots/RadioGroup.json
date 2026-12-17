@@ -1,0 +1,43 @@
+{
+  "variants": [
+    "Checked?=False, Layout=Inline, Weight=Medium, Disabled=False",
+    "Checked?=False, Layout=Inline, Weight=Medium, Disabled=True",
+    "Checked?=False, Layout=Inline, Weight=Normal, Disabled=False",
+    "Checked?=False, Layout=Inline, Weight=Normal, Disabled=True",
+    "Checked?=True, Layout=Inline, Weight=Medium, Disabled=False",
+    "Checked?=True, Layout=Inline, Weight=Medium, Disabled=True",
+    "Checked?=True, Layout=Inline, Weight=Normal, Disabled=False",
+    "Checked?=True, Layout=Inline, Weight=Normal, Disabled=True",
+    "Checked?=False, Layout=Block, Weight=Medium, Disabled=False",
+    "Checked?=False, Layout=Block, Weight=Medium, Disabled=True",
+    "Checked?=False, Layout=Block, Weight=Normal, Disabled=False",
+    "Checked?=False, Layout=Block, Weight=Normal, Disabled=True",
+    "Checked?=True, Layout=Block, Weight=Medium, Disabled=False",
+    "Checked?=True, Layout=Block, Weight=Medium, Disabled=True",
+    "Checked?=True, Layout=Block, Weight=Normal, Disabled=False",
+    "Checked?=True, Layout=Block, Weight=Normal, Disabled=True"
+  ],
+  "props": {
+    "wh": {
+      "61x24": "Checked?=False, Layout=Inline, Weight=Medium, Disabled=False; Checked?=False, Layout=Inline, Weight=Medium, Disabled=True; Checked?=True, Layout=Inline, Weight=Medium, Disabled=False; Checked?=True, Layout=Inline, Weight=Medium, Disabled=True",
+      "60x24": "Checked?=False, Layout=Inline, Weight=Normal, Disabled=False; Checked?=False, Layout=Inline, Weight=Normal, Disabled=True; Checked?=True, Layout=Inline, Weight=Normal, Disabled=False; Checked?=True, Layout=Inline, Weight=Normal, Disabled=True",
+      "240x24": "pozostałe"
+    },
+    "pad": { "0/0/0/0": "pozostałe" },
+    "gap": { "xs": "pozostałe" },
+    "rad": { "0": "pozostałe" },
+    "minH": { "": "pozostałe" },
+    "fill": { "": "pozostałe" },
+    "stroke": { "": "pozostałe" },
+    "sw": { "1": "pozostałe" },
+    "op": { "1": "pozostałe", "0.5": "wszystkie Disabled=True" },
+    "fx": { "": "pozostałe" },
+    "txt": { "SOLID:shadcn colors/general/foreground": "pozostałe" },
+    "font": {
+      "Medium 14/20": "pozostałe",
+      "Regular 14/20": "wszystkie Weight=Normal"
+    },
+    "deco": { "NONE": "pozostałe" },
+    "parts.Radio - Nova": { "0 4 16 16   0 1": "pozostałe" }
+  }
+}

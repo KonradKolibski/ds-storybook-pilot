@@ -29,6 +29,13 @@
       "componentSetKey": "0fb800a3b0a8487ba4b21f05ad522cb5cc079806",
       "source": "src/components/Radio/Radio.tsx",
       "stories": "src/components/Radio/Radio.stories.tsx"
+    },
+    {
+      "name": "RadioGroup",
+      "figmaNodeId": "1953:15164",
+      "componentSetKey": "311ef22f64750489350d67b6d55eb1de88d58b94",
+      "source": "src/components/RadioGroup/RadioGroup.tsx",
+      "stories": "src/components/RadioGroup/RadioGroup.stories.tsx"
     }
   ]
 }
