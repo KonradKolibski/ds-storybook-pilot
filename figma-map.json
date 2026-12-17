@@ -36,6 +36,13 @@
       "componentSetKey": "311ef22f64750489350d67b6d55eb1de88d58b94",
       "source": "src/components/RadioGroup/RadioGroup.tsx",
       "stories": "src/components/RadioGroup/RadioGroup.stories.tsx"
+    },
+    {
+      "name": "RichRadioContainer",
+      "figmaNodeId": "2256:19124",
+      "componentSetKey": "e0675b9b50b8c2116b7081bda8d6fe638be39886",
+      "source": "src/components/RichRadioContainer/RichRadioContainer.tsx",
+      "stories": "src/components/RichRadioContainer/RichRadioContainer.stories.tsx"
     }
   ]
 }
