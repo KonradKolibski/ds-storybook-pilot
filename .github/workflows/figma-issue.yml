@@ -1,5 +1,5 @@
 # Ścieżka B: Publish biblioteki w Figmie → Worker → repository_dispatch → issue „Zmieniono: …”.
-# Issue zawiera linki do zmienionych komponentów i gotową komendę /sync-component dla developera DS.
+# Issue zawiera linki do zmienionych komponentów i gotową komendę /sync-design-system dla developera DS.
 # Sekret FIGMA_TOKEN (personal access token, file read) służy do odczytu listy komponentów pliku.
 # Logika i testy: scripts/figma-issue.mjs.
 name: Figma – issue po Publish
@@ -29,9 +29,10 @@ jobs:
             const { buildIssue, fetchComponentIndex } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/figma-issue.mjs`);
 
             const changedCount =
-              (figma.created_components?.length ?? 0) + (figma.modified_components?.length ?? 0) + (figma.deleted_components?.length ?? 0);
+              (figma.created_components?.length ?? 0) + (figma.modified_components?.length ?? 0) + (figma.deleted_components?.length ?? 0) +
+              (figma.created_variables?.length ?? 0) + (figma.modified_variables?.length ?? 0) + (figma.deleted_variables?.length ?? 0);
             if (changedCount === 0) {
-              core.notice('Publish bez zmian w komponentach. Tokeny idą ścieżką A, issue nie powstaje.');
+              core.notice('Publish bez zmian w komponentach i zmiennych: issue nie powstaje.');
               return;
             }
 

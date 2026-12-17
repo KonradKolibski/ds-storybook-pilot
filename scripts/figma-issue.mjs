@@ -54,6 +54,29 @@ export async function fetchComponentIndex(
 }
 
 export const MAX_NEW_WITHOUT_CODE = 5;
+// Ile nazw tokenów wypisać w jednej grupie. Webhook podaje tylko nazwy, wartości czyta /sync-design-system.
+export const MAX_TOKEN_NAMES = 30;
+
+function tokenSection(figma) {
+  const groups = [
+    ["nowe", figma.created_variables],
+    ["zmienione", figma.modified_variables],
+    ["usunięte", figma.deleted_variables],
+  ].filter(([, list]) => list?.length);
+  const total = groups.reduce((n, [, list]) => n + list.length, 0);
+  const names = (list) => {
+    const shown = list.slice(0, MAX_TOKEN_NAMES).map((v) => `\`${String(v.name ?? v.key).replace(/`/g, "")}\``);
+    const more = list.length - shown.length;
+    return shown.join(", ") + (more > 0 ? ` i ${more} więcej` : "");
+  };
+  return [
+    `### Tokeny (${total})`,
+    ...groups.map(([label, list]) => `- ${label} (${list.length}): ${names(list)}`),
+    "",
+    "Webhook podaje tylko nazwy. Wartości `/sync-design-system` odczyta z Figmy, przed komponentami.",
+    "",
+  ];
+}
 
 const esc = (s) => String(s ?? "").replace(/[|<>`]/g, (ch) => `\\${ch}`);
 const isVariant = (name) => /^[^=,]+=/.test(name);
@@ -71,7 +94,11 @@ export function buildIssue(figma, map, index) {
       change: "usunięty",
     })),
   ];
-  if (changed.length === 0) return null;
+  const variablesChanged =
+    (figma.created_variables?.length ?? 0) +
+    (figma.modified_variables?.length ?? 0) +
+    (figma.deleted_variables?.length ?? 0);
+  if (changed.length === 0 && variablesChanged === 0) return null;
 
   const groups = new Map();
   let unknownVariants = 0;
@@ -123,13 +150,11 @@ export function buildIssue(figma, map, index) {
     "| Komponent | Zmiana | Warianty | Figma | Plik w kodzie |",
     "| --- | --- | --- | --- | --- |",
   ];
-  const variablesChanged =
-    (figma.created_variables?.length ?? 0) +
-    (figma.modified_variables?.length ?? 0) +
-    (figma.deleted_variables?.length ?? 0);
   const commands = inCode
     .filter((g) => g.link)
-    .map((g) => `/sync-component ${g.link}`);
+    .map((g) => `/sync-design-system ${g.link}`);
+  // Każde /sync-design-system zaczyna od tokenów, więc osobna komenda jest potrzebna tylko bez komponentów z kodu.
+  if (!commands.length && variablesChanged) commands.push("/sync-design-system tokeny");
 
   const body = [
     `**Publish biblioteki** w pliku ${esc(figma.file_name)} przez ${esc(figma.triggered_by) || "designera"}.`,
@@ -155,23 +180,21 @@ export function buildIssue(figma, map, index) {
     unknownVariants
       ? `Liczba wariantów w tabeli może być niepełna: Figma nie podała zestawu dla ${unknownVariants} wariantów.\n`
       : "",
+    ...(variablesChanged ? tokenSection(figma) : []),
     "### Do zrobienia (developer DS)",
     "Uruchom w Claude Code, w repo ds-storybook-pilot:",
     "```",
-    commands.join("\n") || "/sync-component <link do komponentu w Figmie>",
+    commands.join("\n") || "/sync-design-system <link do komponentu w Figmie>",
     "```",
-    variablesChanged
-      ? `\n**Uwaga:** ten Publish zmienił też ${variablesChanged} zmiennych. Upewnij się, że designer zrobił push tokenów w Tokens Studio (zasada: najpierw tokeny, potem Publish).`
-      : "",
   ].join("\n");
 
-  const shown = inCode.map((g) => g.name);
+  const shown = [...inCode.map((g) => g.name), ...(variablesChanged ? ["tokeny"] : [])];
   const title = shown.length
     ? `Zmieniono: ${shown.join(", ")}${others.length ? ` (+${others.length} spoza kodu)` : ""}`
     : `Nowe w Figmie: ${others.map((g) => g.name).join(", ")}`;
   // Duży Publish bez komponentów z kodu (np. cała biblioteka, Figma dzieli go na paczki) nie zakłada issue.
   // Mały Publish z nowym komponentem zakłada, bo to może być komponent do dodania.
-  const skip = inCode.length === 0 && others.length > MAX_NEW_WITHOUT_CODE;
+  const skip = inCode.length === 0 && !variablesChanged && others.length > MAX_NEW_WITHOUT_CODE;
   return {
     title: title.slice(0, 200),
     body,

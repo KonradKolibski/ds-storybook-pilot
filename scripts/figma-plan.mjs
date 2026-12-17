@@ -1,4 +1,4 @@
-// Plan dla /sync-component z linkiem do strony albo kilkoma linkami: co utworzyć, co sprawdzić diffem, co pominąć.
+// Plan dla /sync-design-system z linkiem do strony albo kilkoma linkami: co utworzyć, co sprawdzić diffem, co pominąć.
 // Wejście: lista z scripts/figma-page-components.js (use_figma). Komponenty z figma-map.json idą do sprawdzenia
 // diffem ze zrzutem, nowe do utworzenia. Jedno uruchomienie robi najwyżej LIMIT komponentów, reszta idzie
 // do gotowej komendy na następny raz, bo przy dłuższej liście agentowi kończy się kontekst.
@@ -53,7 +53,7 @@ export function describePlan(plan, fileKey) {
   if (plan.later.length) {
     out.push(
       `Na następny raz (limit ${LIMIT} na uruchomienie), komenda:`,
-      `/sync-component ${plan.later.map((c) => link(fileKey, c.id)).join(' ')}`,
+      `/sync-design-system ${plan.later.map((c) => link(fileKey, c.id)).join(' ')}`,
     );
   }
   return out.join('\n');

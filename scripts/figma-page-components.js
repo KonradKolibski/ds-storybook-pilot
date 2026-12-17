@@ -1,5 +1,5 @@
 /* global figma -- skrypt działa we wtyczce Figmy (use_figma), nie w Node */
-// Lista komponentów głównych na stronie Figmy (albo w ramce lub sekcji) dla /sync-component z linkiem do strony.
+// Lista komponentów głównych na stronie Figmy (albo w ramce lub sekcji) dla /sync-design-system z linkiem do strony.
 // Uruchamiaj przez use_figma (tylko odczyt), podmieniając __NODE_ID__ na node z linku (strona, sekcja albo ramka).
 // Zwraca [{ id, name, type, key, path }]: zestawy wariantów i pojedyncze komponenty (nie warianty w zestawie,
 // nie instancje). `path` to nazwy ramek i sekcji nad komponentem, po nich figma-plan.mjs rozpoznaje przykłady.

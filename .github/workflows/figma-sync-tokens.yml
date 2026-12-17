@@ -1,6 +1,7 @@
-# Ścieżka A: Tokens Studio pushuje tokens/tokens.json na branch figma-sync.
-# Ten workflow buduje tokeny, commituje wynik, dodaje changeset patch
-# i otwiera PR „Figma sync” (albo dopisuje się do już otwartego).
+# Ścieżka A: /sync-design-system czyta zmienne Figmy i pushuje tokens/tokens.json na branch figma-sync
+# (od 17.12.2026 bez Tokens Studio). Agent sam buduje CSS i dodaje changeset; ten workflow to siatka
+# bezpieczeństwa: przebudowuje tokeny, dodaje brakujący changeset patch, wpisuje do PR listę znikających
+# nazw i otwiera PR „Figma sync” (albo dopisuje się do już otwartego).
 #
 # Sekret FIGMA_SYNC_PAT (opcjonalny, zalecany): token z uprawnieniami contents + pull requests.
 # Bez niego commit i PR robi GITHUB_TOKEN, a GitHub nie uruchamia wtedy CI na tym commicie.
@@ -51,7 +52,7 @@ jobs:
       - name: Changeset patch dla tokenów (jeden na PR)
         run: |
           if [ ! -f .changeset/figma-sync-tokens.md ]; then
-            printf -- '---\n"@konradkolibski/ds-pilot": patch\n---\n\nTokeny zaktualizowane z Figmy (Tokens Studio).\n' > .changeset/figma-sync-tokens.md
+            printf -- '---\n"@konradkolibski/ds-pilot": patch\n---\n\nTokeny zaktualizowane z Figmy.\n' > .changeset/figma-sync-tokens.md
           fi
 
       - name: Commit wygenerowanych plików

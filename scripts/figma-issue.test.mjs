@@ -63,7 +63,7 @@ test("Publish całej biblioteki: Button w jednym wierszu na górze, reszta zwini
   assert.match(issue.body, /\| Accordion - Nova \| nowy \| 20 \|/);
   assert.match(
     issue.body,
-    /^\/sync-component https:\/\/www\.figma\.com\/design\/F\/\?node-id=1953-29720$/m,
+    /^\/sync-design-system https:\/\/www\.figma\.com\/design\/F\/\?node-id=1953-29720$/m,
   );
   assert.doesNotMatch(issue.body, /\| (Large|Default|Small) \|/);
 });
@@ -136,4 +136,40 @@ test("indeks: jedno zapytanie o komponenty pliku, ponowienie po 429, pojedyncze 
     urls.map((u) => u.replace("https://api.figma.com/v1", "")),
     ["/files/F/components", "/files/F/components", "/components/b"],
   );
+});
+
+test("Publish samych zmiennych: issue „Zmieniono: tokeny” z komendą /sync-design-system tokeny", () => {
+  const issue = buildIssue(
+    { ...publish, created_components: [], modified_variables: [{ key: "v1", name: "general/primary" }] },
+    map,
+    index,
+  );
+  assert.equal(issue.skip, false);
+  assert.equal(issue.title, "Zmieniono: tokeny");
+  assert.match(issue.body, /\/sync-design-system tokeny/);
+  assert.match(issue.body, /### Tokeny \(1\)\n- zmienione \(1\): `general\/primary`/);
+  // Z komponentem z kodu komenda jest jedna: /sync-design-system i tak zaczyna od tokenów.
+  const both = buildIssue({ ...publish, modified_variables: [{ key: "v1" }] }, map, index);
+  assert.match(both.title, /^Zmieniono: Button - Nova, tokeny/);
+  assert.doesNotMatch(both.body, /sync-design-system tokeny/);
+});
+
+
+test("lista tokenów w issue: grupy nowe, zmienione, usunięte i skrót przy długiej liście", () => {
+  const many = Array.from({ length: 35 }, (_, i) => ({ key: `k${i}`, name: `raw/c${i}` }));
+  const issue = buildIssue(
+    {
+      ...publish,
+      created_components: [],
+      created_variables: [{ key: "n1", name: "spacing/huge" }],
+      modified_variables: many,
+      deleted_variables: [{ key: "d1", name: "radius/old" }],
+    },
+    map,
+    index,
+  );
+  assert.match(issue.body, /### Tokeny \(37\)/);
+  assert.match(issue.body, /- nowe \(1\): `spacing\/huge`/);
+  assert.match(issue.body, /- zmienione \(35\): `raw\/c0`.*`raw\/c29` i 5 więcej/);
+  assert.match(issue.body, /- usunięte \(1\): `radius\/old`/);
 });

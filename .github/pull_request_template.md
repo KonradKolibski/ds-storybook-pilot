@@ -14,4 +14,4 @@
 - [ ] Story w podglądzie Storybooka (artefakt `storybook-static` z CI) wygląda jak w Figmie
 - [ ] Tryb light i dark wyglądają poprawnie
 
-Jeśli coś się nie zgadza: komentarz w PR, potem ponowne `/sync-component` albo ręczna poprawka.
+Jeśli coś się nie zgadza: komentarz w PR, potem ponowne `/sync-design-system` albo ręczna poprawka.
