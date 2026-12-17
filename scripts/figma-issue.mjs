@@ -54,6 +54,29 @@ export async function fetchComponentIndex(
 }
 
 export const MAX_NEW_WITHOUT_CODE = 5;
+// Ile nazw tokenów wypisać w jednej grupie. Webhook podaje tylko nazwy, wartości czyta /sync-design-system.
+export const MAX_TOKEN_NAMES = 30;
+
+function tokenSection(figma) {
+  const groups = [
+    ["nowe", figma.created_variables],
+    ["zmienione", figma.modified_variables],
+    ["usunięte", figma.deleted_variables],
+  ].filter(([, list]) => list?.length);
+  const total = groups.reduce((n, [, list]) => n + list.length, 0);
+  const names = (list) => {
+    const shown = list.slice(0, MAX_TOKEN_NAMES).map((v) => `\`${String(v.name ?? v.key).replace(/`/g, "")}\``);
+    const more = list.length - shown.length;
+    return shown.join(", ") + (more > 0 ? ` i ${more} więcej` : "");
+  };
+  return [
+    `### Tokeny (${total})`,
+    ...groups.map(([label, list]) => `- ${label} (${list.length}): ${names(list)}`),
+    "",
+    "Webhook podaje tylko nazwy. Wartości `/sync-design-system` odczyta z Figmy, przed komponentami.",
+    "",
+  ];
+}
 
 const esc = (s) => String(s ?? "").replace(/[|<>`]/g, (ch) => `\\${ch}`);
 const isVariant = (name) => /^[^=,]+=/.test(name);
@@ -157,14 +180,12 @@ export function buildIssue(figma, map, index) {
     unknownVariants
       ? `Liczba wariantów w tabeli może być niepełna: Figma nie podała zestawu dla ${unknownVariants} wariantów.\n`
       : "",
+    ...(variablesChanged ? tokenSection(figma) : []),
     "### Do zrobienia (developer DS)",
     "Uruchom w Claude Code, w repo ds-storybook-pilot:",
     "```",
     commands.join("\n") || "/sync-design-system <link do komponentu w Figmie>",
     "```",
-    variablesChanged
-      ? `\n**Tokeny:** ten Publish zmienił ${variablesChanged} zmiennych. \`/sync-design-system\` zsynchronizuje je przed komponentami.`
-      : "",
   ].join("\n");
 
   const shown = [...inCode.map((g) => g.name), ...(variablesChanged ? ["tokeny"] : [])];
