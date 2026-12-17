@@ -16,19 +16,20 @@ Każdy komponent ma te stories, w tej kolejności, jeśli dana rzecz go dotyczy:
 | --- | --- | --- |
 | Docs | opis, przykłady, lista propsów | zawsze, tworzy się samo |
 | `Default` | jeden komponent z panelem Controls | zawsze |
-| `Variants` | wszystkie warianty, nazwa wariantu jako treść | jest prop `variant` |
+| `Variants` | wszystkie warianty, podpisane nazwą wariantu | jest prop `variant` albo inna właściwość wariantu z Figmy poza stanem i rozmiarem (np. `layout`, `flipped`) |
 | `Sizes` | tabela rozmiarów | jest prop `size` |
 | `States` | tabela stanów: Hover, Focus, Invalid, Disabled i ich połączenia | zawsze |
 | `WithIcon` | ikona z lewej i z prawej | są propsy ikon |
 | `Loading` | spinner | jest prop `loading` |
 
-Dodatkowe story tylko wtedy, gdy komponent ma coś, czego ta tabela nie obejmuje (np. otwarte menu).
+Inne nazwy nie wchodzą: stan idzie do `States`, wariant do `Variants`, a przykład użycia (np. kilka opcji w `<fieldset>`) do opisu nad `meta`, w bloku ```` ```tsx ````.
+Wyjątek tylko dla czegoś, czego tabela nie obejmuje (np. otwarte menu), z komentarzem `/** Dodatkowe story: dlaczego */` nad story. Nazwy i kolejność sprawdza `npm test`.
 
 ## Kroki
 
 1. **Spisz z Figmy wszystkie właściwości zestawu** (`get_metadata`): warianty, rozmiary, stany i ich połączenia, ikony, loading.
 2. **Napisz stories** według układu. Wzór: `src/components/Button/Button.stories.tsx`.
-3. **Uruchom `npm test`.** `scripts/stories.test.mjs` porównuje propsy i stany w kodzie komponentu ze stories.
+3. **Uruchom `npm test`.** `scripts/stories.test.mjs` sprawdza układ i kolejność stories oraz porównuje propsy i stany w kodzie komponentu ze stories.
 4. **Obejrzyj Docs i `States`** w przeglądarce, w light i dark, obok zrzutu z Figmy.
 5. **Porównaj listę z kroku 1 ze stories.** Czego świadomie nie ma, wypisz w PR.
 
@@ -96,3 +97,4 @@ Gdy w Storybooku czegoś zabrakło albo coś było nieczytelne:
 | 2026-12-14 | Podgląd na stronie Docs miał białe tło w trybie dark | Tło podglądu z tokenów w `.storybook/preview.css`, Docs sprawdzamy też w dark |
 | 2026-12-14 | Zakładka Code importowała z paczki pomocnicze komponenty, których tam nie ma | Sekcja „Zakładka Code”, pilnuje tego `npm test` |
 | 2026-12-16 | Nie dało się porównać story z Figmą bez przełączania okien | Zakładka Design (`@storybook/addon-designs`), pilnuje tego `npm test` |
+| 2026-12-17 | Radio, RadioGroup i RichRadioContainer dostały własne stories (Checked, Group, Layouts…) zamiast układu Buttona | Tylko nazwy z tabeli układu, w tej kolejności, pilnuje tego `npm test` |

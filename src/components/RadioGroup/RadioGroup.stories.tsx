@@ -3,9 +3,19 @@ import { codeExample, stateTable, statesParameters } from '../storyKit';
 import { RadioGroup } from './RadioGroup';
 
 const values = ['unchecked', 'checked'] as const;
+const layouts = ['inline', 'block'] as const;
+const weights = ['medium', 'normal'] as const;
 
 /**
  * Opcja z etykietą. Kilka opcji z tym samym `name` to grupa, w której można wybrać tylko jedną.
+ *
+ * ```tsx
+ * <fieldset>
+ *   <legend>Dostawa</legend>
+ *   <RadioGroup name="dostawa" value="kurier" label="Kurier" defaultChecked />
+ *   <RadioGroup name="dostawa" value="paczkomat" label="Paczkomat" />
+ * </fieldset>
+ * ```
  *
  * [Komponent w Figmie](https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=1953-15164)
  */
@@ -24,8 +34,8 @@ const meta = {
     disabled: false,
   },
   argTypes: {
-    layout: { control: 'inline-radio', options: ['inline', 'block'] },
-    weight: { control: 'inline-radio', options: ['medium', 'normal'] },
+    layout: { control: 'inline-radio', options: layouts },
+    weight: { control: 'inline-radio', options: weights },
   },
 } satisfies Meta<typeof RadioGroup>;
 
@@ -35,56 +45,21 @@ type Story = StoryObj<typeof meta>;
 /** Zmieniaj układ, grubość i stan w panelu Controls. */
 export const Default: Story = {};
 
-/** Typowe użycie: kilka opcji w <fieldset> z tym samym `name`. */
-export const Group: Story = {
+/** Figma: Layout (wiersze) × Weight (kolumny). Block zajmuje całą szerokość rodzica, tu 240 px jak w Figmie. */
+export const Variants: Story = {
   parameters: codeExample(
-    '<fieldset>',
-    '  <legend>Dostawa</legend>',
-    '  <RadioGroup name="dostawa" value="kurier" label="Kurier" defaultChecked />',
-    '  <RadioGroup name="dostawa" value="paczkomat" label="Paczkomat" />',
-    '  <RadioGroup name="dostawa" value="odbior" label="Odbiór osobisty" disabled />',
-    '</fieldset>',
-  ),
-  render: (args) => (
-    <fieldset className="flex flex-col gap-xs">
-      <legend className="pb-xs font-body text-small leading-small font-medium text-foreground">Dostawa</legend>
-      <RadioGroup {...args} name="dostawa" value="kurier" label="Kurier" defaultChecked />
-      <RadioGroup {...args} name="dostawa" value="paczkomat" label="Paczkomat" />
-      <RadioGroup {...args} name="dostawa" value="odbior" label="Odbiór osobisty" disabled />
-    </fieldset>
-  ),
-};
-
-/** Inline: szerokość według tekstu. Block: cała szerokość rodzica (tu 240 px, jak w Figmie). */
-export const Layouts: Story = {
-  parameters: codeExample(
-    '<RadioGroup label="Label" layout="inline" />',
-    '<RadioGroup label="Label" layout="block" />',
-  ),
-  render: (args) => (
-    <div className="flex w-60 flex-col gap-xs">
-      <RadioGroup {...args} name="layout" layout="inline" />
-      <RadioGroup {...args} name="layout" layout="block" />
-    </div>
-  ),
-};
-
-export const Weights: Story = {
-  parameters: codeExample(
-    '<RadioGroup label="Label" weight="medium" />',
-    '<RadioGroup label="Label" weight="normal" />',
+    '<RadioGroup label="Label" layout="inline" weight="medium" />',
+    '<RadioGroup label="Label" layout="block" weight="normal" />',
   ),
   render: (args) => {
-    // Każda komórka ma własny `name`, żeby zaznaczenia sobie nie przeszkadzały.
     let cell = 0;
     return stateTable({
-      rows: values,
-      states: [
-        { name: 'medium', props: { weight: 'medium' as const } },
-        { name: 'normal', props: { weight: 'normal' as const } },
-      ],
-      render: (value, props) => (
-        <RadioGroup {...args} {...props} name={`cell-${cell++}`} defaultChecked={value === 'checked'} />
+      rows: layouts,
+      states: weights.map((weight) => ({ name: weight, props: { weight } })),
+      render: (layout, props) => (
+        <div className="w-60">
+          <RadioGroup {...args} {...props} layout={layout} name={`variant-${cell++}`} />
+        </div>
       ),
     });
   },

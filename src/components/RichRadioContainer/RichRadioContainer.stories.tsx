@@ -3,9 +3,18 @@ import { codeExample, stateTable, statesParameters } from '../storyKit';
 import { RichRadioContainer } from './RichRadioContainer';
 
 const values = ['unchecked', 'checked'] as const;
+const sides = ['default', 'flipped'] as const;
 
 /**
  * Opcja jako karta: tytuł, opcjonalny opis i miejsce na dodatkową treść. Kilka kart z tym samym `name` to grupa.
+ *
+ * ```tsx
+ * <fieldset className="flex flex-col gap-xs">
+ *   <legend>Plan</legend>
+ *   <RichRadioContainer name="plan" value="start" label="Start" description="Do 3 projektów" defaultChecked />
+ *   <RichRadioContainer name="plan" value="pro" label="Pro" description="Bez limitu projektów" />
+ * </fieldset>
+ * ```
  *
  * [Komponent w Figmie](https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=2256-19124)
  */
@@ -26,38 +35,27 @@ type Story = StoryObj<typeof meta>;
 /** Zmieniaj tekst, stronę kółka i stan w panelu Controls. */
 export const Default: Story = {};
 
-/** Figma: „Show Line 2”. */
-export const WithDescription: Story = { args: { description: 'Line 2' } };
-
-/** Figma: Flipped=True. */
-export const Flipped: Story = { args: { flipped: true, description: 'Line 2' } };
-
-/** Typowe użycie: kilka kart z tym samym `name`. */
-export const Group: Story = {
+/** Figma: Flipped (wiersze) i „Show Line 2” (kolumny). */
+export const Variants: Story = {
   parameters: codeExample(
-    '<fieldset className="flex flex-col gap-xs">',
-    '  <legend>Plan</legend>',
-    '  <RichRadioContainer name="plan" value="start" label="Start" description="Do 3 projektów" defaultChecked />',
-    '  <RichRadioContainer name="plan" value="pro" label="Pro" description="Bez limitu projektów" />',
-    '</fieldset>',
+    '<RichRadioContainer label="Line 1" />',
+    '<RichRadioContainer label="Line 1" description="Line 2" flipped />',
   ),
-  render: (args) => (
-    <fieldset className="flex flex-col gap-xs">
-      <legend className="pb-xs font-body text-small leading-small font-medium text-foreground">Plan</legend>
-      <RichRadioContainer
-        {...args}
-        name="plan"
-        value="start"
-        label="Start"
-        description="Do 3 projektów"
-        defaultChecked
-      />
-      <RichRadioContainer {...args} name="plan" value="pro" label="Pro" description="Bez limitu projektów" />
-    </fieldset>
-  ),
+  render: (args) => {
+    let cell = 0;
+    return stateTable({
+      rows: sides,
+      states: [{ name: 'Line 1' }, { name: 'Line 1 + Line 2', props: { description: 'Line 2' } }],
+      render: (side, props) => (
+        <div className="w-60">
+          <RichRadioContainer {...args} {...props} flipped={side === 'flipped'} name={`variant-${cell++}`} />
+        </div>
+      ),
+    });
+  },
 };
 
-/** Hover jest tu włączony na stałe. */
+/** Hover i Focus są tu włączone na stałe. */
 export const States: Story = {
   parameters: {
     ...statesParameters,
@@ -65,7 +63,6 @@ export const States: Story = {
       '// Hover i Focus działają same, bez propsów.',
       '<RichRadioContainer name="plan" label="Start" defaultChecked />',
       '<RichRadioContainer name="plan" label="Pro" aria-invalid />',
-      '<RichRadioContainer name="plan" label="Pro" flipped />',
       '<RichRadioContainer name="plan" label="Enterprise" disabled />',
     ),
   },
@@ -79,7 +76,6 @@ export const States: Story = {
         { name: 'Hover', pseudo: 'hover' },
         { name: 'Focus', pseudo: 'focus' },
         { name: 'Error', props: { 'aria-invalid': true } },
-        { name: 'Flipped', props: { flipped: true } },
         { name: 'Disabled', props: { disabled: true } },
       ],
       render: (value, props) => (

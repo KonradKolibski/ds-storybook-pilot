@@ -8,6 +8,11 @@ const values = ['unchecked', 'checked'] as const;
  * Wybór jednej opcji z kilku. Opcje z tym samym `name` tworzą grupę: zaznaczenie jednej odznacza pozostałe.
  * Z etykietą użyj `RadioGroup`, jako karty `RichRadioContainer`.
  *
+ * ```tsx
+ * <Radio name="dostawa" value="kurier" aria-label="Kurier" defaultChecked />
+ * <Radio name="dostawa" value="paczkomat" aria-label="Paczkomat" />
+ * ```
+ *
  * [Komponent w Figmie](https://www.figma.com/design/OvCZ51fp0RWjgvHEVQtW59/?node-id=1953-15087)
  */
 const meta = {
@@ -29,18 +34,6 @@ type Story = StoryObj<typeof meta>;
 
 /** Zmieniaj stan w panelu Controls. */
 export const Default: Story = {};
-
-export const Checked: Story = { args: { defaultChecked: true } };
-
-/** Focus jest tu włączony na stałe. */
-export const Focus: Story = {
-  args: { defaultChecked: true },
-  parameters: { pseudo: { focusVisible: true } },
-};
-
-export const Error: Story = { args: { 'aria-invalid': true } };
-
-export const Disabled: Story = { args: { disabled: true } };
 
 /** Focus jest tu włączony na stałe. */
 export const States: Story = {
