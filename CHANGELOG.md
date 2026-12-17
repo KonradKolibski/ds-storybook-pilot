@@ -1,5 +1,19 @@
 # @konradkolibski/ds-pilot
 
+## 0.3.0
+
+### Minor Changes
+
+- [#60](https://github.com/KonradKolibski/ds-storybook-pilot/pull/60) [`5a6436e`](https://github.com/KonradKolibski/ds-storybook-pilot/commit/5a6436e417ea1a37c62edb7775d22f3f36340cb3) Thanks [@KonradKolibski](https://github.com/KonradKolibski)! - Nowy komponent RadioGroup: opcja Radio z etykietą, w układzie inline albo block i w dwóch grubościach tekstu.
+
+- [#60](https://github.com/KonradKolibski/ds-storybook-pilot/pull/60) [`4095578`](https://github.com/KonradKolibski/ds-storybook-pilot/commit/4095578f57c00a62e31d31a14c4a32c83da96810) Thanks [@KonradKolibski](https://github.com/KonradKolibski)! - Nowy komponent Radio: kółko wyboru jednej opcji ze stanami Focus, Error i Disabled.
+
+- [#60](https://github.com/KonradKolibski/ds-storybook-pilot/pull/60) [`f4374b4`](https://github.com/KonradKolibski/ds-storybook-pilot/commit/f4374b4550a5d00f3c787b479cb09efc430a030f) Thanks [@KonradKolibski](https://github.com/KonradKolibski)! - Nowy komponent RichRadioContainer: opcja Radio jako karta z tytułem, opisem i miejscem na treść.
+
+### Patch Changes
+
+- [#60](https://github.com/KonradKolibski/ds-storybook-pilot/pull/60) [`ff222c7`](https://github.com/KonradKolibski/ds-storybook-pilot/commit/ff222c72e150d472c5ae6a333ab008108e55338a) Thanks [@KonradKolibski](https://github.com/KonradKolibski)! - Tokeny zaktualizowane z Figmy.
+
 ## 0.2.3
 
 ### Patch Changes
