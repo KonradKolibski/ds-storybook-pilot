@@ -30,7 +30,7 @@
   ],
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
-    "dev": "npm run tokens && storybook dev -p 6006",
+    "dev": "node scripts/check-deps.mjs && npm run tokens && storybook dev -p 6006",
     "build": "npm run tokens && vite build && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
     "build-storybook": "npm run tokens && storybook build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
