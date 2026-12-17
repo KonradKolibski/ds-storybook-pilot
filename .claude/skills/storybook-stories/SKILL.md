@@ -1,6 +1,6 @@
 ---
 name: storybook-stories
-description: Reguły pisania stories dla komponentów design systemu, z listą kontrolną stanów (Hover, Focus, Disabled, Invalid), wariantów, rozmiarów i trybu dark. Używaj zawsze, gdy dodajesz albo zmieniasz komponent lub plik *.stories.tsx, także w trakcie /sync-component, oraz gdy ktoś mówi, że w Storybooku czegoś brakuje.
+description: Reguły pisania stories dla komponentów design systemu, z listą kontrolną stanów (Hover, Focus, Disabled, Invalid), wariantów, rozmiarów i trybu dark. Używaj zawsze, gdy dodajesz albo zmieniasz komponent lub plik *.stories.tsx, także w trakcie /sync-design-system, oraz gdy ktoś mówi, że w Storybooku czegoś brakuje.
 ---
 
 # Stories komponentu

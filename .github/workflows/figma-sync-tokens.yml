@@ -1,4 +1,4 @@
-# Ścieżka A: /sync-component czyta zmienne Figmy i pushuje tokens/tokens.json na branch figma-sync
+# Ścieżka A: /sync-design-system czyta zmienne Figmy i pushuje tokens/tokens.json na branch figma-sync
 # (od 17.12.2026 bez Tokens Studio). Agent sam buduje CSS i dodaje changeset; ten workflow to siatka
 # bezpieczeństwa: przebudowuje tokeny, dodaje brakujący changeset patch, wpisuje do PR listę znikających
 # nazw i otwiera PR „Figma sync” (albo dopisuje się do już otwartego).

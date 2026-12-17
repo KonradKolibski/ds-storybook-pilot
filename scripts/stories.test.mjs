@@ -1,4 +1,4 @@
-// Pilnuje reguł ze skilli storybook-stories i sync-component, które da się sprawdzić automatycznie.
+// Pilnuje reguł ze skilli storybook-stories i sync-design-system, które da się sprawdzić automatycznie.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

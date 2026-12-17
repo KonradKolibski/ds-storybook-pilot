@@ -63,7 +63,7 @@ test("Publish całej biblioteki: Button w jednym wierszu na górze, reszta zwini
   assert.match(issue.body, /\| Accordion - Nova \| nowy \| 20 \|/);
   assert.match(
     issue.body,
-    /^\/sync-component https:\/\/www\.figma\.com\/design\/F\/\?node-id=1953-29720$/m,
+    /^\/sync-design-system https:\/\/www\.figma\.com\/design\/F\/\?node-id=1953-29720$/m,
   );
   assert.doesNotMatch(issue.body, /\| (Large|Default|Small) \|/);
 });
@@ -138,7 +138,7 @@ test("indeks: jedno zapytanie o komponenty pliku, ponowienie po 429, pojedyncze 
   );
 });
 
-test("Publish samych zmiennych: issue „Zmieniono: tokeny” z komendą /sync-component tokeny", () => {
+test("Publish samych zmiennych: issue „Zmieniono: tokeny” z komendą /sync-design-system tokeny", () => {
   const issue = buildIssue(
     { ...publish, created_components: [], modified_variables: [{ key: "v1", name: "general/primary" }] },
     map,
@@ -146,10 +146,10 @@ test("Publish samych zmiennych: issue „Zmieniono: tokeny” z komendą /sync-c
   );
   assert.equal(issue.skip, false);
   assert.equal(issue.title, "Zmieniono: tokeny");
-  assert.match(issue.body, /\/sync-component tokeny/);
+  assert.match(issue.body, /\/sync-design-system tokeny/);
   assert.match(issue.body, /zmienił 1 zmiennych/);
-  // Z komponentem z kodu komenda jest jedna: /sync-component i tak zaczyna od tokenów.
+  // Z komponentem z kodu komenda jest jedna: /sync-design-system i tak zaczyna od tokenów.
   const both = buildIssue({ ...publish, modified_variables: [{ key: "v1" }] }, map, index);
   assert.match(both.title, /^Zmieniono: Button - Nova, tokeny/);
-  assert.doesNotMatch(both.body, /sync-component tokeny/);
+  assert.doesNotMatch(both.body, /sync-design-system tokeny/);
 });

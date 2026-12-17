@@ -39,5 +39,5 @@ test('limit 5 na uruchomienie, reszta jako gotowa komenda', () => {
   const plan = planComponents(many, map);
   assert.equal(plan.now.length, 5);
   assert.equal(plan.later.length, 3);
-  assert.match(describePlan(plan, 'F'), /\/sync-component https:\/\/www\.figma\.com\/design\/F\/\?node-id=9-5 .*node-id=9-6 .*node-id=9-7$/m);
+  assert.match(describePlan(plan, 'F'), /\/sync-design-system https:\/\/www\.figma\.com\/design\/F\/\?node-id=9-5 .*node-id=9-6 .*node-id=9-7$/m);
 });

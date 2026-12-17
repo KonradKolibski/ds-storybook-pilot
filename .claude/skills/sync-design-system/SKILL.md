@@ -1,10 +1,12 @@
 ---
-name: sync-component
-description: Synchronizuje tokeny i komponenty design systemu z Figmy do kodu (React + Tailwind v4) i Storybooka, a potem dopisuje zmiany do PR „Figma sync” na branchu figma-sync. Przyjmuje link do komponentu, kilka linków albo link do całej strony Figmy. Używaj, gdy developer DS wklei link z issue „Zmieniono: …”, link do strony z komponentami albo napisze /sync-component <link> lub /sync-component tokeny.
+name: sync-design-system
+description: Synchronizuje tokeny i komponenty design systemu z Figmy do kodu (React + Tailwind v4) i Storybooka, a potem dopisuje zmiany do PR „Figma sync” na branchu figma-sync. Przyjmuje link do komponentu, kilka linków albo link do całej strony Figmy. Używaj, gdy developer DS wklei link z issue „Zmieniono: …”, link do strony z komponentami albo napisze /sync-design-system <link> lub /sync-design-system tokeny.
 argument-hint: <link do komponentu albo strony w Figmie | tokeny> [kolejne linki] [#numer issue]
 ---
 
-# /sync-component
+# /sync-design-system
+
+Dawniej `/sync-component` (do 17.12.2026). Stara nazwa w starszych issue i notatkach oznacza ten sam skill.
 
 Wejście: `$ARGUMENTS` = jeden albo kilka linków do Figmy (zestaw wariantów, komponent, ramka, sekcja albo cała strona) albo samo słowo `tokeny`, opcjonalnie numer issue (`#12`).
 Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-sync`, PR „Figma sync” otwarty albo uzupełniony.
@@ -19,7 +21,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 
 ## Kroki
 
-1. **Linki i plan.** Z każdego linku wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ. Wyjątek: `/sync-component tokeny` robi tylko kroki 2, 3 i 10–12.
+1. **Linki i plan.** Z każdego linku wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ. Wyjątek: `/sync-design-system tokeny` robi tylko kroki 2, 3 i 10–12.
    - Link nie musi pochodzić z issue. Komponent opublikowany wcześniej, którego nie ma w kodzie, synchronizujesz tak samo: designer kopiuje link (Copy link to selection), bez nowego Publish i bez numeru issue. To nowy komponent (krok 6) i changeset minor.
    - Dla każdego linku uruchom `scripts/figma-page-components.js` przez `use_figma` (tylko odczyt, `__NODE_ID__` = node z linku). Link do zestawu wariantów da jeden komponent, link do strony, sekcji albo ramki da wszystkie komponenty główne w środku. Instancji skrypt nie zwraca, więc przykłady zbudowane z instancji odpadają same.
    - Połącz wyniki w jeden plik JSON i uruchom `node scripts/figma-plan.mjs <plik>`. Dzieli listę na: „sprawdzę” (są w `figma-map.json`), „utworzę” (nowe), „pominięte” (nazwa od `.` albo `_` = prywatne; ramka lub sekcja „Examples”, „Usage”, „Docs”, „Przykłady” = przykłady) i „na następny raz” (ponad limit 5 na uruchomienie, z gotową komendą).
@@ -82,3 +84,4 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 | 2026-12-16 | Nie było opisane, co zrobić z komponentem opublikowanym przed podłączeniem webhooka | Krok 1: link prosto z Figmy, bez issue i bez nowego Publish |
 | 2026-12-16 | Kilka komponentów z jednej strony wymagało osobnych komend i linków | Krok 1: link do strony albo kilka linków, plan z `figma-plan.mjs`, limit 5 na uruchomienie |
 | 2026-12-17 | Designer musiał robić osobny push w Tokens Studio, a zapomniany push gubił tokeny | Krok 3: agent czyta zmienne Figmy sam (`figma-variables.js` + `figma-tokens.mjs`), przed komponentami |
+| 2026-12-17 | Nazwa `sync-component` nie pasowała, odkąd skill synchronizuje też tokeny | Skill nazywa się `sync-design-system` |

@@ -129,9 +129,9 @@ export function buildIssue(figma, map, index) {
   ];
   const commands = inCode
     .filter((g) => g.link)
-    .map((g) => `/sync-component ${g.link}`);
-  // Każde /sync-component zaczyna od tokenów, więc osobna komenda jest potrzebna tylko bez komponentów z kodu.
-  if (!commands.length && variablesChanged) commands.push("/sync-component tokeny");
+    .map((g) => `/sync-design-system ${g.link}`);
+  // Każde /sync-design-system zaczyna od tokenów, więc osobna komenda jest potrzebna tylko bez komponentów z kodu.
+  if (!commands.length && variablesChanged) commands.push("/sync-design-system tokeny");
 
   const body = [
     `**Publish biblioteki** w pliku ${esc(figma.file_name)} przez ${esc(figma.triggered_by) || "designera"}.`,
@@ -160,10 +160,10 @@ export function buildIssue(figma, map, index) {
     "### Do zrobienia (developer DS)",
     "Uruchom w Claude Code, w repo ds-storybook-pilot:",
     "```",
-    commands.join("\n") || "/sync-component <link do komponentu w Figmie>",
+    commands.join("\n") || "/sync-design-system <link do komponentu w Figmie>",
     "```",
     variablesChanged
-      ? `\n**Tokeny:** ten Publish zmienił ${variablesChanged} zmiennych. \`/sync-component\` zsynchronizuje je przed komponentami.`
+      ? `\n**Tokeny:** ten Publish zmienił ${variablesChanged} zmiennych. \`/sync-design-system\` zsynchronizuje je przed komponentami.`
       : "",
   ].join("\n");
 

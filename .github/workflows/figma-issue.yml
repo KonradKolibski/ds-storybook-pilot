@@ -1,5 +1,5 @@
 # Ścieżka B: Publish biblioteki w Figmie → Worker → repository_dispatch → issue „Zmieniono: …”.
-# Issue zawiera linki do zmienionych komponentów i gotową komendę /sync-component dla developera DS.
+# Issue zawiera linki do zmienionych komponentów i gotową komendę /sync-design-system dla developera DS.
 # Sekret FIGMA_TOKEN (personal access token, file read) służy do odczytu listy komponentów pliku.
 # Logika i testy: scripts/figma-issue.mjs.
 name: Figma – issue po Publish

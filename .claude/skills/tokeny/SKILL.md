@@ -1,11 +1,11 @@
 ---
 name: tokeny
-description: Droga tokenów z Figmy do kodu: zmienne Figmy czytane przez /sync-component (bez Tokens Studio), build CSS, kontrola usuniętych nazw. Używaj, gdy ktoś pyta, dlaczego kolor lub odstęp się nie zmienił, gdy znika token, gdy workflow „Figma sync – tokeny” jest czerwony albo gdy zmienia się format tokens/tokens.json.
+description: Droga tokenów z Figmy do kodu: zmienne Figmy czytane przez /sync-design-system (bez Tokens Studio), build CSS, kontrola usuniętych nazw. Używaj, gdy ktoś pyta, dlaczego kolor lub odstęp się nie zmienił, gdy znika token, gdy workflow „Figma sync – tokeny” jest czerwony albo gdy zmienia się format tokens/tokens.json.
 ---
 
 # Tokeny: zmienne Figmy → kod
 
-Kolejność: designer zmienia zmienne w Figmie i robi Publish → issue „Zmieniono: tokeny” → `/sync-component tokeny` (albo dowolne `/sync-component`, które zawsze zaczyna od tokenów) → `tokens/tokens.json`, `npm run tokens` → PR „Figma sync”.
+Kolejność: designer zmienia zmienne w Figmie i robi Publish → issue „Zmieniono: tokeny” → `/sync-design-system tokeny` (albo dowolne `/sync-design-system`, które zawsze zaczyna od tokenów) → `tokens/tokens.json`, `npm run tokens` → PR „Figma sync”.
 
 Tokens Studio nie jest już potrzebne (od 17.12.2026). Plik `tokens/tokens.json` ma dalej jego format, więc build się nie zmienił.
 
@@ -27,7 +27,7 @@ Tokens Studio nie jest już potrzebne (od 17.12.2026). Plik `tokens/tokens.json`
 
 ## Próba i cofanie
 
-- Zmianę na próbę rób bez merge'a PR. Cofaj w Figmie, nie w repo: przywróć alias (np. `theme/neutrals/200`), a nie kolor wpisany ręcznie. Potem `/sync-component tokeny`.
+- Zmianę na próbę rób bez merge'a PR. Cofaj w Figmie, nie w repo: przywróć alias (np. `theme/neutrals/200`), a nie kolor wpisany ręcznie. Potem `/sync-design-system tokeny`.
 - Po cofnięciu `git diff origin/main origin/figma-sync -- tokens src/styles/generated` ma być pusty.
 
 ## Kontrola po stronie kodu
@@ -38,7 +38,7 @@ Tokens Studio nie jest już potrzebne (od 17.12.2026). Plik `tokens/tokens.json`
 
 ## Usunięta albo przemianowana zmienna
 
-1. Pomyłka: przywróć nazwę w Figmie i uruchom `/sync-component tokeny`. CI zrobi się zielone.
+1. Pomyłka: przywróć nazwę w Figmie i uruchom `/sync-design-system tokeny`. CI zrobi się zielone.
 2. Zmiana celowa: dodaj `.changeset/usuniete-tokeny.md` z `"@konradkolibski/ds-pilot": major` i listą „stara nazwa → nowa nazwa”. Usuń changeset `patch` `figma-sync-tokens.md`. Major nie wchodzi w aplikacjach sam, developer zatwierdza go ręcznie.
 3. Nigdy nie zmieniaj changesetu na major tylko po to, żeby CI było zielone, bez listy dla aplikacji.
 
@@ -66,5 +66,5 @@ Tokens Studio nie jest już potrzebne (od 17.12.2026). Plik `tokens/tokens.json`
 | 2026-12-14 | Pierwszy prawdziwy eksport (wtyczka 2.13.5, format W3C DTCG) przeszedł bez poprawek | Po imporcie w lewej kolumnie jest 8 kolekcji, a `shadcn colors` ma `shadcn` i `shadcn-dark`. Dopiero wtedy push |
 | 2026-12-14 | Dokumentacja wtyczki ostrzega, że ponowny import tworzy nowe zestawy zamiast aktualizować stare | W wersji 2.13.5 aktualizuje poprawnie: zmiana i cofnięcie jednego koloru dały po jednej linii w kodzie. Po imporcie i tak sprawdź, czy kolekcje się nie podwoiły |
 | 2026-12-15 | Usunięty token i `max-w-xl` = 24 px psuły aplikację po cichu, CI było zielone (issue #8) | Kontrola nazw w CI z wymogiem changesetu major, `--max-width-*` z wartościami Tailwinda. Obie rzeczy mają testy |
-| 2026-12-17 | Tokens Studio było osobnym krokiem designera i osobnym narzędziem | Zmienne czyta `/sync-component` (`figma-variables.js`). Próba na prawdziwym pliku: 0 różnic na 761 tokenach |
-| 2026-12-17 | Nazwa `sync-tokens` brzmiała jak komenda, a synchronizację robi `/sync-component tokeny` | Skill nazywa się `tokeny`: to ściągawka, nie komenda |
+| 2026-12-17 | Tokens Studio było osobnym krokiem designera i osobnym narzędziem | Zmienne czyta `/sync-design-system` (`figma-variables.js`). Próba na prawdziwym pliku: 0 różnic na 761 tokenach |
+| 2026-12-17 | Nazwa `sync-tokens` brzmiała jak komenda, a synchronizację robi `/sync-design-system tokeny` | Skill nazywa się `tokeny`: to ściągawka, nie komenda |
