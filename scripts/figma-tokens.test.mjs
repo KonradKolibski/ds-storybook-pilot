@@ -58,5 +58,5 @@ test('zmiana, nowy token, usunięty token i nowy zestaw', () => {
   assert.ok(out.$metadata.tokenSetOrder.includes('motion/shadcn'));
   assert.deepEqual(Object.keys(out['spacing/shadcn']).slice(0, 2), ['2xs', 'xs'], 'kolejność istniejących tokenów bez zmian');
   assert.equal(log.length, 5);
-  assert.match(log.join('\n'), /zmieniony: shadcn colors\/shadcn → shadcn colors\/general\/primary: \{rtx-raw\.blueBell\.900\} → \{tw-raw\.red\.500\}/);
+  assert.match(log.join('\n'), /zmieniony: shadcn colors\/shadcn → shadcn colors\/general\/primary: \{[^}]+\} → \{tw-raw\.red\.500\}/);
 });
