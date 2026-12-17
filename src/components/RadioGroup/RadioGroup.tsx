@@ -35,7 +35,7 @@ export function RadioGroup({ label, layout = 'inline', weight = 'medium', classN
         .join(' ')}
     >
       <Radio {...rest} />
-      {/* Kółko ma własne przyciemnienie przy Disabled, więc 50% dostaje tylko tekst. */}
+      {/* Kółko ma własne 50% przy Disabled, więc tu przyciemniamy tylko tekst. */}
       <span className="group-has-disabled:opacity-50">{label}</span>
     </label>
   );

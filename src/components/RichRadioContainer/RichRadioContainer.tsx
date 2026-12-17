@@ -37,7 +37,8 @@ export function RichRadioContainer({
     <label className={[card, flipped ? 'flex-row-reverse' : '', className].filter(Boolean).join(' ')}>
       {/* „Aligner” z Figmy: kółko 2 px niżej, na środku pierwszej linii tekstu. */}
       <span className="flex pt-3xs">
-        <Radio {...rest} />
+        {/* Błąd pokazuje czerwona ramka karty, kółko zostaje szare (decyzja designera z 17.12.2026). */}
+        <Radio {...rest} showInvalid={false} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-out-of-scale-1-5">
         <span>{label}</span>
