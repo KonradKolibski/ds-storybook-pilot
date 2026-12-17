@@ -1,44 +1,33 @@
 ---
 name: sync-tokens
-description: Podłączenie Tokens Studio do repo i droga tokenów z Figmy do kodu (import zmiennych, push na figma-sync, build, kontrola wyniku). Używaj, gdy ktoś podłącza Tokens Studio, robi push tokenów, pyta, dlaczego kolor lub odstęp się nie zmienił, albo gdy workflow „Figma sync – tokeny” jest czerwony.
+description: Droga tokenów z Figmy do kodu: zmienne Figmy czytane przez /sync-component (bez Tokens Studio), build CSS, kontrola usuniętych nazw. Używaj, gdy ktoś pyta, dlaczego kolor lub odstęp się nie zmienił, gdy znika token, gdy workflow „Figma sync – tokeny” jest czerwony albo gdy zmienia się format tokens/tokens.json.
 ---
 
-# Tokeny: Figma → Tokens Studio → kod
+# Tokeny: zmienne Figmy → kod
 
-Kolejność: zmienne w Figmie → import w Tokens Studio → push `tokens/tokens.json` na `figma-sync` → workflow „Figma sync – tokeny” buduje CSS → PR „Figma sync”.
+Kolejność: designer zmienia zmienne w Figmie i robi Publish → issue „Zmieniono: tokeny” → `/sync-component tokeny` (albo dowolne `/sync-component`, które zawsze zaczyna od tokenów) → `tokens/tokens.json`, `npm run tokens` → PR „Figma sync”.
+
+Tokens Studio nie jest już potrzebne (od 17.12.2026). Plik `tokens/tokens.json` ma dalej jego format, więc build się nie zmienił.
 
 ## Zasady
 
-- Figma jest źródłem prawdy. `tokens/tokens.json` zmienia tylko Tokens Studio, nie ręczna edycja.
-- Token GitHub wpisuje człowiek, wyłącznie we wtyczce i w sekretach repo. Nigdy w czacie ani w pliku.
-- Nazwy czyści `scripts/normalize-tokens.mjs`. Nie zmieniaj nazw w Tokens Studio, zmieniaj je w Figmie.
+- Figma jest źródłem prawdy. `tokens/tokens.json` zmienia tylko `node scripts/figma-tokens.mjs apply`, nie ręczna edycja.
+- Nazwy czyści `scripts/normalize-tokens.mjs`. Nie zmieniaj nazw w repo, zmieniaj je w Figmie.
 
-## Ustawienia wtyczki (Settings → Sync providers → Add new sync provider → GitHub)
+## Jak agent czyta zmienne
 
-| Pole | Wartość |
-| --- | --- |
-| Name | `ds-storybook-pilot` |
-| Personal access token | fine-grained, tylko to repo, Contents i Pull requests: Read and write |
-| Repository | `KonradKolibski/ds-storybook-pilot` |
-| Branch | `figma-sync` |
-| Token storage location | `tokens/tokens.json` |
-| Base URL | puste |
-
-Wtyczka otwiera się ekranem startowym: kliknij „New empty file”, a nie „Load example”. Przykładowe tokeny trafiłyby do repo. Gdy ktoś kliknie przykład: prawy przycisk na każdym zestawie → Delete.
-
-Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczytałby stare zestawy `core`, `light`, `dark`.
-
-## Każda zmiana tokenów
-
-1. W Figmie: Tokens Studio → Styles & Variables → Import Variables. „Convert numbers to dimensions” włączone, „Use rem” wyłączone. W oknie mają być tylko zmiany, które zrobiono w Figmie. Potem „Import all”.
-2. Push z opisem zmiany. Okno „Create Pull Request” zamknij, PR otwiera workflow.
-3. Workflow „Figma sync – tokeny” ma być zielony.
-4. W PR porównaj `src/styles/generated/tokens.css`: zmieniło się tylko to, co zmieniono w Figmie.
+1. `node scripts/figma-tokens.mjs script` wypisuje kod dla `use_figma`: `scripts/figma-variables.js` z odciskami (hashami) obecnego `tokens.json`. Cały plik ma ok. 110 KB, więc z Figmy wracają tylko różnice.
+2. Skrypt w Figmie zamienia każdą zmienną na token w formacie Tokens Studio. Reguły sprawdzone 17.12.2026 na wszystkich 761 tokenach pliku:
+   - zestaw = `kolekcja/tryb`, ścieżka = nazwa zmiennej podzielona po `/`,
+   - alias = `{nazwa.z.kropkami}`, alias z przezroczystością = `rgba({alias}, ułamek)` (Figma trzyma procenty),
+   - liczba = `Npx`, tekst ze scope „Font style” = typ `fontWeights`,
+   - `$extensions.com.figma.scopes` tylko gdy zmienna nie ma „All scopes”.
+3. `node scripts/figma-tokens.mjs apply <wynik.json>` nanosi zmiany bez ruszania kolejności reszty pliku i wypisuje listę „było → jest”.
+4. Pomyłka przy przepisywaniu odcisków niczego nie psuje: token z błędnym odciskiem wraca jako zmiana z tą samą wartością i `apply` go pomija.
 
 ## Próba i cofanie
 
-- Zmianę na próbę rób bez Publish biblioteki w Figmie i nie merguj jej PR.
-- Cofaj w Figmie, nie w repo: przywróć alias (np. `theme/neutrals/200`), a nie kolor wpisany ręcznie. Potem import i push.
+- Zmianę na próbę rób bez merge'a PR. Cofaj w Figmie, nie w repo: przywróć alias (np. `theme/neutrals/200`), a nie kolor wpisany ręcznie. Potem `/sync-component tokeny`.
 - Po cofnięciu `git diff origin/main origin/figma-sync -- tokens src/styles/generated` ma być pusty.
 
 ## Kontrola po stronie kodu
@@ -49,8 +38,8 @@ Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczyta�
 
 ## Usunięta albo przemianowana zmienna
 
-1. Pomyłka: przywróć nazwę w Figmie, zrób import i push. CI zrobi się zielone.
-2. Zmiana celowa: dodaj `.changeset/usuniete-tokeny.md` z `"@konradkolibski/ds-pilot": major` i listą „stara nazwa → nowa nazwa”. Usuń changeset `patch` od workflow. Major nie wchodzi w aplikacjach sam, developer zatwierdza go ręcznie.
+1. Pomyłka: przywróć nazwę w Figmie i uruchom `/sync-component tokeny`. CI zrobi się zielone.
+2. Zmiana celowa: dodaj `.changeset/usuniete-tokeny.md` z `"@konradkolibski/ds-pilot": major` i listą „stara nazwa → nowa nazwa”. Usuń changeset `patch` `figma-sync-tokens.md`. Major nie wchodzi w aplikacjach sam, developer zatwierdza go ręcznie.
 3. Nigdy nie zmieniaj changesetu na major tylko po to, żeby CI było zielone, bez listy dla aplikacji.
 
 ## Odstępy a szerokości Tailwinda
@@ -63,9 +52,9 @@ Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczyta�
 
 | Komunikat | Co zrobić |
 | --- | --- |
-| Stare zestawy są pomieszane z kolekcjami | Usuń w Tokens Studio wymienione zestawy i zrób push |
-| brak przezroczystości | Import zgubił krycie koloru `alpha-…`. Porównaj wartość z Figmą |
-| Referencja … wskazuje na token, którego nie ma | Nie wszystkie kolekcje są zaimportowane. Zaimportuj wszystkie |
+| Stare zestawy są pomieszane z kolekcjami | W `tokens.json` zostały zestawy spoza Figmy. Usuń je w PR, w Figmie nie ma czego zmieniać |
+| brak przezroczystości | Skrypt zgubił krycie koloru `alpha-…`. Porównaj wartość z Figmą i regułę w `figma-variables.js` |
+| Referencja … wskazuje na token, którego nie ma | Alias w Figmie wskazuje na zmienną z innego pliku (biblioteki). Skrypt czyta tylko zmienne lokalne |
 | nieobsługiwane tryby | Kolekcja ma nowy tryb w Figmie. Skrypt zna tylko light i dark |
 
 ## Dziennik
@@ -77,3 +66,4 @@ Pierwsze podłączenie: gdy wtyczka proponuje pull, wybierz Cancel. Pull wczyta�
 | 2026-12-14 | Pierwszy prawdziwy eksport (wtyczka 2.13.5, format W3C DTCG) przeszedł bez poprawek | Po imporcie w lewej kolumnie jest 8 kolekcji, a `shadcn colors` ma `shadcn` i `shadcn-dark`. Dopiero wtedy push |
 | 2026-12-14 | Dokumentacja wtyczki ostrzega, że ponowny import tworzy nowe zestawy zamiast aktualizować stare | W wersji 2.13.5 aktualizuje poprawnie: zmiana i cofnięcie jednego koloru dały po jednej linii w kodzie. Po imporcie i tak sprawdź, czy kolekcje się nie podwoiły |
 | 2026-12-15 | Usunięty token i `max-w-xl` = 24 px psuły aplikację po cichu, CI było zielone (issue #8) | Kontrola nazw w CI z wymogiem changesetu major, `--max-width-*` z wartościami Tailwinda. Obie rzeczy mają testy |
+| 2026-12-17 | Tokens Studio było osobnym krokiem designera i osobnym narzędziem | Zmienne czyta `/sync-component` (`figma-variables.js`). Próba na prawdziwym pliku: 0 różnic na 761 tokenach |

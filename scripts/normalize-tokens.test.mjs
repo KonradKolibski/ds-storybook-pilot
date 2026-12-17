@@ -84,7 +84,7 @@ test('czyta też starszy zapis value/type', () => {
 
 test('stare zestawy obok kolekcji z Figmy dają jasny komunikat', () => {
   const mixed = { core: { spacing: { xs: number(8) } }, light: { color: { primary: color('#000000') } }, ...figma() };
-  assert.throws(() => normalizeTokens(mixed), /Usuń w Tokens Studio: core, light\./);
+  assert.throws(() => normalizeTokens(mixed), /Usuń z tokens\/tokens\.json zestawy: core, light\./);
 });
 
 test('pusty zestaw z „New empty file” jest pomijany, a pusty eksport przerywa', () => {

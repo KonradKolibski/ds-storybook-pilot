@@ -137,3 +137,19 @@ test("indeks: jedno zapytanie o komponenty pliku, ponowienie po 429, pojedyncze 
     ["/files/F/components", "/files/F/components", "/components/b"],
   );
 });
+
+test("Publish samych zmiennych: issue „Zmieniono: tokeny” z komendą /sync-component tokeny", () => {
+  const issue = buildIssue(
+    { ...publish, created_components: [], modified_variables: [{ key: "v1", name: "general/primary" }] },
+    map,
+    index,
+  );
+  assert.equal(issue.skip, false);
+  assert.equal(issue.title, "Zmieniono: tokeny");
+  assert.match(issue.body, /\/sync-component tokeny/);
+  assert.match(issue.body, /zmienił 1 zmiennych/);
+  // Z komponentem z kodu komenda jest jedna: /sync-component i tak zaczyna od tokenów.
+  const both = buildIssue({ ...publish, modified_variables: [{ key: "v1" }] }, map, index);
+  assert.match(both.title, /^Zmieniono: Button - Nova, tokeny/);
+  assert.doesNotMatch(both.body, /sync-component tokeny/);
+});

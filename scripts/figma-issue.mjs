@@ -71,7 +71,11 @@ export function buildIssue(figma, map, index) {
       change: "usunięty",
     })),
   ];
-  if (changed.length === 0) return null;
+  const variablesChanged =
+    (figma.created_variables?.length ?? 0) +
+    (figma.modified_variables?.length ?? 0) +
+    (figma.deleted_variables?.length ?? 0);
+  if (changed.length === 0 && variablesChanged === 0) return null;
 
   const groups = new Map();
   let unknownVariants = 0;
@@ -123,13 +127,11 @@ export function buildIssue(figma, map, index) {
     "| Komponent | Zmiana | Warianty | Figma | Plik w kodzie |",
     "| --- | --- | --- | --- | --- |",
   ];
-  const variablesChanged =
-    (figma.created_variables?.length ?? 0) +
-    (figma.modified_variables?.length ?? 0) +
-    (figma.deleted_variables?.length ?? 0);
   const commands = inCode
     .filter((g) => g.link)
     .map((g) => `/sync-component ${g.link}`);
+  // Każde /sync-component zaczyna od tokenów, więc osobna komenda jest potrzebna tylko bez komponentów z kodu.
+  if (!commands.length && variablesChanged) commands.push("/sync-component tokeny");
 
   const body = [
     `**Publish biblioteki** w pliku ${esc(figma.file_name)} przez ${esc(figma.triggered_by) || "designera"}.`,
@@ -161,17 +163,17 @@ export function buildIssue(figma, map, index) {
     commands.join("\n") || "/sync-component <link do komponentu w Figmie>",
     "```",
     variablesChanged
-      ? `\n**Uwaga:** ten Publish zmienił też ${variablesChanged} zmiennych. Upewnij się, że designer zrobił push tokenów w Tokens Studio (zasada: najpierw tokeny, potem Publish).`
+      ? `\n**Tokeny:** ten Publish zmienił ${variablesChanged} zmiennych. \`/sync-component\` zsynchronizuje je przed komponentami.`
       : "",
   ].join("\n");
 
-  const shown = inCode.map((g) => g.name);
+  const shown = [...inCode.map((g) => g.name), ...(variablesChanged ? ["tokeny"] : [])];
   const title = shown.length
     ? `Zmieniono: ${shown.join(", ")}${others.length ? ` (+${others.length} spoza kodu)` : ""}`
     : `Nowe w Figmie: ${others.map((g) => g.name).join(", ")}`;
   // Duży Publish bez komponentów z kodu (np. cała biblioteka, Figma dzieli go na paczki) nie zakłada issue.
   // Mały Publish z nowym komponentem zakłada, bo to może być komponent do dodania.
-  const skip = inCode.length === 0 && others.length > MAX_NEW_WITHOUT_CODE;
+  const skip = inCode.length === 0 && !variablesChanged && others.length > MAX_NEW_WITHOUT_CODE;
   return {
     title: title.slice(0, 200),
     body,

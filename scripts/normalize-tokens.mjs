@@ -78,7 +78,7 @@ function targetSets(names) {
   // Zestawy z ręcznego zasilenia (core, light, dark) obok kolekcji z Figmy = te same tokeny dwa razy.
   const old = names.filter((n) => !n.includes('/'));
   if (old.length && old.length < names.length) {
-    throw new Error(`Stare zestawy są pomieszane z kolekcjami z Figmy. Usuń w Tokens Studio: ${old.join(', ')}. Potem zrób push jeszcze raz.`);
+    throw new Error(`Stare zestawy są pomieszane z kolekcjami z Figmy. Usuń z tokens/tokens.json zestawy: ${old.join(', ')}.`);
   }
   return out;
 }
@@ -135,7 +135,7 @@ export function normalizeTokens(raw) {
   // „New empty file” w Tokens Studio może zostawić pusty zestaw bez kolekcji (np. global). Nic nie wnosi, więc go pomijamy.
   const isEmptySet = (k) => !k.includes('/') && leaves(raw[k]).length === 0;
   const all = Object.keys(raw).filter((k) => !k.startsWith('$') && !SKIP_COLLECTIONS.includes(collectionOf(k)) && !isEmptySet(k));
-  if (!all.length) throw new Error('Eksport nie zawiera żadnych tokenów. Zrób w Tokens Studio Import Variables i push jeszcze raz.');
+  if (!all.length) throw new Error('Eksport nie zawiera żadnych tokenów. Uruchom /sync-component tokeny jeszcze raz.');
   const listed = (raw.$metadata?.tokenSetOrder ?? []).filter((s) => all.includes(s));
   const names = [...listed, ...all.filter((s) => !listed.includes(s))];
   const setNames = targetSets(names);
