@@ -72,7 +72,8 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
    - `gh pr list --head figma-sync --base main --state open --json number`. Brak PR: `gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md`. Jest PR: `gh pr comment` z podsumowaniem.
    - Jeśli podano numer issue: dopisz do opisu PR `Closes #<numer>` (`gh pr edit --body` z dotychczasową treścią + ta linia).
 
-12. **Raport dla użytkownika** (krótko, po polsku): co zmieniło się w komponencie, typ changesetu, link do PR, lista pytań do designera (wartości bez tokenów, niejasne warianty).
+12. **Raport dla użytkownika** (po polsku): krótkie podsumowanie, a pod nim **cała aktualna treść PR** (`gh pr view <numer> --json body --jq .body`) wklejona w czacie, z pytaniami do designera (wartości bez tokenów, niejasne warianty) jako numerowaną listą. Designer odpowiada w czacie, bez wchodzenia na GitHuba.
+    - Odpowiedzi designera: nanieś zmiany w kodzie, gdy trzeba, a decyzje dopisz komentarzem do PR (`gh pr comment`, „Odpowiedzi designera: 1. … 2. …”). Pytanie z odpowiedzią przekreśl w opisie PR (`~~…~~` + odpowiedź) i wklej nową treść PR do czatu.
     Raport kończy się zawsze tym samym krokiem: przed merge'em uruchom `npm run dev` na `figma-sync` i porównaj story z Figmą w zakładce Design (kolory z tokenów i zmieniony komponent). Merge dopiero, gdy się zgadza.
 
 ## Dopisywanie reguł
@@ -85,3 +86,4 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 | 2026-12-16 | Kilka komponentów z jednej strony wymagało osobnych komend i linków | Krok 1: link do strony albo kilka linków, plan z `figma-plan.mjs`, limit 5 na uruchomienie |
 | 2026-12-17 | Designer musiał robić osobny push w Tokens Studio, a zapomniany push gubił tokeny | Krok 3: agent czyta zmienne Figmy sam (`figma-variables.js` + `figma-tokens.mjs`), przed komponentami |
 | 2026-12-17 | Nazwa `sync-component` nie pasowała, odkąd skill synchronizuje też tokeny | Skill nazywa się `sync-design-system` |
+| 2026-12-17 | Designer musiał wchodzić na GitHuba, żeby przeczytać PR i odpowiedzieć na pytania | Krok 12: pełna treść PR w czacie, odpowiedzi agent zapisuje komentarzem w PR |
