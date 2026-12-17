@@ -2,6 +2,8 @@
 // Webhook podaje każdy wariant osobno (klucz + nazwa „Size=Large, State=Default”), więc warianty grupujemy w zestawy.
 // Zestaw ustalamy jednym zapytaniem GET /v1/files/:key/components (zamiast zapytania na wariant, które Figma ucina limitem).
 // Na górze issue są komponenty, które mamy w kodzie (figma-map.json). Resztę zwijamy, żeby Publish całej biblioteki nie zalewał issue.
+// Figma dzieli duży Publish na kilka webhooków. Stan issue (komponenty i tokeny) jest zapisany w ukrytym komentarzu
+// na końcu treści, więc kolejna część tego samego Publish dopisuje się do istniejącego issue zamiast zakładać nowe.
 
 async function getJson(url, token, fetchImpl) {
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -53,122 +55,169 @@ export async function fetchComponentIndex(
   return index;
 }
 
-export const MAX_NEW_WITHOUT_CODE = 5;
-// Ile nazw tokenów wypisać w jednej grupie. Webhook podaje tylko nazwy, wartości czyta /sync-design-system.
+// Ile nazw tokenów zapamiętać i wypisać w jednej grupie. Webhook podaje tylko nazwy, wartości czyta /sync-design-system.
 export const MAX_TOKEN_NAMES = 30;
+// Części jednego Publish przychodzą w ciągu kilku minut. Issue młodsze niż to okno, od tej samej osoby, to ten sam Publish.
+export const SAME_PUBLISH_MINUTES = 15;
 
-function tokenSection(figma) {
-  const groups = [
-    ["nowe", figma.created_variables],
-    ["zmienione", figma.modified_variables],
-    ["usunięte", figma.deleted_variables],
-  ].filter(([, list]) => list?.length);
-  const total = groups.reduce((n, [, list]) => n + list.length, 0);
-  const names = (list) => {
-    const shown = list.slice(0, MAX_TOKEN_NAMES).map((v) => `\`${String(v.name ?? v.key).replace(/`/g, "")}\``);
-    const more = list.length - shown.length;
-    return shown.join(", ") + (more > 0 ? ` i ${more} więcej` : "");
-  };
-  return [
-    `### Tokeny (${total})`,
-    ...groups.map(([label, list]) => `- ${label} (${list.length}): ${names(list)}`),
-    "",
-    "Webhook podaje tylko nazwy. Wartości `/sync-design-system` odczyta z Figmy, przed komponentami.",
-    "",
-  ];
-}
+const TOKEN_GROUPS = [
+  ["nowe", "created_variables"],
+  ["zmienione", "modified_variables"],
+  ["usunięte", "deleted_variables"],
+];
+const MARKER = /<!-- figma-publish ([A-Za-z0-9+/=]+) -->/;
 
 const esc = (s) => String(s ?? "").replace(/[|<>`]/g, (ch) => `\\${ch}`);
 const isVariant = (name) => /^[^=,]+=/.test(name);
 
-/** Buduje tytuł i treść issue. `index` to wynik fetchComponentIndex, `map` to figma-map.json. */
-export function buildIssue(figma, map, index) {
+/** Webhook → stan issue: zestawy komponentów (warianty zgrupowane) i nazwy tokenów. `null`, gdy nic się nie zmieniło. */
+export function summarize(figma, map, index) {
   const changed = [
     ...(figma.created_components ?? []).map((c) => ({ ...c, change: "nowy" })),
-    ...(figma.modified_components ?? []).map((c) => ({
-      ...c,
-      change: "zmieniony",
-    })),
-    ...(figma.deleted_components ?? []).map((c) => ({
-      ...c,
-      change: "usunięty",
-    })),
+    ...(figma.modified_components ?? []).map((c) => ({ ...c, change: "zmieniony" })),
+    ...(figma.deleted_components ?? []).map((c) => ({ ...c, change: "usunięty" })),
   ];
-  const variablesChanged =
-    (figma.created_variables?.length ?? 0) +
-    (figma.modified_variables?.length ?? 0) +
-    (figma.deleted_variables?.length ?? 0);
-  if (changed.length === 0 && variablesChanged === 0) return null;
+  const variables = {};
+  for (const [label, field] of TOKEN_GROUPS) {
+    const list = figma[field] ?? [];
+    if (list.length)
+      variables[label] = {
+        count: list.length,
+        names: list.slice(0, MAX_TOKEN_NAMES).map((v) => String(v.name ?? v.key).replace(/`/g, "")),
+      };
+  }
+  if (changed.length === 0 && Object.keys(variables).length === 0) return null;
 
   const groups = new Map();
   let unknownVariants = 0;
   // Klucze zestawów z figma-map.json: komponent z kodu rozpoznamy nawet bez odpowiedzi z API Figmy.
-  const byKey = new Map(
-    map.components
-      .filter((m) => m.componentSetKey)
-      .map((m) => [m.componentSetKey, m]),
-  );
+  const byKey = new Map(map.components.filter((m) => m.componentSetKey).map((m) => [m.componentSetKey, m]));
   for (const c of changed) {
     const known = byKey.get(c.key);
-    const info =
-      index.get(c.key) ??
-      (known && { nodeId: known.figmaNodeId, name: known.name });
+    const info = index.get(c.key) ?? (known && { nodeId: known.figmaNodeId, name: known.name });
     // Wariant bez rozpoznanego zestawu (np. usunięty): nie ma sensownej nazwy, liczymy go zbiorczo.
     if (!info && isVariant(c.name)) {
       unknownVariants++;
       continue;
     }
     const id = info?.nodeId ?? `key:${c.key}`;
-    const g = groups.get(id) ?? {
-      name: info?.name ?? c.name,
-      nodeId: info?.nodeId,
-      variants: 0,
-      changes: new Set(),
-    };
+    const g = groups.get(id) ?? { id, name: info?.name ?? c.name, nodeId: info?.nodeId ?? null, variants: 0, changes: [] };
     if (isVariant(c.name)) g.variants++;
-    g.changes.add(c.change);
+    if (!g.changes.includes(c.change)) g.changes.push(c.change);
     groups.set(id, g);
   }
+  return {
+    file_key: figma.file_key,
+    file_name: figma.file_name,
+    triggered_by: figma.triggered_by ?? "",
+    description: figma.description ?? "",
+    groups: [...groups.values()],
+    variables,
+    unknownVariants,
+  };
+}
 
-  for (const g of groups.values()) {
-    g.link = g.nodeId
-      ? `https://www.figma.com/design/${figma.file_key}/?node-id=${g.nodeId.replace(":", "-")}`
-      : "";
-    g.mapped = map.components.find(
-      (m) =>
-        (g.nodeId && m.figmaNodeId === g.nodeId) ||
-        m.name.toLowerCase() === String(g.name).toLowerCase(),
-    );
+/** Łączy stany dwóch części jednego Publish. */
+export function mergeStates(a, b) {
+  const groups = new Map(a.groups.map((g) => [g.id, { ...g, changes: [...g.changes] }]));
+  for (const g of b.groups) {
+    const prev = groups.get(g.id);
+    if (!prev) groups.set(g.id, { ...g, changes: [...g.changes] });
+    else {
+      prev.variants += g.variants;
+      for (const c of g.changes) if (!prev.changes.includes(c)) prev.changes.push(c);
+    }
   }
-  const all = [...groups.values()];
+  const variables = {};
+  for (const [label] of TOKEN_GROUPS) {
+    const x = a.variables[label];
+    const y = b.variables[label];
+    if (!x && !y) continue;
+    variables[label] = {
+      count: (x?.count ?? 0) + (y?.count ?? 0),
+      names: [...new Set([...(x?.names ?? []), ...(y?.names ?? [])])].slice(0, MAX_TOKEN_NAMES),
+    };
+  }
+  return {
+    ...a,
+    description: a.description || b.description,
+    groups: [...groups.values()],
+    variables,
+    unknownVariants: a.unknownVariants + b.unknownVariants,
+  };
+}
+
+/** Stan zapisany w treści issue albo `null` (np. issue sprzed 17.12.2026). */
+export function readState(body) {
+  const m = MARKER.exec(body ?? "");
+  if (!m) return null;
+  try {
+    return JSON.parse(Buffer.from(m[1], "base64").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** Czy otwarte issue pochodzi z tego samego Publish co `state` (ten sam plik i osoba, założone niedawno). */
+export function samePublish(issue, state, now = Date.now()) {
+  const prev = readState(issue.body);
+  if (!prev) return false;
+  const age = (now - new Date(issue.created_at).getTime()) / 60000;
+  return prev.file_key === state.file_key && prev.triggered_by === state.triggered_by && age <= SAME_PUBLISH_MINUTES;
+}
+
+const mappedOf = (g, map) =>
+  map.components.find((m) => (g.nodeId && m.figmaNodeId === g.nodeId) || m.name.toLowerCase() === String(g.name).toLowerCase());
+
+function tokenSection(variables) {
+  const groups = TOKEN_GROUPS.map(([label]) => [label, variables[label]]).filter(([, v]) => v);
+  const total = groups.reduce((n, [, v]) => n + v.count, 0);
+  const names = (v) => {
+    const more = v.count - v.names.length;
+    return v.names.map((n) => `\`${n}\``).join(", ") + (more > 0 ? ` i ${more} więcej` : "");
+  };
+  return [
+    `### Tokeny (${total})`,
+    ...groups.map(([label, v]) => `- ${label} (${v.count}): ${names(v)}`),
+    "",
+    "Webhook podaje tylko nazwy. Wartości `/sync-design-system` odczyta z Figmy, przed komponentami.",
+    "",
+  ];
+}
+
+/** Tytuł i treść issue ze stanu. `skip`: nic z kodu ani z tokenów, więc issue nie powstaje. */
+export function render(state, map) {
+  const all = state.groups.map((g) => {
+    const mapped = mappedOf(g, map);
+    const link = g.nodeId
+      ? `https://www.figma.com/design/${state.file_key}/?node-id=${g.nodeId.replace(":", "-")}`
+      : "";
+    return { ...g, mapped, link };
+  });
   const inCode = all.filter((g) => g.mapped);
   const others = all.filter((g) => !g.mapped);
+  const hasTokens = Object.keys(state.variables).length > 0;
 
   const row = (g) =>
-    `| ${esc(g.name)} | ${[...g.changes].join(", ")} | ${g.variants || "–"} | ${g.link ? `[otwórz](${g.link})` : "brak linku"} | ${g.mapped ? `\`${g.mapped.source}\`` : "brak w kodzie"} |`;
-  const header = [
-    "| Komponent | Zmiana | Warianty | Figma | Plik w kodzie |",
-    "| --- | --- | --- | --- | --- |",
-  ];
-  const commands = inCode
-    .filter((g) => g.link)
-    .map((g) => `/sync-design-system ${g.link}`);
+    `| ${esc(g.name)} | ${g.changes.join(", ")} | ${g.variants || "–"} | ${g.link ? `[otwórz](${g.link})` : "brak linku"} | ${g.mapped ? `\`${g.mapped.source}\`` : "brak w kodzie"} |`;
+  const header = ["| Komponent | Zmiana | Warianty | Figma | Plik w kodzie |", "| --- | --- | --- | --- | --- |"];
+  const commands = inCode.filter((g) => g.link).map((g) => `/sync-design-system ${g.link}`);
   // Każde /sync-design-system zaczyna od tokenów, więc osobna komenda jest potrzebna tylko bez komponentów z kodu.
-  if (!commands.length && variablesChanged) commands.push("/sync-design-system tokeny");
+  if (!commands.length && hasTokens) commands.push("/sync-design-system tokeny");
 
   const body = [
-    `**Publish biblioteki** w pliku ${esc(figma.file_name)} przez ${esc(figma.triggered_by) || "designera"}.`,
+    `**Publish biblioteki** w pliku ${esc(state.file_name)} przez ${esc(state.triggered_by) || "designera"}.`,
     "",
-    `> ${esc(figma.description) || "Brak opisu zmiany. Następnym razem dodaj opis przy Publish."}`,
+    `> ${esc(state.description) || "Brak opisu zmiany. Następnym razem dodaj opis przy Publish."}`,
     "",
     "### Komponenty w kodzie",
-    ...(inCode.length
-      ? [...header, ...inCode.map(row)]
-      : ["Żaden komponent z `figma-map.json` się nie zmienił."]),
+    ...(inCode.length ? [...header, ...inCode.map(row)] : ["Żaden komponent z `figma-map.json` się nie zmienił."]),
     "",
     ...(others.length
       ? [
           `<details><summary>Inne komponenty z tego Publish (${others.length}), których nie ma jeszcze w kodzie</summary>`,
+          "",
+          "Często są tu tylko dlatego, że używają zmienionych tokenów. Gdy któryś ma trafić do kodu: `/sync-design-system <link>`.",
           "",
           ...header,
           ...others.map(row),
@@ -177,30 +226,52 @@ export function buildIssue(figma, map, index) {
           "",
         ]
       : []),
-    unknownVariants
-      ? `Liczba wariantów w tabeli może być niepełna: Figma nie podała zestawu dla ${unknownVariants} wariantów.\n`
+    state.unknownVariants
+      ? `Liczba wariantów w tabeli może być niepełna: Figma nie podała zestawu dla ${state.unknownVariants} wariantów.\n`
       : "",
-    ...(variablesChanged ? tokenSection(figma) : []),
+    ...(hasTokens ? tokenSection(state.variables) : []),
     "### Do zrobienia (developer DS)",
     "Uruchom w Claude Code, w repo ds-storybook-pilot:",
     "```",
     commands.join("\n") || "/sync-design-system <link do komponentu w Figmie>",
     "```",
+    "",
+    "`/sync-design-system` zamknie to issue, gdy zsynchronizuje wszystko z listy wyżej.",
+    "",
+    `<!-- figma-publish ${Buffer.from(JSON.stringify(state)).toString("base64")} -->`,
   ].join("\n");
 
-  const shown = [...inCode.map((g) => g.name), ...(variablesChanged ? ["tokeny"] : [])];
+  const shown = [...inCode.map((g) => g.name), ...(hasTokens ? ["tokeny"] : [])];
   const title = shown.length
     ? `Zmieniono: ${shown.join(", ")}${others.length ? ` (+${others.length} spoza kodu)` : ""}`
-    : `Nowe w Figmie: ${others.map((g) => g.name).join(", ")}`;
-  // Duży Publish bez komponentów z kodu (np. cała biblioteka, Figma dzieli go na paczki) nie zakłada issue.
-  // Mały Publish z nowym komponentem zakłada, bo to może być komponent do dodania.
-  const skip = inCode.length === 0 && !variablesChanged && others.length > MAX_NEW_WITHOUT_CODE;
+    : "Zmieniono w Figmie";
   return {
     title: title.slice(0, 200),
     body,
-    skip,
+    // Bez komponentów z kodu i bez tokenów nie ma czego synchronizować (np. Publish komponentów, których nie używamy).
+    skip: inCode.length === 0 && !hasTokens,
     inCode: inCode.length,
     others: others.length,
-    unknownVariants,
+    unknownVariants: state.unknownVariants,
   };
+}
+
+/** Buduje tytuł i treść issue z jednego webhooka. `index` to wynik fetchComponentIndex, `map` to figma-map.json. */
+export function buildIssue(figma, map, index) {
+  const state = summarize(figma, map, index);
+  return state && render(state, map);
+}
+
+/**
+ * Otwarte issue, które zamyka ten sync: tokeny /sync-design-system sprawdza zawsze, więc wystarczy,
+ * że każdy komponent z kodu wymieniony w issue jest wśród zsynchronizowanych node'ów.
+ */
+export function closableIssues(issues, syncedNodeIds, map) {
+  const synced = new Set(syncedNodeIds);
+  return issues
+    .filter((issue) => {
+      const state = readState(issue.body);
+      return state && state.groups.filter((g) => mappedOf(g, map)).every((g) => synced.has(g.nodeId));
+    })
+    .map((issue) => issue.number);
 }
