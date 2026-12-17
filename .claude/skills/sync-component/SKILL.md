@@ -31,7 +31,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 3. **Tokeny (zawsze, przed komponentami).** Zmienne Figmy czytasz sam, bez Tokens Studio. Komponent może już używać nowego tokenu, więc tokeny idą pierwsze.
    - `node scripts/figma-tokens.mjs script > <plik tymczasowy>.js`, potem przekaż całą treść pliku jako kod do `use_figma` (tylko odczyt). Skrypt wysyła do Figmy odciski obecnego `tokens.json` i odsyła tylko różnice.
    - Wynik zapisz do pliku i uruchom `node scripts/figma-tokens.mjs apply <plik>`. „Tokeny bez zmian.” = przejdź do kroku 4.
-   - Są zmiany: `npm run tokens`, a potem `node scripts/check-token-names.mjs origin/main`. Gdy znika nazwa, zatrzymaj się i zapytaj designera, czy to pomyłka (wtedy cofa w Figmie), czy zmiana celowa (changeset major z listą „stara nazwa → nowa”, jak w skillu `sync-tokens`).
+   - Są zmiany: `npm run tokens`, a potem `node scripts/check-token-names.mjs origin/main`. Gdy znika nazwa, zatrzymaj się i zapytaj designera, czy to pomyłka (wtedy cofa w Figmie), czy zmiana celowa (changeset major z listą „stara nazwa → nowa”, jak w skillu `tokeny`).
    - Changeset `.changeset/figma-sync-tokens.md` z `patch` i zdaniem „Tokeny zaktualizowane z Figmy.”, jeśli go nie ma.
    - Commit `feat(tokens): tokeny z Figmy` z `tokens/tokens.json`, `src/styles/generated/*` i changesetem, `git push origin figma-sync`. Listę zmian z `apply` wklej do PR (krok 11).
 

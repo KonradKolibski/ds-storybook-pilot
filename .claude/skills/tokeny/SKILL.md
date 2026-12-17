@@ -1,5 +1,5 @@
 ---
-name: sync-tokens
+name: tokeny
 description: Droga tokenów z Figmy do kodu: zmienne Figmy czytane przez /sync-component (bez Tokens Studio), build CSS, kontrola usuniętych nazw. Używaj, gdy ktoś pyta, dlaczego kolor lub odstęp się nie zmienił, gdy znika token, gdy workflow „Figma sync – tokeny” jest czerwony albo gdy zmienia się format tokens/tokens.json.
 ---
 
@@ -67,3 +67,4 @@ Tokens Studio nie jest już potrzebne (od 17.12.2026). Plik `tokens/tokens.json`
 | 2026-12-14 | Dokumentacja wtyczki ostrzega, że ponowny import tworzy nowe zestawy zamiast aktualizować stare | W wersji 2.13.5 aktualizuje poprawnie: zmiana i cofnięcie jednego koloru dały po jednej linii w kodzie. Po imporcie i tak sprawdź, czy kolekcje się nie podwoiły |
 | 2026-12-15 | Usunięty token i `max-w-xl` = 24 px psuły aplikację po cichu, CI było zielone (issue #8) | Kontrola nazw w CI z wymogiem changesetu major, `--max-width-*` z wartościami Tailwinda. Obie rzeczy mają testy |
 | 2026-12-17 | Tokens Studio było osobnym krokiem designera i osobnym narzędziem | Zmienne czyta `/sync-component` (`figma-variables.js`). Próba na prawdziwym pliku: 0 różnic na 761 tokenach |
+| 2026-12-17 | Nazwa `sync-tokens` brzmiała jak komenda, a synchronizację robi `/sync-component tokeny` | Skill nazywa się `tokeny`: to ściągawka, nie komenda |
