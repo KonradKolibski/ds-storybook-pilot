@@ -1,4 +1,6 @@
 import type { Preview } from '@storybook/react-vite';
+import { Controls, Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
+import { ComponentCodeBlock, componentCode } from './component-code';
 // Geist = font z Figmy. Paczka go nie zawiera: aplikacja ładuje go sama.
 import '@fontsource/geist/400.css';
 import '@fontsource/geist/500.css';
@@ -31,6 +33,22 @@ const preview: Preview = {
   ],
   parameters: {
     controls: { expanded: true },
+    // Zakładka „Kod komponentu” obok „Design” (.storybook/manager.tsx) czyta stąd kod i tokeny.
+    componentCode,
+    docs: {
+      // Domyślna strona Docs + na dole „Kod komponentu”.
+      page: () => (
+        <>
+          <Title />
+          <Subtitle />
+          <Description />
+          <Primary />
+          <Controls />
+          <Stories />
+          <ComponentCodeBlock />
+        </>
+      ),
+    },
   },
 };
 
