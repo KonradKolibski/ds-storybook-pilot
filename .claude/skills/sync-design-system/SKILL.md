@@ -28,7 +28,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
    - Gdy plan ma więcej niż jeden komponent albo cokolwiek pominiętego: pokaż go designerowi i poczekaj na potwierdzenie. Designer może dopisać „bez X” albo „dodaj też X”. Przy jednym komponencie z linku do zestawu idź dalej bez pytania.
    - Kroki 4–10 wykonaj dla każdego komponentu z planu po kolei, każdy kończąc osobnym commitem (krok 11). Komponent z „sprawdzę”, dla którego diff w kroku 5 jest pusty, pomiń bez commita i wypisz w raporcie jako „bez zmian”.
 
-2. **Branch.** `git fetch origin`. Jeśli istnieje `origin/figma-sync`: `git checkout figma-sync && git pull --ff-only`, a potem `git merge --ff-only origin/main` (po merge'u poprzedniego PR branch jest za `main`; jeśli się nie da, zwykły `git merge origin/main`). Jeśli nie: `git checkout -b figma-sync origin/main`. Przy niezacommitowanych zmianach w drzewie: zatrzymaj się i zapytaj.
+2. **Branch.** `git fetch origin`. Jeśli istnieje `origin/figma-sync`: `git checkout figma-sync && git pull --ff-only`, a potem `git merge --ff-only origin/main` (po merge'u poprzedniego PR branch jest za `main`; jeśli się nie da, zwykły `git merge origin/main`). Jeśli nie: `git checkout -b figma-sync origin/main`. Potem `npm install`: zmiany z `main` mogą dodać pakiet (np. dodatek do Storybooka), a bez niego lokalny Storybook nie pokaże nowej funkcji. Przy niezacommitowanych zmianach w drzewie: zatrzymaj się i zapytaj.
 
 3. **Tokeny (zawsze, przed komponentami).** Zmienne Figmy czytasz sam, bez Tokens Studio. Komponent może już używać nowego tokenu, więc tokeny idą pierwsze.
    - `node scripts/figma-tokens.mjs script > <plik tymczasowy>.js`, potem przekaż całą treść pliku jako kod do `use_figma` (tylko odczyt). Skrypt wysyła do Figmy odciski obecnego `tokens.json` i odsyła tylko różnice.
@@ -72,8 +72,9 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
    - `gh pr list --head figma-sync --base main --state open --json number`. Brak PR: `gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md`. Jest PR: `gh pr comment` z podsumowaniem.
    - Jeśli podano numer issue: dopisz do opisu PR `Closes #<numer>` (`gh pr edit --body` z dotychczasową treścią + ta linia).
 
-12. **Raport dla użytkownika** (krótko, po polsku): co zmieniło się w komponencie, typ changesetu, link do PR, lista pytań do designera (wartości bez tokenów, niejasne warianty).
-    Raport kończy się zawsze tym samym krokiem: przed merge'em uruchom `npm run dev` na `figma-sync` i porównaj story z Figmą w zakładce Design (kolory z tokenów i zmieniony komponent). Merge dopiero, gdy się zgadza.
+12. **Raport dla użytkownika** (po polsku): krótkie podsumowanie, a pod nim **cała aktualna treść PR** (`gh pr view <numer> --json body --jq .body`) wklejona w czacie, z pytaniami do designera (wartości bez tokenów, niejasne warianty) jako numerowaną listą. Designer odpowiada w czacie, bez wchodzenia na GitHuba.
+    - Odpowiedzi designera: nanieś zmiany w kodzie, gdy trzeba, a decyzje dopisz komentarzem do PR (`gh pr comment`, „Odpowiedzi designera: 1. … 2. …”). Pytanie z odpowiedzią przekreśl w opisie PR (`~~…~~` + odpowiedź) i wklej nową treść PR do czatu.
+    Raport kończy się zawsze tym samym krokiem: przed merge'em uruchom `npm run dev` na `figma-sync` (gdy zgłosi brak pakietów: `npm install`) i porównaj story z Figmą w zakładce Design (kolory z tokenów i zmieniony komponent). Merge dopiero, gdy się zgadza.
 
 ## Dopisywanie reguł
 
@@ -85,3 +86,5 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 | 2026-12-16 | Kilka komponentów z jednej strony wymagało osobnych komend i linków | Krok 1: link do strony albo kilka linków, plan z `figma-plan.mjs`, limit 5 na uruchomienie |
 | 2026-12-17 | Designer musiał robić osobny push w Tokens Studio, a zapomniany push gubił tokeny | Krok 3: agent czyta zmienne Figmy sam (`figma-variables.js` + `figma-tokens.mjs`), przed komponentami |
 | 2026-12-17 | Nazwa `sync-component` nie pasowała, odkąd skill synchronizuje też tokeny | Skill nazywa się `sync-design-system` |
+| 2026-12-17 | Designer musiał wchodzić na GitHuba, żeby przeczytać PR i odpowiedzieć na pytania | Krok 12: pełna treść PR w czacie, odpowiedzi agent zapisuje komentarzem w PR |
+| 2026-12-17 | Lokalny Storybook nie miał zakładki Design, bo po pobraniu zmian nikt nie uruchomił `npm install` | Krok 2: `npm install`; `npm run dev` sprawdza pakiety (`scripts/check-deps.mjs`) |

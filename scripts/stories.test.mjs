@@ -9,6 +9,9 @@ const { components } = JSON.parse(read('figma-map.json'));
 // Prop w typie komponentu → story, które musi go pokazać.
 const PROPS = { variant: 'Variants', size: 'Sizes', leftIcon: 'WithIcon', rightIcon: 'WithIcon', loading: 'Loading' };
 
+// Stories, które może mieć komponent, w tej kolejności (strona Docs tworzy się sama).
+const ORDER = ['Default', 'Variants', 'Sizes', 'States', 'WithIcon', 'Loading'];
+
 // Klasa stanu w kodzie komponentu → zapis, który musi być w story States.
 const STATES = {
   'hover:': "pseudo: 'hover'",
@@ -28,6 +31,14 @@ for (const { name, figmaNodeId, source, stories } of components) {
 
     need('Default', 'podstawowy widok z panelem Controls');
     need('States', 'tabela wszystkich stanów');
+    // Ten sam układ w każdym komponencie (skill storybook-stories). Wyjątek opisuje komentarz „/** Dodatkowe story: … */”.
+    const extra = new Set([...story.matchAll(/\/\*\* Dodatkowe story:(?:(?!\*\/)[\s\S])*\*\/\nexport const (\w+)/g)].map((m) => m[1]));
+    const names = [...exported.keys()].filter((n) => !extra.has(n));
+    for (const n of names) {
+      assert.ok(ORDER.includes(n), `${stories}: story ${n} jest spoza układu ${ORDER.join(', ')}. Stan pokaż w States, wariant w Variants, przykład użycia w opisie nad meta`);
+    }
+    const positions = names.map((n) => ORDER.indexOf(n));
+    assert.deepEqual(positions, [...positions].sort((x, y) => x - y), `${stories}: kolejność stories inna niż ${ORDER.join(', ')}`);
     for (const [prop, storyName] of Object.entries(PROPS)) {
       if (new RegExp(`^  ${prop}\\?:`, 'm').test(code)) need(storyName, `komponent ma prop „${prop}”`);
     }

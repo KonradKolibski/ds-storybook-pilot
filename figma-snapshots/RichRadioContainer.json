@@ -1,0 +1,58 @@
+{
+  "variants": [
+    "Checked=False, Flipped=False, Hover=False, Error=False",
+    "Checked=False, Flipped=True, Hover=False, Error=False",
+    "Checked=True, Flipped=False, Hover=False, Error=False",
+    "Checked=True, Flipped=True, Hover=False, Error=False",
+    "Checked=False, Flipped=False, Hover=True, Error=False",
+    "Checked=False, Flipped=False, Hover=False, Error=True",
+    "Checked=False, Flipped=False, Hover=True, Error=True",
+    "Checked=False, Flipped=True, Hover=True, Error=False",
+    "Checked=False, Flipped=True, Hover=False, Error=True",
+    "Checked=False, Flipped=True, Hover=True, Error=True",
+    "Checked=True, Flipped=False, Hover=True, Error=False",
+    "Checked=True, Flipped=False, Hover=False, Error=True",
+    "Checked=True, Flipped=False, Hover=True, Error=True",
+    "Checked=True, Flipped=True, Hover=True, Error=False",
+    "Checked=True, Flipped=True, Hover=False, Error=True",
+    "Checked=True, Flipped=True, Hover=True, Error=True"
+  ],
+  "props": {
+    "wh": { "240x44": "pozostałe" },
+    "pad": { "sm/sm/sm/sm": "pozostałe" },
+    "gap": { "sm": "pozostałe" },
+    "rad": { "radius-lg (radius)": "pozostałe" },
+    "minH": { "": "pozostałe" },
+    "fill": {
+      "SOLID:shadcn colors/general/card": "pozostałe",
+      "SOLID:shadcn colors/general/primary + SOLID:alpha/white/switch/alpha-95@0.95": "Checked=True, Flipped=False, Hover=False, Error=False; Checked=True, Flipped=True, Hover=False, Error=False; Checked=True, Flipped=False, Hover=False, Error=True; Checked=True, Flipped=True, Hover=False, Error=True",
+      "SOLID:shadcn colors/general/card + SOLID:alpha/black/switch/alpha-333@0.03": "Checked=False, Flipped=False, Hover=True, Error=False; Checked=False, Flipped=False, Hover=True, Error=True; Checked=False, Flipped=True, Hover=True, Error=False; Checked=False, Flipped=True, Hover=True, Error=True",
+      "SOLID:shadcn colors/general/primary + SOLID:alpha/white/switch/alpha-95@0.95 + SOLID:alpha/black/switch/alpha-333@0.03": "Checked=True, Flipped=False, Hover=True, Error=False; Checked=True, Flipped=False, Hover=True, Error=True; Checked=True, Flipped=True, Hover=True, Error=False; Checked=True, Flipped=True, Hover=True, Error=True"
+    },
+    "stroke": {
+      "SOLID:shadcn colors/general/border": "Checked=False, Flipped=False, Hover=False, Error=False; Checked=False, Flipped=True, Hover=False, Error=False; Checked=False, Flipped=False, Hover=True, Error=False; Checked=False, Flipped=True, Hover=True, Error=False",
+      "SOLID:shadcn colors/general/primary + SOLID:alpha/white/switch/alpha-70@0.70": "Checked=True, Flipped=False, Hover=False, Error=False; Checked=True, Flipped=True, Hover=False, Error=False; Checked=True, Flipped=False, Hover=True, Error=False; Checked=True, Flipped=True, Hover=True, Error=False",
+      "SOLID:shadcn colors/general/destructive": "pozostałe"
+    },
+    "sw": { "1": "pozostałe" },
+    "op": { "1": "pozostałe" },
+    "fx": { "": "pozostałe" },
+    "txt": { "SOLID:shadcn colors/general/foreground": "pozostałe" },
+    "font": { "Medium 14/20": "pozostałe" },
+    "deco": { "NONE": "pozostałe" },
+    "parts.Aligner": {
+      "12 12 16 18   0 1": "pozostałe",
+      "212 12 16 18   0 1": "wszystkie Flipped=True"
+    },
+    "parts.Aligner / Radio - Nova": { "0 2 16 16   0 1": "pozostałe" },
+    "parts.AL": {
+      "40 12 188 20   0 1": "pozostałe",
+      "12 12 188 20   0 1": "wszystkie Flipped=True"
+    },
+    "parts.AL / ⮑ Slot": { "ukryty 188x24": "pozostałe" },
+    "parts.kbd - Nova": { "ukryty 16x20": "pozostałe" },
+    "parts.AL / ⮑ Slot / .Slot Default Placeholder": {
+      "0 0 188 24  SOLID:200,157,255 radius-sm 1": "pozostałe"
+    }
+  }
+}
