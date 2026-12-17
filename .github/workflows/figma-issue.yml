@@ -1,5 +1,8 @@
 # Ścieżka B: Publish biblioteki w Figmie → Worker → repository_dispatch → issue „Zmieniono: …”.
 # Issue zawiera linki do zmienionych komponentów i gotową komendę /sync-design-system dla developera DS.
+# Issue powstaje tylko, gdy zmienił się komponent z kodu (figma-map.json) albo tokeny.
+# Figma dzieli duży Publish na kilka webhooków: części tego samego Publish dopisują się do jednego issue.
+# Równoległe uruchomienia czekają na blokadę (tag figma-issue-lock), żeby nie nadpisać sobie treści issue.
 # Sekret FIGMA_TOKEN (personal access token, file read) służy do odczytu listy komponentów pliku.
 # Logika i testy: scripts/figma-issue.mjs.
 name: Figma – issue po Publish
@@ -9,7 +12,7 @@ on:
     types: [figma-library-publish]
 
 permissions:
-  contents: read
+  contents: write # blokada: tymczasowy tag figma-issue-lock
   issues: write
 
 jobs:
@@ -26,7 +29,8 @@ jobs:
             const fs = require('node:fs');
             const figma = context.payload.client_payload?.figma ?? {};
             const map = JSON.parse(fs.readFileSync('figma-map.json', 'utf8'));
-            const { buildIssue, fetchComponentIndex } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/figma-issue.mjs`);
+            const { summarize, mergeStates, readState, render, samePublish, fetchComponentIndex } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/figma-issue.mjs`);
+            const { owner, repo } = context.repo;
 
             const changedCount =
               (figma.created_components?.length ?? 0) + (figma.modified_components?.length ?? 0) + (figma.deleted_components?.length ?? 0) +
@@ -45,15 +49,53 @@ jobs:
                   (index.bulkStatus === 403 ? ' Token FIGMA_TOKEN nie ma uprawnienia library_content:read: zestawy wariantów ustalamy pojedynczo, najwyżej 30.' : ''),
               );
             }
-            const issue = buildIssue(figma, map, index);
-            core.notice(`Komponenty w kodzie: ${issue.inCode}, spoza kodu: ${issue.others}, nierozpoznane warianty: ${issue.unknownVariants}.`);
-            if (issue.skip) {
-              core.notice('Duży Publish bez komponentów z kodu (np. cała biblioteka): issue nie powstaje.');
-              return;
-            }
+            const state = summarize(figma, map, index);
+            const own = render(state, map);
+            core.notice(`Komponenty w kodzie: ${own.inCode}, spoza kodu: ${own.others}, nierozpoznane warianty: ${own.unknownVariants}.`);
 
-            const params = { owner: context.repo.owner, repo: context.repo.repo, title: issue.title, body: issue.body };
-            const created = await github.rest.issues
-              .create({ ...params, labels: ['figma-sync'] })
-              .catch(() => github.rest.issues.create(params));
-            core.notice(`Utworzono issue #${created.data.number}`);
+            // Blokada: utworzenie refa jest atomowe, więc tylko jedno uruchomienie naraz czyta i zapisuje issue.
+            // Data w obiekcie tagu pozwala usunąć blokadę po przerwanym uruchomieniu (starszą niż 5 minut).
+            const lockRef = 'tags/figma-issue-lock';
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+            let locked = false;
+            for (let attempt = 0; attempt < 60 && !locked; attempt++) {
+              const tag = await github.rest.git.createTag({
+                owner, repo, tag: 'figma-issue-lock', message: `lock ${context.runId}`, object: context.sha, type: 'commit',
+                tagger: { name: 'figma-issue', email: '41898282+github-actions[bot]@users.noreply.github.com', date: new Date().toISOString() },
+              });
+              try {
+                await github.rest.git.createRef({ owner, repo, ref: `refs/${lockRef}`, sha: tag.data.sha });
+                locked = true;
+              } catch (e) {
+                if (e.status !== 422) throw e;
+                const held = await github.rest.git.getRef({ owner, repo, ref: lockRef }).catch(() => null);
+                const date = held && (await github.rest.git.getTag({ owner, repo, tag_sha: held.data.object.sha }).catch(() => null))?.data.tagger.date;
+                if (date && Date.now() - Date.parse(date) > 5 * 60000) {
+                  core.warning('Usuwam starą blokadę figma-issue-lock (przerwane uruchomienie).');
+                  await github.rest.git.deleteRef({ owner, repo, ref: lockRef }).catch(() => {});
+                } else await sleep(5000);
+              }
+            }
+            if (!locked) throw new Error('Nie udało się założyć blokady figma-issue-lock w 5 minut.');
+
+            try {
+              const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'figma-sync', per_page: 100 });
+              const same = open.filter((i) => samePublish(i, state)).sort((a, b) => a.number - b.number)[0];
+              if (same) {
+                const merged = render(mergeStates(readState(same.body), state), map);
+                await github.rest.issues.update({ owner, repo, issue_number: same.number, title: merged.title, body: merged.body });
+                core.notice(`Kolejna część tego samego Publish: dopisano do issue #${same.number}.`);
+                return;
+              }
+              if (own.skip) {
+                core.notice('Publish bez komponentów z kodu i bez tokenów: issue nie powstaje.');
+                return;
+              }
+              const params = { owner, repo, title: own.title, body: own.body };
+              const created = await github.rest.issues
+                .create({ ...params, labels: ['figma-sync'] })
+                .catch(() => github.rest.issues.create(params));
+              core.notice(`Utworzono issue #${created.data.number}`);
+            } finally {
+              await github.rest.git.deleteRef({ owner, repo, ref: lockRef }).catch(() => {});
+            }

@@ -70,7 +70,8 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
    - `git add` tylko zmienione pliki komponentu, story, `src/index.ts`, `figma-map.json`, `figma-snapshots/<Nazwa>.json` i changeset.
    - Commit: `feat(ds): sync <Nazwa> z Figmy`. `git push origin figma-sync`.
    - `gh pr list --head figma-sync --base main --state open --json number`. Brak PR: `gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md`. Jest PR: `gh pr comment` z podsumowaniem.
-   - Jeśli podano numer issue: dopisz do opisu PR `Closes #<numer>` (`gh pr edit --body` z dotychczasową treścią + ta linia).
+   - Issue zamykasz sam, bez numeru od designera: `gh issue list --label figma-sync --state open --json number,body > <plik tymczasowy>`, potem `node scripts/figma-close.mjs <plik> <figmaNodeId każdego komponentu zsynchronizowanego w tym PR>`. Wypisane linie `Closes #…` dopisz do opisu PR (`gh pr edit --body` z dotychczasową treścią), bez powtórzeń. Skrypt wybiera issue, w których każdy komponent z kodu jest już zsynchronizowany. Tokeny krok 3 sprawdza zawsze, więc issue z samymi tokenami zamyka każdy sync.
+   - Podany numer issue (`#12`) dopisz jako `Closes #12` także wtedy, gdy skrypt go nie wypisał (np. issue sprzed 17.12.2026 bez zapisanego stanu).
 
 12. **Raport dla użytkownika** (po polsku): krótkie podsumowanie, a pod nim **cała aktualna treść PR** (`gh pr view <numer> --json body --jq .body`) wklejona w czacie, z pytaniami do designera (wartości bez tokenów, niejasne warianty) jako numerowaną listą. Designer odpowiada w czacie, bez wchodzenia na GitHuba.
     - Odpowiedzi designera: nanieś zmiany w kodzie, gdy trzeba, a decyzje dopisz komentarzem do PR (`gh pr comment`, „Odpowiedzi designera: 1. … 2. …”). Pytanie z odpowiedzią przekreśl w opisie PR (`~~…~~` + odpowiedź) i wklej nową treść PR do czatu.
@@ -86,5 +87,6 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 | 2026-12-16 | Kilka komponentów z jednej strony wymagało osobnych komend i linków | Krok 1: link do strony albo kilka linków, plan z `figma-plan.mjs`, limit 5 na uruchomienie |
 | 2026-12-17 | Designer musiał robić osobny push w Tokens Studio, a zapomniany push gubił tokeny | Krok 3: agent czyta zmienne Figmy sam (`figma-variables.js` + `figma-tokens.mjs`), przed komponentami |
 | 2026-12-17 | Nazwa `sync-component` nie pasowała, odkąd skill synchronizuje też tokeny | Skill nazywa się `sync-design-system` |
+| 2026-12-17 | Po syncu bez numeru issue 12 issue z jednego Publish zostało otwartych | Krok 11: `figma-close.mjs` sam dobiera `Closes #…`. Workflow łączy części Publish w jedno issue i pomija Publish bez kodu i tokenów |
 | 2026-12-17 | Designer musiał wchodzić na GitHuba, żeby przeczytać PR i odpowiedzieć na pytania | Krok 12: pełna treść PR w czacie, odpowiedzi agent zapisuje komentarzem w PR |
 | 2026-12-17 | Lokalny Storybook nie miał zakładki Design, bo po pobraniu zmian nikt nie uruchomił `npm install` | Krok 2: `npm install`; `npm run dev` sprawdza pakiety (`scripts/check-deps.mjs`) |

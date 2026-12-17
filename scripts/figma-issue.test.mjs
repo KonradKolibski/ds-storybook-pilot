@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { buildIssue, fetchComponentIndex } from "./figma-issue.mjs";
+import {
+  buildIssue,
+  closableIssues,
+  fetchComponentIndex,
+  mergeStates,
+  readState,
+  render,
+  samePublish,
+  summarize,
+} from "./figma-issue.mjs";
 
 const map = JSON.parse(fs.readFileSync("figma-map.json", "utf8"));
 const BUTTON_SET = map.components.find(
@@ -81,20 +90,52 @@ test("Figma nie odpowiada: Button rozpoznany po kluczu z figma-map.json, wariant
   );
 });
 
-test("duża paczka bez komponentów z kodu nie zakłada issue, mała z nowym komponentem zakłada", () => {
-  const onlyIcons = { ...publish, created_components: icons };
-  assert.equal(buildIssue(onlyIcons, map, index).skip, true);
-  const one = buildIssue(
-    { ...publish, created_components: icons.slice(0, 1) },
+test("bez komponentów z kodu i bez tokenów issue nie powstaje, nawet przy jednym komponencie", () => {
+  assert.equal(buildIssue({ ...publish, created_components: icons }, map, index).skip, true);
+  assert.equal(buildIssue({ ...publish, created_components: icons.slice(0, 1) }, map, index).skip, true);
+  assert.equal(buildIssue({ ...publish, created_components: [] }, map, index), null);
+});
+
+test("części jednego Publish: stan w treści issue, druga część dopisuje się do pierwszej", () => {
+  const first = summarize(
+    { ...publish, created_components: icons.slice(0, 3), modified_variables: [{ key: "v1", name: "general/primary" }] },
     map,
     index,
   );
-  assert.equal(one.skip, false);
-  assert.equal(one.title, "Nowe w Figmie: Lucide / icon-0");
-  assert.equal(
-    buildIssue({ ...publish, created_components: [] }, map, index),
-    null,
+  const issue = render(first, map);
+  assert.equal(issue.skip, false);
+  assert.deepEqual(readState(issue.body), first);
+  const second = summarize(
+    { ...publish, created_components: [{ key: BUTTON_SET, name: "Button - Nova" }, ...buttonVariants.slice(0, 4)], modified_variables: [{ key: "v2", name: "general/input" }] },
+    map,
+    index,
   );
+  const merged = render(mergeStates(readState(issue.body), second), map);
+  assert.equal(merged.title, "Zmieniono: Button - Nova, tokeny (+3 spoza kodu)");
+  assert.match(merged.body, /\| Button - Nova \| nowy \| 4 \|/);
+  assert.match(merged.body, /- zmienione \(2\): `general\/primary`, `general\/input`/);
+});
+
+test("ten sam Publish: ten sam plik i osoba, issue młodsze niż 15 minut", () => {
+  const state = summarize({ ...publish, triggered_by: "ola", modified_variables: [{ key: "v1" }] }, map, index);
+  const body = render(state, map).body;
+  const now = Date.parse("2026-12-17T08:30:00Z");
+  assert.equal(samePublish({ body, created_at: "2026-12-17T08:23:00Z" }, state, now), true);
+  assert.equal(samePublish({ body, created_at: "2026-12-17T08:10:00Z" }, state, now), false);
+  assert.equal(samePublish({ body, created_at: "2026-12-17T08:29:00Z" }, { ...state, triggered_by: "jan" }, now), false);
+  assert.equal(samePublish({ body: "stare issue bez stanu", created_at: "2026-12-17T08:29:00Z" }, state, now), false);
+});
+
+test("zamykanie: issue z samymi tokenami zawsze, z komponentem z kodu tylko po jego syncu", () => {
+  const tokens = render(summarize({ ...publish, created_components: [], modified_variables: [{ key: "v1" }] }, map, index), map).body;
+  const button = render(summarize(publish, map, index), map).body;
+  const issues = [
+    { number: 1, body: tokens },
+    { number: 2, body: button },
+    { number: 3, body: "issue sprzed 17.12.2026" },
+  ];
+  assert.deepEqual(closableIssues(issues, ["1953:15087"], map), [1]);
+  assert.deepEqual(closableIssues(issues, ["1953:29720"], map), [1, 2]);
 });
 
 test("indeks: jedno zapytanie o komponenty pliku, ponowienie po 429, pojedyncze klucze tylko dla braków", async () => {
