@@ -182,13 +182,13 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <p class="vlede v1">Każda zmiana przechodzi przez ręczny review w repo design systemu.</p>
    <p class="vlede v2">Bramki w PR sprawdzają wygląd i kod. Człowiek wchodzi tylko przy czerwonej bramce albo zmianie major.</p>
    <div class="figs v1">
-    <div class="m"><strong>6</strong>ręcznych kroków w całym flow</div>
+    <div class="m"><strong>5</strong>ręcznych kroków w całym flow</div>
     <div class="a"><strong>11</strong>kroków automatycznych (+1 w planie)</div>
     <div><strong>10–20 min</strong>pracy ręcznej na zmianę w repo DS</div>
    </div>
    <div class="figs v2">
-    <div class="m"><strong>4 + 2</strong>ręczne kroki zawsze + tylko w wyjątkach</div>
-    <div class="a"><strong>16</strong>kroków automatycznych</div>
+    <div class="m"><strong>3 + 2</strong>ręczne kroki zawsze + tylko w wyjątkach</div>
+    <div class="a"><strong>13</strong>kroków automatycznych (+1 w planie)</div>
     <div><strong>1–2 min</strong>pracy ręcznej na typową zmianę</div>
    </div>
   </div>
@@ -197,92 +197,86 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
 
 <main class="band">
  <div class="wrap">
-  <div class="flow" role="img" aria-label="Schemat: designer zmienia Figmę, zmiana idzie ścieżką tokenów albo ścieżką komponentu, łączy się w review PR, potem automatyczne wydanie, Storybook i PR w czterech aplikacjach.">
+  <div class="flow" role="img" aria-label="Schemat: designer zmienia Figmę i robi Publish, powstaje issue, developer uruchamia skill, agent synchronizuje tokeny i komponenty do PR, potem CI i review, automatyczne wydanie, Storybook i PR w czterech aplikacjach.">
 
    <section class="phase">
     <h3 class="ph-t">W Figmie</h3>
     <div class="blk m"><div class="top"><span class="who">Designer · Figma</span><span class="badge">Ręcznie</span></div>
-     <h4>Zmiana komponentu lub zmiennych w bibliotece DS</h4></div>
+     <h4>Zmiana komponentów lub zmiennych i Publish biblioteki z opisem</h4><p>Tokeny i komponenty idą tą samą drogą: jeden Publish, jedna komenda, jeden PR. Opis trafia do issue i changelogu. <span class="t">ok. 1 min na Publish</span></p></div>
+    <div class="ar"><span>LIBRARY_PUBLISH</span></div>
+    <div class="blk"><div class="top"><span class="who">Webhook Figmy → Worker → GitHub Action</span><span class="badge">Automat</span></div>
+     <h4>Issue „Zmieniono: Button”</h4><p>Jedno issue na Publish, tylko gdy zmienił się komponent z kodu albo tokeny. Na górze komponenty z kodu z linkiem do Figmy i lista zmienionych tokenów, reszta zwinięta. Zamyka się samo po merge'u PR „Figma sync”. <span class="pln">plan</span> ping na Slacku</p>
+     <details class="how"><summary>Dlaczego Worker?</summary><p>Figma umie tylko wysłać webhook na adres URL, a GitHub nie przyjmuje go bezpośrednio, więc mały program na Cloudflare (Cloudflare Worker) odbiera go, sprawdza hasło i przekazuje do GitHuba.</p></details></div>
     <div class="ar"></div>
-    <div class="dec"><h4>Co się zmieniło?</h4><p>Często oba naraz. Wtedy <b>jeden Publish i jedna komenda</b>: <code>/sync-design-system</code> zawsze zaczyna od tokenów.</p></div>
    </section>
 
-   <div class="split" aria-hidden="true"><i class="s"></i><i class="h"></i><i class="l"></i><i class="r"></i></div>
-   <div class="ar mob"></div>
-
-   <div class="paths">
-    <div class="col">
-     <p class="ph">Ścieżka A: tylko wartości tokenów</p><small>kolor, typografia, spacing, radius</small>
-     <div class="blk m"><div class="top"><span class="who">Designer · Figma</span><span class="badge">Ręcznie</span></div>
-      <h4>Publish biblioteki z opisem zmiany</h4><p>Ten sam Publish co w ścieżce B. Powstaje issue „Zmieniono: tokeny” z listą nazw zmienionych tokenów i gotową komendą. <span class="t">ok. 1 min</span></p></div>
-     <div class="ar"></div>
-     <div class="blk m"><div class="top"><span class="who">Developer DS · Claude Code</span><span class="badge">Ręcznie</span></div>
-      <h4>Uruchamia <code>/sync-design-system tokeny</code></h4><p>Albo dowolne <code>/sync-design-system</code>, bo każde zaczyna od tokenów. <span class="t">1 min + ok. 2 min</span></p></div>
-     <div class="ar"></div>
-     <div class="blk"><div class="top"><span class="who">Claude Code + Figma MCP</span><span class="badge">Automat</span></div>
-      <h4>Agent czyta zmienne Figmy i buduje tokeny</h4><p>Nanosi różnice na <code>tokens.json</code>, Style Dictionary robi <code>tokens.css</code> + <code>theme.css</code> dla Tailwinda, changeset patch, commit na <code>figma-sync</code>. Odstępy z Figmy nie zmieniają szerokości <code>max-w-*</code> w aplikacjach.</p>
-      <details class="how"><summary>Dlaczego bez Tokens Studio?</summary><p>Do 17.12 designer robił osobny push w pluginie Tokens Studio, bo plan Professional nie daje dostępu do zmiennych przez API. Agent czyta je jednak przez Figma MCP (wtyczka widzi zmienne w każdym planie). Skrypt wysyła do Figmy odciski obecnego <code>tokens.json</code> i dostaje z powrotem tylko różnice, bo cały plik ma ok. 110 KB. Próba na prawdziwym pliku: 0 różnic na 761 tokenach, więc format pliku i build się nie zmieniły.</p></details></div>
-     <div class="ar"></div>
-     <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
-      <h4>PR „Figma sync”</h4><p>Otwiera PR z <code>figma-sync</code> albo dopisuje do już otwartego. Gdy znika nazwa tokenu, wpisuje do PR ich listę.</p></div>
-     <div class="tail"></div>
+   <section class="phase">
+    <h3 class="ph-t">Skill w Claude Code</h3>
+    <div class="blk m"><div class="top"><span class="who">Developer DS · Claude Code</span><span class="badge">Ręcznie</span></div>
+     <h4>Uruchamia <code>/sync-design-system &lt;link&gt;</code></h4><p>Link z issue, do komponentu albo do całej strony Figmy. Sam <code>/sync-design-system tokeny</code> synchronizuje tylko tokeny. Potem czekanie. <span class="t">1 min + 5–10 min</span></p></div>
+    <div class="ar"></div>
+    <div class="gates">
+     <p>Agent (Claude Code + Figma MCP), po kolei</p>
+     <div class="g3">
+      <div class="blk"><div class="top"><span class="who">1. Tokeny</span><span class="badge">Automat</span></div>
+       <h4>Zmienne Figmy → <code>tokens.json</code> → CSS</h4><p>Agent czyta zmienne przez MCP i nanosi tylko różnice. Style Dictionary robi <code>tokens.css</code> i <code>theme.css</code> dla Tailwinda.</p>
+       <details class="how"><summary>Dlaczego bez Tokens Studio?</summary><p>Do 17.12 designer robił osobny push w pluginie Tokens Studio, bo plan Professional nie daje dostępu do zmiennych przez API. Agent czyta je jednak przez Figma MCP (wtyczka widzi zmienne w każdym planie). Skrypt wysyła do Figmy odciski obecnego <code>tokens.json</code> i dostaje z powrotem tylko różnice, bo cały plik ma ok. 110 KB. Próba na prawdziwym pliku: 0 różnic na 761 tokenach, więc format pliku i build się nie zmieniły.</p></details></div>
+      <div class="blk"><div class="top"><span class="who">2. Komponenty</span><span class="badge">Automat</span></div>
+       <h4>Kod, stories i changeset</h4><p>Porównuje Figmę z zapisanym zrzutem, więc sam wie, co się zmieniło. Plik znajduje w <code>figma-map.json</code>, proponuje typ wersji.</p></div>
+     </div>
+     <details class="how" open><summary>Co robi skill, krok po kroku</summary><ol>
+      <li><b>Plan.</b> Z linku wyciąga komponenty i dzieli je na: utworzę, sprawdzę, pominę (prywatne i przykłady). Nadaje poziom trudności. Przy kilku komponentach czeka na potwierdzenie, najwyżej 5 naraz.</li>
+      <li><b>Branch.</b> <code>figma-sync</code> z aktualnego <code>main</code>, potem <code>npm install</code>.</li>
+      <li><b>Tokeny.</b> Różnice ze zmiennych Figmy, build CSS, osobny commit. Gdy znika nazwa tokenu, pyta designera, czy to pomyłka.</li>
+      <li><b>Komponenty, po jednym.</b> Diff ze zrzutem, kod tylko z tokenów, stories, changeset, osobny commit. Średni i trudny: biblioteka zachowań i test zachowania.</li>
+      <li><b>Sprawdzenie.</b> Testy, lint, typy i build Storybooka, porównanie ze zrzutem z Figmy.</li>
+      <li><b>PR „Figma sync”.</b> Otwiera albo uzupełnia, sam dopisuje <code>Closes #…</code> do issue.</li>
+      <li><b>Raport w czacie.</b> Cała treść PR z pytaniami do designera i listą „Do sprawdzenia przez programistę”. Odpowiedzi w czacie agent zapisuje w PR.</li>
+     </ol></details>
     </div>
-
-    <div class="col">
-     <p class="ph">Ścieżka B: struktura komponentu</p><small>nowy wariant, prop, stan, układ</small>
-     <div class="blk m"><div class="top"><span class="who">Designer · Figma</span><span class="badge">Ręcznie</span></div>
-      <h4>Publish biblioteki z opisem zmiany</h4><p>Opis trafia potem do issue i changelogu. <span class="t">ok. 1 min</span></p></div>
-     <div class="ar"><span>LIBRARY_PUBLISH</span></div>
-     <div class="blk"><div class="top"><span class="who">Webhook Figmy → Worker</span><span class="badge">Automat</span></div>
-      <h4>Lista zmienionych komponentów do GitHuba</h4><p><code>repository_dispatch</code></p>
-      <details class="how"><summary>Dlaczego Worker?</summary><p>Figma umie tylko wysłać webhook na adres URL, a GitHub nie przyjmuje go bezpośrednio, więc mały program na Cloudflare (Cloudflare Worker) odbiera go, sprawdza hasło i przekazuje do GitHuba.</p></details></div>
-     <div class="ar"></div>
-     <div class="blk"><div class="top"><span class="who">GitHub Action</span><span class="badge">Automat</span></div>
-      <h4>Issue „Zmieniono: Button”</h4><p>Jedno issue na Publish, tylko gdy zmienił się komponent z kodu albo tokeny. Na górze komponenty z kodu z linkiem do Figmy, reszta zwinięta. Zamyka się po merge'u PR „Figma sync”. <span class="pln">plan</span> ping na Slacku</p></div>
-     <div class="ar"></div>
-     <div class="blk m"><div class="top"><span class="who">Developer DS · Claude Code</span><span class="badge">Ręcznie</span></div>
-      <h4>Uruchamia <code>/sync-design-system &lt;link&gt;</code></h4><p>Jedna komenda, potem czekanie. <span class="t">1 min + 5–10 min</span></p></div>
-     <div class="ar"></div>
-     <div class="blk"><div class="top"><span class="who">Claude Code + Figma MCP</span><span class="badge">Automat</span></div>
-      <h4>Agent aktualizuje komponent, story i changeset</h4><p>Czyta projekt przez MCP i porównuje go z zapisanym zrzutem, więc sam wie, co się zmieniło. Plik znajduje w <code>figma-map.json</code>, proponuje typ wersji. Commit na <code>figma-sync</code>: dopisuje do otwartego PR „Figma sync” albo go otwiera.</p></div>
-     <div class="tail"></div>
-    </div>
-   </div>
-
-   <div class="merge" aria-hidden="true"><i class="l"></i><i class="r"></i><i class="h"></i><i class="s"></i></div>
-   <div class="ar mob"></div>
-   <p class="note sync">Obie ścieżki trafiają do <b>jednego PR „Figma sync”</b> (branch <code>figma-sync</code>), więc zmiana tokenów i komponentu naraz to jeden review.</p>
-   <div class="ar"></div>
-   <div class="dec"><h4>CI: znika nazwa tokenu?</h4><p>Usunięta albo przemianowana zmienna z Figmy po cichu psuje aplikacje, więc CI zatrzymuje PR i pokazuje listę nazw.<br><b>Pomyłka:</b> designer przywraca nazwę w Figmie, potem <code>/sync-design-system tokeny</code> ↺<br><b>Celowo:</b> changeset <code>major</code> z listą „stara nazwa → nowa nazwa”. W aplikacjach ta wersja wymaga review.</p>
-    <details class="how"><summary>Skrypt <code>check-token-names.mjs</code>: jak działa</summary><ol>
-     <li>Bierze pliki CSS z tokenami z <code>main</code>, czyli stan sprzed zmiany.</li>
-     <li>Bierze te same pliki z PR, czyli stan po zmianie.</li>
-     <li>Z obu wyciąga nazwy zmiennych, np. <code>--color-secondary</code>. Z nich Tailwind robi klasy, np. <code>bg-secondary</code>.</li>
-     <li>Sprawdza, które nazwy były przed zmianą, a po zmianie zniknęły.</li>
-     <li>Jeśli coś zniknęło, a w PR nie ma changesetu <code>major</code>, CI jest czerwone, a lista nazw trafia do komentarza w PR.</li>
-    </ol><p>To nasz skrypt w repo (Node.js, z własnym testem). GitHub Actions tylko go uruchamia przy każdym PR. Zmiana samej wartości tokenu przechodzi. Blokuje tylko znikająca nazwa, bo Tailwind po cichu pomija nieznaną klasę i build tego nie wyłapie.</p></details></div>
-   <div class="ar"><span>Nic nie znika albo jest major</span></div>
+    <div class="ar"><span>commit na <code>figma-sync</code></span></div>
+   </section>
 
    <section class="phase v1">
     <h3 class="ph-t">Repo design systemu</h3>
-    <div class="blk"><div class="top"><span class="who">CI</span><span class="badge">Automat</span></div>
-     <h4>Testy, lint i build Storybooka</h4><p>Gotowy Storybook do pobrania z PR. <span class="pln">plan</span> testy wizualne przed i po (Chromatic)</p></div>
+    <div class="gates">
+     <p>CI w PR „Figma sync”, równolegle</p>
+     <div class="g3">
+      <div class="blk"><div class="top"><span class="who">CI</span><span class="badge">Automat</span></div>
+       <h4>Testy, lint i build</h4><p>Gotowy Storybook do pobrania z PR. <span class="pln">plan</span> testy wizualne (Chromatic)</p></div>
+      <div class="blk"><div class="top"><span class="who">CI</span><span class="badge">Automat</span></div>
+       <h4>Znika nazwa tokenu?</h4><p>Wtedy PR stoi. <b>Pomyłka:</b> designer przywraca nazwę w Figmie ↺ <b>Celowo:</b> changeset <code>major</code>.</p>
+       <details class="how"><summary>Jak to działa</summary><ol>
+        <li>Bierze pliki CSS z tokenami z <code>main</code> i z PR.</li>
+        <li>Z obu wyciąga nazwy zmiennych, np. <code>--color-secondary</code>. Z nich Tailwind robi klasy, np. <code>bg-secondary</code>.</li>
+        <li>Jeśli nazwa zniknęła, a w PR nie ma changesetu <code>major</code>, CI jest czerwone, a lista nazw trafia do PR.</li>
+       </ol><p>Zmiana samej wartości przechodzi. Blokuje tylko znikająca nazwa, bo Tailwind po cichu pomija nieznaną klasę i build tego nie wyłapie.</p></details></div>
+      <div class="blk"><div class="top"><span class="who">CI</span><span class="badge">Automat</span></div>
+       <h4>Sekcje PR</h4><p>Komponent średni albo trudny musi mieć w PR pytania o zachowanie i listę dla programisty.</p></div>
+     </div>
+    </div>
     <div class="ar"></div>
-    <div class="blk m"><div class="top"><span class="who">Developer DS + Designer</span><span class="badge">Ręcznie</span></div>
-     <h4>Sprawdzenie na lokalnym Storybooku i review PR</h4><p>Przed merge'em <code>npm run dev</code> na <code>figma-sync</code> (sam sprawdza, czy pakiety są zainstalowane, i każe uruchomić <code>npm install</code>, gdy czegoś brakuje): czy kolory i komponent zgadzają się z Figmą w zakładce Design, a w zakładce „Kod komponentu”, czy klasy pochodzą z właściwych zmiennych Figmy. Publiczny Storybook pokaże zmianę dopiero po merge'u. Treść PR z pytaniami agent wkleja do czatu: designer odpowiada tam, a agent zapisuje odpowiedzi w PR. Komponent średni albo trudny (np. Dialog, Combobox): w PR są też pytania o zachowanie do designera i lista „Do sprawdzenia przez programistę”, a merge czeka, aż programista zatwierdzi PR. <span class="t">5–15 min</span></p></div>
+    <div class="gates">
+     <p>Review, równolegle</p>
+     <div class="g3">
+      <div class="blk m"><div class="top"><span class="who">Designer</span><span class="badge">Ręcznie</span></div>
+       <h4>Wygląd na lokalnym Storybooku</h4><p><code>npm run dev</code> na <code>figma-sync</code>, zakładka Design obok story. Odpowiedzi na pytania w czacie. <span class="t">5–10 min</span></p></div>
+      <div class="blk m"><div class="top"><span class="who">Developer DS</span><span class="badge">Ręcznie</span></div>
+       <h4>Kod i zmienne</h4><p>Zakładka „Kod komponentu”: czy klasy pochodzą z właściwych zmiennych Figmy. Średni i trudny: lista „Do sprawdzenia przez programistę” i Approve. <span class="t">5–15 min</span></p></div>
+     </div>
+    </div>
     <div class="ar"></div>
-    <div class="dec"><h4>Zgadza się z Figmą?</h4><p><b>Nie:</b> komentarz w PR, ponowne <code>/sync-design-system</code> albo ręczna poprawka, wraca do CI ↺</p></div>
+    <div class="dec"><h4>Zgadza się z Figmą?</h4><p><b>Nie:</b> komentarz w PR, ponowne <code>/sync-design-system</code> albo ręczna poprawka, wraca do CI ↺ Publiczny Storybook pokaże zmianę dopiero po merge'u.</p></div>
     <div class="ar"><span>Tak: merge</span></div>
    </section>
 
    <section class="phase v2">
     <h3 class="ph-t">Repo design systemu</h3>
-    <div class="blk"><div class="top"><span class="who">CI</span><span class="badge">Automat</span></div>
-     <h4>Testy i build Storybooka</h4></div>
-    <div class="ar"></div>
     <div class="gates">
-     <p>Bramki w PR, działają równolegle</p>
+     <p>Bramki w PR, równolegle</p>
      <div class="g3">
+      <div class="blk"><div class="top"><span class="who">CI</span><span class="badge">Automat</span></div>
+       <h4>Testy, build, nazwy tokenów</h4><p>Jak dziś, razem z sekcjami PR.</p></div>
       <div class="blk"><div class="top"><span class="who">uiMatch + Chromatic</span><span class="badge">Automat</span></div>
        <h4>Wygląd: Figma ↔ Storybook</h4><p>Zgodność z Figmą ≥ 95/100, plus regresje w innych komponentach.</p></div>
       <div class="blk"><div class="top"><span class="who">TS, ESLint, Stylelint, axe</span><span class="badge">Automat</span></div>
@@ -319,24 +313,26 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <section class="phase">
     <h3 class="ph-t">Wydanie</h3>
     <div class="blk"><div class="top"><span class="who">Changesets</span><span class="badge">Automat</span></div>
-     <h4>Nowa wersja + CHANGELOG</h4><p>Zaraz po merge'u do main podbija wersję w PR „Version Packages”, sam go merguje, publikuje <code>@firma/ds</code> do GitHub Packages i robi GitHub Release.</p></div>
-    <p class="note rel">Nawet gdy zmiana poszła dwoma PR-ami, do aplikacji wychodzi jedna wersja, o ile oba PR-y weszły przed wydaniem.</p>
+     <h4>Nowa wersja + CHANGELOG</h4><p>Zaraz po merge'u do main podbija wersję w PR „Version Packages”, sam go merguje, publikuje <code>@firma/ds</code> do GitHub Packages i robi GitHub Release. Jeden zmergowany PR „Figma sync” to jedna wersja.</p></div>
     <div class="ar"></div>
-    <div class="blk goal"><div class="top"><span class="who">GitHub Action</span><span><span class="badge">Automat</span><span class="badge g">Storybook gotowy</span></span></div>
-     <h4>Deploy nowej wersji Storybooka</h4></div>
-    <div class="ar"></div>
-    <div class="blk pl"><div class="top"><span class="who">Slack / Teams</span><span class="badge">Plan</span></div>
-     <h4>Wiadomość na #design-system</h4><p>Wersja, changelog, link do Storybooka.</p></div>
+    <div class="gates">
+     <p>Po wydaniu, równolegle</p>
+     <div class="g3">
+      <div class="blk goal"><div class="top"><span class="who">GitHub Action</span><span><span class="badge">Automat</span><span class="badge g">Storybook gotowy</span></span></div>
+       <h4>Deploy nowej wersji Storybooka</h4></div>
+      <div class="blk"><div class="top"><span class="who">Renovate</span><span class="badge">Automat</span></div>
+       <h4>PR „Update @firma/ds 1.4.0 → 1.5.0”</h4><p>Osobno w każdej z 4 aplikacji, z changelogiem w opisie.</p></div>
+      <div class="blk pl"><div class="top"><span class="who">Slack / Teams</span><span class="badge">Plan</span></div>
+       <h4>Wiadomość na #design-system</h4><p>Wersja, changelog, link do Storybooka.</p></div>
+     </div>
+    </div>
     <div class="ar"></div>
    </section>
 
    <section class="phase">
     <h3 class="ph-t">4 aplikacje (każda w swoim repo)</h3>
-    <div class="blk"><div class="top"><span class="who">Renovate</span><span class="badge">Automat</span></div>
-     <h4>PR „Update @firma/ds 1.4.0 → 1.5.0”</h4><p>Osobno w każdej z 4 aplikacji, z changelogiem w opisie.</p></div>
-    <div class="ar"></div>
     <div class="blk"><div class="top"><span class="who">CI aplikacji</span><span class="badge">Automat</span></div>
-     <h4>Testy aplikacji na nowej wersji DS</h4></div>
+     <h4>Testy aplikacji na nowej wersji DS</h4><p>W PR od Renovate.</p></div>
     <div class="ar"></div>
     <div class="dec"><h4>Typ wersji?</h4></div>
    </section>
@@ -371,8 +367,8 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <div class="key"><span>zawsze</span><span class="x">tylko w wyjątkach</span></div>
    <ul class="list">
     <li><div><b>Designer</b><span>Zmienia komponent lub zmienne w Figmie</span></div><em>praca projektowa</em></li>
-    <li><div><b>Designer</b><span>Publish biblioteki z opisem (obie ścieżki)</span></div><em>1 min</em></li>
-    <li><div><b>Developer DS</b><span><code>/sync-design-system</code> z komendą z issue (obie ścieżki)</span></div><em>1 min</em></li>
+    <li><div><b>Designer</b><span>Publish biblioteki z opisem</span></div><em>1 min</em></li>
+    <li><div><b>Developer DS</b><span><code>/sync-design-system</code> z linkiem z issue</span></div><em>1 min</em></li>
     <li class="x"><div><b>Developer DS + Designer</b><span>Review z raportem, gdy bramka jest czerwona albo zmiana to major</span></div><em>5–15 min</em></li>
     <li class="x"><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko major</span></div><em>5 min+</em></li>
    </ul>
@@ -390,9 +386,9 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <p class="sub">Wszystkie 5 ręcznych kroków w jednym miejscu.</p>
    <ul class="list">
     <li><div><b>Designer</b><span>Zmienia komponent lub zmienne w Figmie</span></div><em>praca projektowa</em></li>
-    <li><div><b>Designer</b><span>Publish biblioteki z opisem (obie ścieżki)</span></div><em>1 min</em></li>
-    <li><div><b>Developer DS</b><span><code>/sync-design-system</code> z komendą z issue (obie ścieżki)</span></div><em>1 min</em></li>
-    <li><div><b>Developer DS + Designer</b><span>Sprawdzenie na lokalnym Storybooku (<code>npm run dev</code>), potem review i merge PR w repo DS</span></div><em>5–15 min</em></li>
+    <li><div><b>Designer</b><span>Publish biblioteki z opisem</span></div><em>1 min</em></li>
+    <li><div><b>Developer DS</b><span><code>/sync-design-system</code> z linkiem z issue</span></div><em>1 min</em></li>
+    <li><div><b>Developer DS + Designer</b><span>Równolegle: designer sprawdza wygląd na lokalnym Storybooku (<code>npm run dev</code>), developer kod. Potem merge PR w repo DS</span></div><em>5–15 min</em></li>
     <li><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko minor i major</span></div><em>5 min+</em></li>
    </ul>
    <div class="per">
@@ -431,7 +427,7 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <tr><td data-l="Pojęcie">Design token</td><td data-l="Co to jest">Nazwana decyzja projektowa (kolor, rozmiar, odstęp) zapisana jako dane, np. color.primary = #0055FF.</td><td data-l="U nas"><span class="st ok">działa</span>Komponenty w kodzie używają wyłącznie tokenów. W pilocie jest ich 289.</td></tr>
    <tr><td data-l="Pojęcie">DTCG</td><td data-l="Co to jest">Standard formatu tokenów od W3C Design Tokens Community Group.</td><td data-l="U nas"><span class="st ok">działa</span>Format naszego pliku <code>tokens.json</code>.</td></tr>
    <tr><td data-l="Pojęcie">tokens.json</td><td data-l="Co to jest">Plik ze wszystkimi tokenami w repo DS.</td><td data-l="U nas"><span class="st ok">działa</span><code>/sync-design-system</code> zapisuje go na branchu <code>figma-sync</code> skryptem <code>figma-tokens.mjs</code>. Nikt nie edytuje go ręcznie. Format jak z Tokens Studio, więc build się nie zmienił.</td></tr>
-   <tr><td data-l="Pojęcie">Tokens Studio</td><td data-l="Co to jest">Plugin do Figmy, który zarządza tokenami i synchronizuje je z GitHubem.</td><td data-l="U nas">Nieużywane od 17.12.2026. Do tego dnia designer robił w nim Import Variables i push (ścieżka A). Zostawiło po sobie format <code>tokens.json</code>.</td></tr>
+   <tr><td data-l="Pojęcie">Tokens Studio</td><td data-l="Co to jest">Plugin do Figmy, który zarządza tokenami i synchronizuje je z GitHubem.</td><td data-l="U nas">Nieużywane od 17.12.2026. Do tego dnia designer robił w nim Import Variables i osobny push tokenów. Zostawiło po sobie format <code>tokens.json</code>.</td></tr>
    <tr><td data-l="Pojęcie">Odciski tokenów</td><td data-l="Co to jest">Krótkie skróty (hashe) każdego tokenu z <code>tokens.json</code>.</td><td data-l="U nas"><span class="st ok">działa</span>Agent wysyła je do Figmy, a Figma odsyła tylko tokeny, których skrót się nie zgadza. Zastąpiły ręczny push tokenów z Tokens Studio.</td></tr>
    <tr><td data-l="Pojęcie">Style Dictionary</td><td data-l="Co to jest">Narzędzie, które zamienia tokens.json na pliki dla platform: CSS, JS, Tailwind.</td><td data-l="U nas"><span class="st ok">działa</span>Uruchamia się samo w workflow „Figma sync – tokeny”. Przerywa build przy błędnym tokenie.</td></tr>
    <tr><td data-l="Pojęcie">Zmienne CSS</td><td data-l="Co to jest">Zmienne w CSS, np. <code>var(--ds-color-primary)</code>.</td><td data-l="U nas"><span class="st ok">działa</span>Główny format wyjściowy tokenów: plik <code>tokens.css</code>.</td></tr>
@@ -526,9 +522,7 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
   </tbody></table>
   <h3 id="procesy">Nasze procesy</h3><p class="gl-sub">Rozgałęzienia i kolejność kroków pokazuje schemat wyżej (wersja 1 i wersja 2).</p>
   <table class="stack proc"><thead><tr><th>Proces</th><th>Kiedy</th><th>Przebieg</th><th>Ręcznie</th></tr></thead><tbody>
-   <tr><td data-l="Proces">Ścieżka A: tokeny</td><td data-l="Kiedy">Zmieniły się tylko wartości: kolor, typografia, spacing, radius.</td><td data-l="Przebieg"><span class="st ok">działa</span>Sprawdzone 17.12.2026: agent odczytał ze zmiennych Figmy 2 zmienione kolory (background, input) i wydał je w 0.3.0. Publish → issue „Zmieniono: tokeny” → <code>/sync-design-system tokeny</code>: agent czyta zmienne Figmy, nanosi różnice na <code>tokens.json</code>, build tokenów → PR „Figma sync” → CI z kontrolą nazw. Odczyt sprawdzony (0 różnic na 761 tokenach), pełna zmiana koloru jeszcze nie.</td><td data-l="Ręcznie">Publish (designer), <code>/sync-design-system tokeny</code> (developer DS).</td></tr>
-   <tr><td data-l="Proces">Ścieżka B: komponent</td><td data-l="Kiedy">Zmieniła się struktura: wariant, prop, stan, układ.</td><td data-l="Przebieg"><span class="st ok">działa</span>Publish → webhook → Worker → issue → <code>/sync-design-system</code> → agent → PR „Figma sync” → CI.</td><td data-l="Ręcznie">Publish (designer), <code>/sync-design-system</code> (developer DS).</td></tr>
-   <tr><td data-l="Proces">Tokeny i komponent naraz</td><td data-l="Kiedy">Obie zmiany w jednej sesji designera.</td><td data-l="Przebieg"><span class="st ok">działa</span>Sprawdzone 17.12.2026: jedno uruchomienie dało tokeny i 3 komponenty Radio w PR #60. Jeden Publish, jedno <code>/sync-design-system</code>: najpierw tokeny, potem komponent. Obie zmiany trafiają do jednego PR „Figma sync”.</td><td data-l="Ręcznie">Publish, <code>/sync-design-system</code>.</td></tr>
+   <tr><td data-l="Proces">Sync z Figmy (jedna ścieżka)</td><td data-l="Kiedy">Każda zmiana w bibliotece: wartości tokenów, struktura komponentu albo oba naraz.</td><td data-l="Przebieg"><span class="st ok">działa</span>Od 18.12 na schemacie jedna ścieżka. Wcześniej były dwie (A: tokeny, B: komponent), bo tokeny szły osobnym pushem z Tokens Studio. Publish → webhook → Worker → issue → <code>/sync-design-system &lt;link&gt;</code> → agent: najpierw tokeny, potem komponenty → PR „Figma sync” → CI → review. Sprawdzone 17.12.2026: 2 zmienione kolory odczytane ze zmiennych Figmy i wydane w 0.3.0, a jedno uruchomienie dało tokeny i 3 komponenty Radio w PR #60. Same tokeny: <code>/sync-design-system tokeny</code>.</td><td data-l="Ręcznie">Publish (designer), <code>/sync-design-system</code> (developer DS), review.</td></tr>
    <tr><td data-l="Proces">Komponent opublikowany wcześniej, którego nie ma w kodzie</td><td data-l="Kiedy">Komponent jest w bibliotece Figmy, ale nie ma go w Storybooku (Publish był przed podłączeniem webhooka albo issue zamknięto bez synca).</td><td data-l="Przebieg"><span class="st ok">działa</span>Sprawdzone 17.12.2026 na stronie Radio. Bez nowego Publish i bez issue. W Figmie skopiuj link do zestawu wariantów albo do całej strony (Copy link to selection). W Claude Code: <code>/sync-design-system &lt;link&gt;</code>, można podać kilka linków. Przy linku do strony agent pokazuje plan do potwierdzenia: co utworzy, co sprawdzi diffem, co pominie (prywatne <code>_</code> i <code>.</code>, ramki z przykładami). Najwyżej 5 komponentów na uruchomienie, na resztę daje gotową komendę. Każdy nowy komponent dostaje kod, story, wpis w <code>figma-map.json</code> i zrzut. Changeset minor, więc w aplikacjach Renovate czeka na review.</td><td data-l="Ręcznie">Link i <code>/sync-design-system</code>, potem lokalny Storybook i merge.</td></tr>
    <tr><td data-l="Proces">Usunięty albo przemianowany token</td><td data-l="Kiedy">Zmienna zniknęła z Figmy.</td><td data-l="Przebieg"><span class="st ok">działa</span>CI zatrzymuje PR z listą nazw. Pomyłka → przywrócenie w Figmie. Celowo → changeset major.</td><td data-l="Ręcznie">Decyzja designera.</td></tr>
    <tr><td data-l="Proces">Review w repo DS (wersja 1)</td><td data-l="Kiedy">Każdy PR.</td><td data-l="Przebieg"><span class="st ok">działa</span>Developer sprawdza kod, designer wygląd. Pytania z PR designer dostaje w czacie Claude Code, razem z całą treścią PR, i tam odpowiada. Przy komponencie średnim albo trudnym designer odpowiada też na pytania o zachowanie, a programista sprawdza punkty z listy „Do sprawdzenia przez programistę” i zatwierdza PR (Approve). Niezgodność → poprawka i ponowne CI.</td><td data-l="Ręcznie">Zawsze, 5–15 min.</td></tr>
@@ -546,13 +540,13 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
   </tbody></table>
   <h3 id="pomiary">Pomiary pilota</h3><p class="gl-sub">Z prawdziwych PR-ów z 14–15.12.2026. Wydanie i Renovate uruchamialiśmy ręcznie, żeby nie czekać na harmonogram. Noc 15/16.12 bez ręcznych kroków: Renovate otworzył PR z 0.2.2 o 2:43 i sam zmergował go o 8:46, CI aplikacji zielone. Harmonogram wydań (raz na dobę) usunęliśmy 16.12: dokładał do doby czekania, a GitHub i tak nie trzymał godziny.</p>
   <table class="stack proc"><thead><tr><th>Scenariusz</th><th>Praca ręczna</th><th>Od zmiany do aplikacji</th><th>Poprawki po automacie</th></tr></thead><tbody>
-   <tr><td data-l="Scenariusz">Zmiana koloru (ścieżka A)</td><td data-l="Praca ręczna">ok. 30 s push w Tokens Studio + review PR (pomiar sprzed 17.12, z Tokens Studio)</td><td data-l="Od zmiany do aplikacji">PR z gotowym CSS po 20 s. Patch w aplikacji wszedł sam 5 min po wydaniu.</td><td data-l="Poprawki po automacie">0</td></tr>
-   <tr><td data-l="Scenariusz">Nowy rozmiar Switcha (ścieżka B)</td><td data-l="Praca ręczna">ok. 1 min Publish + 1 min <code>/sync-design-system</code> + review w DS i w aplikacji</td><td data-l="Od zmiany do aplikacji">ok. 8 min od Publish do merge'u w aplikacji: issue → kod po 1,5 min → wydanie → PR w aplikacji.</td><td data-l="Poprawki po automacie">0 commitów. 1 wartość bez tokenu (przesunięcie kółka) rozwiązana bez wartości arbitralnej, 1 pytanie do designera.</td></tr>
+   <tr><td data-l="Scenariusz">Zmiana koloru (same tokeny)</td><td data-l="Praca ręczna">ok. 30 s push w Tokens Studio + review PR (pomiar sprzed 17.12, z Tokens Studio)</td><td data-l="Od zmiany do aplikacji">PR z gotowym CSS po 20 s. Patch w aplikacji wszedł sam 5 min po wydaniu.</td><td data-l="Poprawki po automacie">0</td></tr>
+   <tr><td data-l="Scenariusz">Nowy rozmiar Switcha (komponent)</td><td data-l="Praca ręczna">ok. 1 min Publish + 1 min <code>/sync-design-system</code> + review w DS i w aplikacji</td><td data-l="Od zmiany do aplikacji">ok. 8 min od Publish do merge'u w aplikacji: issue → kod po 1,5 min → wydanie → PR w aplikacji.</td><td data-l="Poprawki po automacie">0 commitów. 1 wartość bez tokenu (przesunięcie kółka) rozwiązana bez wartości arbitralnej, 1 pytanie do designera.</td></tr>
    <tr><td data-l="Scenariusz">Usunięty token</td><td data-l="Praca ręczna">decyzja: przywrócić nazwę albo changeset major</td><td data-l="Od zmiany do aplikacji">CI zatrzymał PR z listą nazw po 30 s.</td><td data-l="Poprawki po automacie">0</td></tr>
    <tr><td data-l="Scenariusz">Tokeny i komponent naraz</td><td data-l="Praca ręczna">push + Publish + <code>/sync-design-system</code> (pomiar sprzed 17.12, z Tokens Studio)</td><td data-l="Od zmiany do aplikacji">Obie zmiany w jednym PR „Figma sync”, jedna wersja patch. Push → PR z CSS po 20 s.</td><td data-l="Poprawki po automacie">0 w kodzie. Agent najpierw zapytał designera, co zmienił: dodaliśmy zrzut i automatyczny diff. Powtórka 1:1 16.12: diff sam wykrył radius i odstęp w Buttonie, issue miało 1 wiersz. Wyszło: brak changesetu tokenów (poprawione) i brak podglądu zmiany przed merge'em (dodane sprawdzenie na lokalnym Storybooku).</td></tr>
   </tbody></table>
   <p class="gl-sub">Poza schematem trzeba było ręcznie: jednorazowo skonfigurować dostępy (tokeny, sekrety, webhook), a w trakcie budowy dopisać 4 reguły po tym, co umknęło agentowi (układ stories, kursor na przyciskach, kod do skopiowania, szerokości Tailwinda). Każda reguła ma teraz automatyczny test. Storybook na GitHub Pages po wydaniu pokazuje nową wersję z opóźnieniem do 10 min (cache przeglądarki). Przypadkowy Publish całej biblioteki 15.12 założył 18 issue po kilkaset wierszy: od tej pory paczki bez komponentów z kodu są pomijane, a warianty łączą się w jeden wiersz. Publish ze zmianą kolorów 17.12 założył 12 issue, bo Figma podzieliła go na 26 webhooków, a sync bez numeru issue żadnego nie zamknął: teraz części jednego Publish łączą się w jedno issue, a skill sam je zamyka.</p>
-  <div class="gl-two"><div><h3 id="ustalenia">Ustalenia</h3><ul><li>Plan Figmy: Professional. Stack: React. Repozytoria: GitHub.</li><li>Źródło prawdy: tylko Figma, zmiany płyną w jedną stronę (Figma → kod).</li><li>Odbiorcy: 4 aplikacje. Wydanie nowej wersji DS: zaraz po merge'u (od 16.12; wcześniej raz dziennie).</li><li>Wspólny branch i PR dla zmian z Figmy: <code>figma-sync</code> / „Figma sync”.</li><li>Tokeny: od 17.12 czyta je <code>/sync-design-system</code> prosto ze zmiennych Figmy. Tokens Studio i osobny push designera nie są już potrzebne.</li><li>Pilot (od 14.12.2026): repo <code>ds-storybook-pilot</code>, React + TypeScript + Tailwind v4, Storybook na GitHub Pages, paczka <code>@konradkolibski/ds-pilot</code> 0.2.3, aplikacja testowa <code>ds-pilot-app</code>.</li><li>Sprawdzone od początku do końca: zmiana koloru (ścieżka A), nowy rozmiar Switcha (ścieżka B) i alarm przy usuniętym tokenie, aż do aplikacji testowej. Poprawka (patch) wchodzi do aplikacji sama.</li></ul></div>
+  <div class="gl-two"><div><h3 id="ustalenia">Ustalenia</h3><ul><li>Plan Figmy: Professional. Stack: React. Repozytoria: GitHub.</li><li>Źródło prawdy: tylko Figma, zmiany płyną w jedną stronę (Figma → kod).</li><li>Odbiorcy: 4 aplikacje. Wydanie nowej wersji DS: zaraz po merge'u (od 16.12; wcześniej raz dziennie).</li><li>Wspólny branch i PR dla zmian z Figmy: <code>figma-sync</code> / „Figma sync”.</li><li>Tokeny: od 17.12 czyta je <code>/sync-design-system</code> prosto ze zmiennych Figmy. Tokens Studio i osobny push designera nie są już potrzebne.</li><li>Pilot (od 14.12.2026): repo <code>ds-storybook-pilot</code>, React + TypeScript + Tailwind v4, Storybook na GitHub Pages, paczka <code>@konradkolibski/ds-pilot</code> 0.2.3, aplikacja testowa <code>ds-pilot-app</code>.</li><li>Sprawdzone od początku do końca: zmiana koloru, nowy rozmiar Switcha i alarm przy usuniętym tokenie, aż do aplikacji testowej. Poprawka (patch) wchodzi do aplikacji sama.</li></ul></div>
   <div><h3>Otwarte pytania</h3><ul class="q"><li>Czy aplikacje używają Tailwinda?</li><li>Czy 4 aplikacje są w osobnych repo, czy w monorepo?</li><li>Kto z developerów ma miejsce Dev albo Full w Figmie (potrzebne do Figma MCP)?</li><li>Docelowa nazwa paczki DS.</li></ul></div></div>
  </div>
 </section>
