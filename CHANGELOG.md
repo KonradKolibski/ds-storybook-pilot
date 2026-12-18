@@ -1,5 +1,13 @@
 # @konradkolibski/ds-pilot
 
+## 0.3.2
+
+### Patch Changes
+
+- [#72](https://github.com/KonradKolibski/ds-storybook-pilot/pull/72) [`b02f4f3`](https://github.com/KonradKolibski/ds-storybook-pilot/commit/b02f4f31e9a49275ba5c155ddf00a4b3fc9d154f) Thanks [@KonradKolibski](https://github.com/KonradKolibski)! - Tokeny zaktualizowane z Figmy.
+
+- [#72](https://github.com/KonradKolibski/ds-storybook-pilot/pull/72) [`f34f27b`](https://github.com/KonradKolibski/ds-storybook-pilot/commit/f34f27b5da5fa9ee295ebf53126bca1bb9a82736) Thanks [@KonradKolibski](https://github.com/KonradKolibski)! - Button: zaokrąglenie z radius-md na radius-2xl we wszystkich rozmiarach.
+
 ## 0.3.1
 
 ### Patch Changes
