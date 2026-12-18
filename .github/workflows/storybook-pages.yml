@@ -1,4 +1,4 @@
-# Deploy Storybooka na GitHub Pages. Uruchamiany po wydaniu (release.yml) albo ręcznie.
+# Deploy Storybooka na GitHub Pages. Uruchamiany po każdym merge'u do main (release.yml) albo ręcznie.
 name: Storybook na Pages
 
 on:
