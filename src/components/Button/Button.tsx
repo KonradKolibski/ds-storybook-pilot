@@ -44,10 +44,10 @@ const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
 };
 
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  xs: 'gap-md rounded-md px-sm py-xs text-mini leading-mini',
-  sm: 'gap-md rounded-md px-sm py-xs text-small leading-small',
-  md: 'min-h-4xl gap-md rounded-md px-md py-out-of-scale-2-5 text-small leading-small',
-  lg: 'min-h-5xl gap-md rounded-md px-md py-sm text-regular leading-regular',
+  xs: 'gap-md rounded-2xl px-sm py-xs text-mini leading-mini',
+  sm: 'gap-md rounded-2xl px-sm py-xs text-small leading-small',
+  md: 'min-h-4xl gap-md rounded-2xl px-md py-out-of-scale-2-5 text-small leading-small',
+  lg: 'min-h-5xl gap-md rounded-2xl px-md py-sm text-regular leading-regular',
 };
 
 const iconSizes: Record<NonNullable<ButtonProps['size']>, string> = {
