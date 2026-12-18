@@ -4,6 +4,7 @@
   "components": [
     {
       "name": "Button",
+      "poziom": "łatwy",
       "figmaNodeId": "1953:29720",
       "componentSetKey": "1277066882a89ce46809f00021476b8809b3a425",
       "source": "src/components/Button/Button.tsx",
@@ -11,6 +12,7 @@
     },
     {
       "name": "Badge",
+      "poziom": "łatwy",
       "figmaNodeId": "1953:31170",
       "componentSetKey": "2366949aa51e2bcec849ec3e5aa9350802999c39",
       "source": "src/components/Badge/Badge.tsx",
@@ -18,6 +20,7 @@
     },
     {
       "name": "Switch",
+      "poziom": "łatwy",
       "figmaNodeId": "1953:13000",
       "componentSetKey": "2d221f9a69ee902fb8b9ce534eb34491cc03d5b5",
       "source": "src/components/Switch/Switch.tsx",
@@ -25,6 +28,7 @@
     },
     {
       "name": "Radio",
+      "poziom": "łatwy",
       "figmaNodeId": "1953:15087",
       "componentSetKey": "0fb800a3b0a8487ba4b21f05ad522cb5cc079806",
       "source": "src/components/Radio/Radio.tsx",
@@ -32,6 +36,7 @@
     },
     {
       "name": "RadioGroup",
+      "poziom": "łatwy",
       "figmaNodeId": "1953:15164",
       "componentSetKey": "311ef22f64750489350d67b6d55eb1de88d58b94",
       "source": "src/components/RadioGroup/RadioGroup.tsx",
@@ -39,6 +44,7 @@
     },
     {
       "name": "RichRadioContainer",
+      "poziom": "łatwy",
       "figmaNodeId": "2256:19124",
       "componentSetKey": "e0675b9b50b8c2116b7081bda8d6fe638be39886",
       "source": "src/components/RichRadioContainer/RichRadioContainer.tsx",

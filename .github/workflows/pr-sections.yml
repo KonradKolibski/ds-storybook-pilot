@@ -1,0 +1,32 @@
+# Komponent średni albo trudny (figma-map.json, pole „poziom”) wymaga w opisie PR
+# sekcji „Pytania o zachowanie” i „Do sprawdzenia przez programistę”. Skill sync-design-system, sekcja „Poziom trudności”.
+# Osobny workflow, bo uruchamia się też po edycji opisu PR (edited), a pełne CI nie musi.
+name: Sekcje PR
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  sections:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Opis PR ma sekcje dla komponentów średnich i trudnych
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only "$BASE_SHA"...HEAD > "$RUNNER_TEMP/changed.txt"
+          node scripts/component-level.mjs pr "$RUNNER_TEMP/changed.txt"

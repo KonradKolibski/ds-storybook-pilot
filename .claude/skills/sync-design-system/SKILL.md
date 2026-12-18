@@ -25,6 +25,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
    - Link nie musi pochodzić z issue. Komponent opublikowany wcześniej, którego nie ma w kodzie, synchronizujesz tak samo: designer kopiuje link (Copy link to selection), bez nowego Publish i bez numeru issue. To nowy komponent (krok 6) i changeset minor.
    - Dla każdego linku uruchom `scripts/figma-page-components.js` przez `use_figma` (tylko odczyt, `__NODE_ID__` = node z linku). Link do zestawu wariantów da jeden komponent, link do strony, sekcji albo ramki da wszystkie komponenty główne w środku. Instancji skrypt nie zwraca, więc przykłady zbudowane z instancji odpadają same.
    - Połącz wyniki w jeden plik JSON i uruchom `node scripts/figma-plan.mjs <plik>`. Dzieli listę na: „sprawdzę” (są w `figma-map.json`), „utworzę” (nowe), „pominięte” (nazwa od `.` albo `_` = prywatne; ramka lub sekcja „Examples”, „Usage”, „Docs”, „Przykłady” = przykłady) i „na następny raz” (ponad limit 5 na uruchomienie, z gotową komendą).
+   - Każdemu komponentowi z planu nadaj poziom trudności (sekcja „Poziom trudności” niżej) i pokaż go w planie. Najwyżej jeden komponent trudny na uruchomienie.
    - Gdy plan ma więcej niż jeden komponent albo cokolwiek pominiętego: pokaż go designerowi i poczekaj na potwierdzenie. Designer może dopisać „bez X” albo „dodaj też X”. Przy jednym komponencie z linku do zestawu idź dalej bez pytania.
    - Kroki 4–10 wykonaj dla każdego komponentu z planu po kolei, każdy kończąc osobnym commitem (krok 11). Komponent z „sprawdzę”, dla którego diff w kroku 5 jest pusty, pomiń bez commita i wypisz w raporcie jako „bez zmian”.
 
@@ -76,6 +77,44 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 12. **Raport dla użytkownika** (po polsku): krótkie podsumowanie, a pod nim **cała aktualna treść PR** (`gh pr view <numer> --json body --jq .body`) wklejona w czacie, z pytaniami do designera (wartości bez tokenów, niejasne warianty) jako numerowaną listą. Designer odpowiada w czacie, bez wchodzenia na GitHuba.
     - Odpowiedzi designera: nanieś zmiany w kodzie, gdy trzeba, a decyzje dopisz komentarzem do PR (`gh pr comment`, „Odpowiedzi designera: 1. … 2. …”). Pytanie z odpowiedzią przekreśl w opisie PR (`~~…~~` + odpowiedź) i wklej nową treść PR do czatu.
     Raport kończy się zawsze tym samym krokiem: przed merge'em uruchom `npm run dev` na `figma-sync` (gdy zgłosi brak pakietów: `npm install`) i porównaj story z Figmą w zakładce Design (kolory z tokenów i zmieniony komponent). W zakładce „Kod komponentu” obok sprawdź, czy klasy pochodzą z właściwych zmiennych Figmy. Merge dopiero, gdy się zgadza.
+    - PR z komponentem średnim albo trudnym: merge dopiero, gdy programista zatwierdzi PR na GitHubie (Approve). Napisz to w raporcie.
+
+## Poziom trudności
+
+Poziom wpisz w `figma-map.json` (`"poziom": "łatwy"`, `"średni"` albo `"trudny"`). Przy wątpliwości wybierz wyższy.
+
+| Poziom | Po czym poznać | Przykłady |
+| --- | --- | --- |
+| łatwy | tylko wygląd i stany (hover, focus, disabled); zachowanie daje sama przeglądarka | Button, Badge, Avatar, Icon Button, Radio na natywnym `input` |
+| średni | własna obsługa klawiatury między elementami albo rozwijanie i zwijanie | Tabs, Accordion, Button Group, Toggle Group |
+| trudny | warstwa nad stroną, pułapka fokusu (fokus nie wychodzi poza okno), lista z filtrowaniem, pozycjonowanie względem innego elementu | Dialog, Combobox, Dropdown Menu, Tooltip, Sidebar |
+
+### Co robisz na każdym poziomie
+
+- **Łatwy:** kroki jak wyżej.
+- **Średni i trudny:** zachowanie z gotowej biblioteki (Radix), nie pisane od zera. Wygląd dalej tylko z tokenów.
+- **Średni i trudny:** test zachowania obok komponentu, `src/components/<Nazwa>/<Nazwa>.test.tsx`, np. „Escape zamyka okno”, „strzałka w prawo przechodzi do następnej zakładki”. Przy pierwszym takim komponencie dodaj Vitest i Testing Library i dopisz `vitest run` do `npm test`.
+- **Trudny:** najpierw części (np. pole, tag, lista), każda jako osobny komponent i osobny commit, potem całość.
+
+`npm test` (`scripts/component-level.test.mjs`) pilnuje, że każdy wpis ma poziom, a średni i trudny mają test zachowania, który `npm test` uruchamia.
+
+### Pytania o zachowanie (średni i trudny)
+
+Figma nie pokazuje zachowania, więc go nie zgadujesz. W opisie PR sekcja `## Pytania o zachowanie`: każde pytanie z Twoją propozycją, żeby designer mógł odpisać „tak” albo „nie, …”, np. „Kliknięcie poza oknem zamyka Dialog. Zostawić?”. Propozycje bierz ze wzorców WAI-ARIA (APG). Pytaj zawsze o:
+
+1. Zamykanie: Escape, kliknięcie poza komponentem, przycisk X.
+2. Fokus: gdzie trafia po otwarciu i gdzie wraca po zamknięciu.
+3. Klawiaturę: strzałki, Home i End, czy z końca listy wraca na początek.
+4. Animację: czy jest i ile trwa.
+5. Długą treść: przewijanie, ucinanie tekstu, mały ekran.
+
+Odpowiedzi obsługujesz jak inne pytania do designera (krok 12).
+
+### Do sprawdzenia przez programistę
+
+W opisie PR sekcja `## Do sprawdzenia przez programistę`: każdy punkt to `plik:linia` i jedno zdanie, czego nie jesteś pewien. Obowiązkowa przy komponencie średnim i trudnym. Przy łatwym dodaj ją zawsze, gdy masz jakąkolwiek wątpliwość co do kodu.
+
+CI (`.github/workflows/pr-sections.yml`) blokuje PR, który zmienia komponent średni albo trudny, a nie ma obu sekcji z co najmniej jednym punktem.
 
 ## Dopisywanie reguł
 
@@ -91,3 +130,4 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 | 2026-12-17 | Designer musiał wchodzić na GitHuba, żeby przeczytać PR i odpowiedzieć na pytania | Krok 12: pełna treść PR w czacie, odpowiedzi agent zapisuje komentarzem w PR |
 | 2026-12-17 | Lokalny Storybook nie miał zakładki Design, bo po pobraniu zmian nikt nie uruchomił `npm install` | Krok 2: `npm install`; `npm run dev` sprawdza pakiety (`scripts/check-deps.mjs`) |
 | 2026-12-17 | Designer nie widział w Storybooku, z jakich zmiennych zbudowany jest komponent | Zakładka „Kod komponentu” i sekcja na dole Docs: cały plik i tabela „klasa → zmienna w Figmie → light / dark”; `npm test` sprawdza, że każdy komponent z `figma-map.json` ją ma |
+| 2026-12-18 | Skill nie mówił, jak budować komponenty z zachowaniem, którego Figma nie pokazuje | Sekcja „Poziom trudności”: poziom w `figma-map.json`, biblioteka zachowań, testy zachowania, pytania o zachowanie do designera i przegląd programisty przy średnich i trudnych |
