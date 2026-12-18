@@ -131,7 +131,9 @@ function composeShadows(items) {
 
 const withPx = (v) => (/^-?\d*\.?\d+$/.test(String(v)) ? `${v}px` : v);
 
-export function normalizeTokens(raw) {
+// `origins` (opcjonalna Map): wypełnia ją docelowa ścieżka → nazwa zmiennej w Figmie, np.
+// color.primary → „shadcn colors/general/primary”. Używa jej build-tokens.mjs do tabeli tokenów w Storybooku.
+export function normalizeTokens(raw, origins) {
   // „New empty file” w Tokens Studio może zostawić pusty zestaw bez kolekcji (np. global). Nic nie wnosi, więc go pomijamy.
   const isEmptySet = (k) => !k.includes('/') && leaves(raw[k]).length === 0;
   const all = Object.keys(raw).filter((k) => !k.startsWith('$') && !SKIP_COLLECTIONS.includes(collectionOf(k)) && !isEmptySet(k));
@@ -181,6 +183,11 @@ export function normalizeTokens(raw) {
       if (type) next.$type = type;
       if (type === 'dimension') next.$value = withPx(next.$value);
       assign(set, target, next, `${name} → ${path.join('/')}`);
+      if (origins && collection && !origins.has(target.join('.'))) {
+        const variable = path.join('/');
+        const group = name.slice(0, name.indexOf('/'));
+        origins.set(target.join('.'), variable.startsWith(group) ? variable : `${group} / ${variable}`);
+      }
     }
   }
   return out;

@@ -76,7 +76,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 
 12. **Raport dla użytkownika** (po polsku): krótkie podsumowanie, a pod nim **cała aktualna treść PR** (`gh pr view <numer> --json body --jq .body`) wklejona w czacie, z pytaniami do designera (wartości bez tokenów, niejasne warianty) jako numerowaną listą. Designer odpowiada w czacie, bez wchodzenia na GitHuba.
     - Odpowiedzi designera: nanieś zmiany w kodzie, gdy trzeba, a decyzje dopisz komentarzem do PR (`gh pr comment`, „Odpowiedzi designera: 1. … 2. …”). Pytanie z odpowiedzią przekreśl w opisie PR (`~~…~~` + odpowiedź) i wklej nową treść PR do czatu.
-    Raport kończy się zawsze tym samym krokiem: przed merge'em uruchom `npm run dev` na `figma-sync` (gdy zgłosi brak pakietów: `npm install`) i porównaj story z Figmą w zakładce Design (kolory z tokenów i zmieniony komponent). Merge dopiero, gdy się zgadza.
+    Raport kończy się zawsze tym samym krokiem: przed merge'em uruchom `npm run dev` na `figma-sync` (gdy zgłosi brak pakietów: `npm install`) i porównaj story z Figmą w zakładce Design (kolory z tokenów i zmieniony komponent). W zakładce „Kod komponentu” obok sprawdź, czy klasy pochodzą z właściwych zmiennych Figmy. Merge dopiero, gdy się zgadza.
     - PR z komponentem średnim albo trudnym: merge dopiero, gdy programista zatwierdzi PR na GitHubie (Approve). Napisz to w raporcie.
 
 ## Poziom trudności
@@ -129,4 +129,5 @@ CI (`.github/workflows/pr-sections.yml`) blokuje PR, który zmienia komponent ś
 | 2026-12-17 | Po syncu bez numeru issue 12 issue z jednego Publish zostało otwartych | Krok 11: `figma-close.mjs` sam dobiera `Closes #…`. Workflow łączy części Publish w jedno issue i pomija Publish bez kodu i tokenów |
 | 2026-12-17 | Designer musiał wchodzić na GitHuba, żeby przeczytać PR i odpowiedzieć na pytania | Krok 12: pełna treść PR w czacie, odpowiedzi agent zapisuje komentarzem w PR |
 | 2026-12-17 | Lokalny Storybook nie miał zakładki Design, bo po pobraniu zmian nikt nie uruchomił `npm install` | Krok 2: `npm install`; `npm run dev` sprawdza pakiety (`scripts/check-deps.mjs`) |
+| 2026-12-17 | Designer nie widział w Storybooku, z jakich zmiennych zbudowany jest komponent | Zakładka „Kod komponentu” i sekcja na dole Docs: cały plik i tabela „klasa → zmienna w Figmie → light / dark”; `npm test` sprawdza, że każdy komponent z `figma-map.json` ją ma |
 | 2026-12-18 | Skill nie mówił, jak budować komponenty z zachowaniem, którego Figma nie pokazuje | Sekcja „Poziom trudności”: poziom w `figma-map.json`, biblioteka zachowań, testy zachowania, pytania o zachowanie do designera i przegląd programisty przy średnich i trudnych |

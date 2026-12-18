@@ -1,6 +1,8 @@
 // Buduje tokeny z tokens/tokens.json (format Tokens Studio, DTCG) do:
 //   src/styles/generated/tokens.css  zmienne CSS --ds-* (tryb light w :root, dark w [data-theme="dark"])
 //   src/styles/generated/theme.css   mapowanie na przestrzenie nazw Tailwind v4 (@theme inline)
+//   src/styles/generated/token-map.json  zmienna Tailwinda → zmienna w Figmie i wartości light/dark
+//                                        (zakładka „Kod komponentu” w Storybooku)
 // Zestawy (sets) wymienione w MODES są trybami; pozostałe są wspólne dla wszystkich trybów.
 // Surowe nazwy z Figmy czyści najpierw scripts/normalize-tokens.mjs.
 import fs from 'node:fs/promises';
@@ -22,7 +24,8 @@ const INTERNAL = ['raw-colors'];
 
 register(StyleDictionary);
 
-const raw = normalizeTokens(JSON.parse(await fs.readFile(SRC, 'utf8')));
+const origins = new Map();
+const raw = normalizeTokens(JSON.parse(await fs.readFile(SRC, 'utf8')), origins);
 const sets = Object.keys(raw);
 const baseSets = sets.filter((s) => !MODES.includes(s));
 const modeSets = MODES.filter((m) => sets.includes(m));
@@ -108,12 +111,15 @@ const header = '/* Plik wygenerowany przez scripts/build-tokens.mjs z tokens/tok
 
 const defaultTokens = await resolveTokens(modeSets.includes(DEFAULT_MODE) ? DEFAULT_MODE : null);
 const defaults = new Map(defaultTokens.map((t) => [cssVar(t), value(t)]));
+const modeValues = new Map(); // tryb → (zmienna --ds-* → wartość)
+modeValues.set(DEFAULT_MODE, defaults);
 let tokensCss = `${header}:root {\n${defaultTokens.map((t) => `  ${cssVar(t)}: ${value(t)};`).join('\n')}\n}\n`;
 
 for (const mode of modeSets.filter((m) => m !== DEFAULT_MODE)) {
   const own = new Set(leafPaths(raw[mode]));
   // Także tokeny wspólne, które przez referencję zmieniają wartość w tym trybie (np. cień z kolorem trybu).
   const modeTokens = (await resolveTokens(mode)).filter((t) => own.has(t.path.join('.')) || value(t) !== defaults.get(cssVar(t)));
+  modeValues.set(mode, new Map(modeTokens.map((t) => [cssVar(t), value(t)])));
   tokensCss += `\n[data-theme="${mode}"] {\n${modeTokens.map((t) => `  ${cssVar(t)}: ${value(t)};`).join('\n')}\n}\n`;
 }
 
@@ -136,4 +142,18 @@ const themeCss = `${header}@theme inline {\n${[...themeLines, ...maxWidthLines].
 await fs.mkdir(OUT, { recursive: true });
 await fs.writeFile(path.join(OUT, 'tokens.css'), tokensCss);
 await fs.writeFile(path.join(OUT, 'theme.css'), themeCss);
+const tokenMap = Object.fromEntries(
+  defaultTokens
+    .map((t) => [tailwindName(t), t])
+    .filter(([name]) => name && !name.endsWith('-'))
+    .map(([name, t]) => [
+      name,
+      {
+        css: cssVar(t),
+        figma: origins.get(t.path.join('.')) ?? null,
+        ...Object.fromEntries([...modeValues].map(([mode, values]) => [mode, values.get(cssVar(t)) ?? defaults.get(cssVar(t))])),
+      },
+    ]),
+);
+await fs.writeFile(path.join(OUT, 'token-map.json'), JSON.stringify(tokenMap, null, 2) + '\n');
 console.log(`Tokeny: ${defaultTokens.length} (zestawy: ${baseSets.join(', ')}; tryby: ${modeSets.join(', ') || 'brak'})`);
