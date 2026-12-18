@@ -878,7 +878,7 @@
   "--color-primary": {
     "css": "--ds-color-primary",
     "figma": "shadcn colors/general/primary",
-    "light": "#904a1c",
+    "light": "#6c629f",
     "dark": "#e4e6e7"
   },
   "--color-primary-foreground": {
@@ -890,7 +890,7 @@
   "--color-secondary": {
     "css": "--ds-color-secondary",
     "figma": "shadcn colors/general/secondary",
-    "light": "#f0abfc",
+    "light": "#b1a4db",
     "dark": "#27292a"
   },
   "--color-secondary-foreground": {
