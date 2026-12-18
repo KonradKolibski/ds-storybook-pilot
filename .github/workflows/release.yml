@@ -1,7 +1,8 @@
 # Wydanie zaraz po merge'u do main (Changesets). Review designera i developera dzieje się w PR,
 # więc po merge'u nie ma na co czekać.
 # - push do main z changesetami: Changesets podbija wersję i changelog w PR „Version Packages”,
-#   workflow od razu go merguje i publikuje paczkę do GitHub Packages, robi GitHub Release i deploy Storybooka.
+#   workflow od razu go merguje i publikuje paczkę do GitHub Packages i robi GitHub Release.
+# - każdy push do main (także bez changesetów, np. zmiana samego Storybooka): deploy Storybooka po kroku wydania.
 # - workflow_dispatch: ręczne ponowienie, gdy coś po drodze się nie udało.
 name: Release
 
@@ -82,9 +83,9 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # Zawsze, nie tylko po wydaniu: zmiana samego Storybooka (np. zakładka „Kod komponentu”) nie ma changesetu.
   storybook:
     needs: release
-    if: needs.release.outputs.published == 'true'
     uses: ./.github/workflows/storybook-pages.yml
     permissions:
       contents: read
