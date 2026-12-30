@@ -157,57 +157,19 @@
       "sm/md/sm/md": "wszystkie Size=Large",
       "xs/sm/xs/sm": "pozostałe"
     },
-    "gap": { "md": "pozostałe" },
-    "rad": { "radius-2xl": "pozostałe" },
+    "gap": {
+      "md": "pozostałe"
+    },
+    "rad": {
+      "radius-2xl": "pozostałe"
+    },
     "minH": {
       "4xl": "wszystkie Size=Default",
       "5xl": "wszystkie Size=Large",
       "": "pozostałe"
     },
-    "fill": {
-      "SOLID:shadcn colors/general/primary": "wszystkie Variant=Primary",
-      "SOLID:shadcn colors/general/secondary": "wszystkie Variant=Secondary",
-      "SOLID:alpha/white/outline-bg": "Size=Default, Variant=Outline, State=Default; Size=Default, Variant=Outline, State=Disabled; Size=Large, Variant=Outline, State=Default; Size=Large, Variant=Outline, State=Disabled; Size=Small, Variant=Outline, State=Default; Size=Extra small, Variant=Outline, State=Default; Size=Small, Variant=Outline, State=Disabled; Size=Extra small, Variant=Outline, State=Disabled",
-      "SOLID:alpha/white/switch/alpha-30@0.30 + SOLID:alpha/black/switch/alpha-5@0.05": "Size=Default, Variant=Outline, State=Hover & Active; Size=Large, Variant=Outline, State=Hover & Active; Size=Small, Variant=Outline, State=Hover & Active; Size=Extra small, Variant=Outline, State=Hover & Active",
-      "SOLID:alpha/white/switch/alpha-100": "Size=Default, Variant=Outline, State=Focus; Size=Default, Variant=Outline, State=Invalid; Size=Large, Variant=Outline, State=Focus; Size=Large, Variant=Outline, State=Invalid; Size=Small, Variant=Outline, State=Focus; Size=Small, Variant=Outline, State=Invalid; Size=Extra small, Variant=Outline, State=Focus; Size=Extra small, Variant=Outline, State=Invalid; Size=Default, Variant=Outline, State=Invalid & Focus; Size=Large, Variant=Outline, State=Invalid & Focus; Size=Small, Variant=Outline, State=Invalid & Focus; Size=Extra small, Variant=Outline, State=Invalid & Focus",
-      "SOLID:alpha/white/switch/alpha-001@0.00": "pozostałe",
-      "SOLID:alpha/black/switch/alpha-5@0.05": "Size=Default, Variant=Ghost, State=Hover & Active; Size=Large, Variant=Ghost, State=Hover & Active; Size=Small, Variant=Ghost, State=Hover & Active; Size=Extra small, Variant=Ghost, State=Hover & Active",
-      "": "Size=Default, Variant=Link, State=Hover & Active; Size=Large, Variant=Link, State=Hover & Active; Size=Small, Variant=Link, State=Hover & Active; Size=Extra small, Variant=Link, State=Hover & Active",
-      "SOLID:shadcn colors/general/destructive + SOLID:alpha/white/switch/alpha-85@0.85": "wszystkie Variant=Destructive"
-    },
-    "stroke": {
-      "": "pozostałe",
-      "SOLID:shadcn colors/general/destructive": "Size=Default, Variant=Primary, State=Invalid; Size=Default, Variant=Secondary, State=Invalid; Size=Default, Variant=Ghost, State=Invalid; Size=Default, Variant=Link, State=Invalid; Size=Default, Variant=Destructive, State=Invalid; Size=Large, Variant=Primary, State=Invalid; Size=Large, Variant=Secondary, State=Invalid; Size=Large, Variant=Ghost, State=Invalid; Size=Large, Variant=Link, State=Invalid; Size=Large, Variant=Destructive, State=Invalid; Size=Small, Variant=Primary, State=Invalid; Size=Extra small, Variant=Primary, State=Invalid; Size=Small, Variant=Secondary, State=Invalid; Size=Extra small, Variant=Secondary, State=Invalid; Size=Small, Variant=Ghost, State=Invalid; Size=Extra small, Variant=Ghost, State=Invalid; Size=Small, Variant=Link, State=Invalid; Size=Extra small, Variant=Link, State=Invalid; Size=Small, Variant=Destructive, State=Invalid; Size=Extra small, Variant=Destructive, State=Invalid",
-      "SOLID:shadcn colors/general/input": "Size=Default, Variant=Outline, State=Default; Size=Default, Variant=Outline, State=Hover & Active; Size=Default, Variant=Outline, State=Disabled; Size=Large, Variant=Outline, State=Default; Size=Large, Variant=Outline, State=Hover & Active; Size=Large, Variant=Outline, State=Disabled; Size=Small, Variant=Outline, State=Default; Size=Extra small, Variant=Outline, State=Default; Size=Small, Variant=Outline, State=Hover & Active; Size=Extra small, Variant=Outline, State=Hover & Active; Size=Small, Variant=Outline, State=Disabled; Size=Extra small, Variant=Outline, State=Disabled",
-      "SOLID:shadcn colors/general/input + SOLID:alpha/black/switch/alpha-20@0.20": "Size=Default, Variant=Outline, State=Focus; Size=Large, Variant=Outline, State=Focus; Size=Small, Variant=Outline, State=Focus; Size=Extra small, Variant=Outline, State=Focus",
-      "SOLID:shadcn colors/general/input + SOLID:shadcn colors/general/destructive": "Size=Default, Variant=Outline, State=Invalid; Size=Large, Variant=Outline, State=Invalid; Size=Small, Variant=Outline, State=Invalid; Size=Extra small, Variant=Outline, State=Invalid"
-    },
-    "sw": { "1": "pozostałe" },
-    "op": {
-      "1": "pozostałe",
-      "0.9": "Size=Default, Variant=Primary, State=Hover & Active; Size=Default, Variant=Destructive, State=Hover & Active; Size=Large, Variant=Primary, State=Hover & Active; Size=Large, Variant=Destructive, State=Hover & Active; Size=Small, Variant=Primary, State=Hover & Active; Size=Extra small, Variant=Primary, State=Hover & Active; Size=Small, Variant=Destructive, State=Hover & Active; Size=Extra small, Variant=Destructive, State=Hover & Active",
-      "0.5": "wszystkie State=Disabled",
-      "0.8": "Size=Default, Variant=Secondary, State=Hover & Active; Size=Large, Variant=Secondary, State=Hover & Active; Size=Small, Variant=Secondary, State=Hover & Active; Size=Extra small, Variant=Secondary, State=Hover & Active"
-    },
-    "fx": {
-      "": "pozostałe",
-      "DROP_SHADOW:2:0:v": "wszystkie State=Focus; wszystkie State=Invalid & Focus",
-      "DROP_SHADOW:0:2:v": "Size=Default, Variant=Outline, State=Hover & Active; Size=Default, Variant=Outline, State=Disabled; Size=Large, Variant=Outline, State=Hover & Active; Size=Large, Variant=Outline, State=Disabled; Size=Small, Variant=Outline, State=Hover & Active; Size=Extra small, Variant=Outline, State=Hover & Active; Size=Small, Variant=Outline, State=Disabled; Size=Extra small, Variant=Outline, State=Disabled"
-    },
-    "txt": {
-      "SOLID:shadcn colors/general/primary foreground": "wszystkie Variant=Primary",
-      "SOLID:shadcn colors/general/secondary foreground": "wszystkie Variant=Secondary",
-      "SOLID:shadcn colors/general/foreground": "pozostałe",
-      "SOLID:shadcn colors/general/destructive foreground": "wszystkie Variant=Destructive"
-    },
-    "font": {
-      "Medium 14/20": "pozostałe",
-      "Medium 16/24": "wszystkie Size=Large",
-      "Medium 12/16": "wszystkie Size=Extra small"
-    },
-    "deco": {
-      "NONE": "pozostałe",
-      "UNDERLINE": "Size=Default, Variant=Link, State=Hover & Active; Size=Default, Variant=Link, State=Focus; Size=Default, Variant=Link, State=Invalid; Size=Large, Variant=Link, State=Hover & Active; Size=Large, Variant=Link, State=Focus; Size=Large, Variant=Link, State=Invalid; Size=Small, Variant=Link, State=Hover & Active; Size=Small, Variant=Link, State=Focus; Size=Small, Variant=Link, State=Invalid; Size=Default, Variant=Link, State=Invalid & Focus; Size=Large, Variant=Link, State=Invalid & Focus; Size=Small, Variant=Link, State=Invalid & Focus"
+    "sw": {
+      "1": "pozostałe"
     },
     "parts.Spinner": {
       "ukryty 16x16": "pozostałe",
@@ -220,6 +182,83 @@
     "parts.Right icon": {
       "ukryty 16x16": "pozostałe",
       "ukryty 24x24": "wszystkie Size=Large"
+    },
+    "dir": {
+      "HORIZONTAL CENTER CENTER": "pozostałe"
+    },
+    "fill": {
+      "SOLID:shadcn colors/general/primary": "wszystkie Variant=Primary",
+      "SOLID:shadcn colors/general/secondary": "wszystkie Variant=Secondary",
+      "SOLID:alpha/white/outline-bg": "wszystkie Variant=Outline, State=Default; wszystkie Variant=Outline, State=Disabled",
+      "SOLID:alpha/white/switch/alpha-30@0.30 + SOLID:alpha/black/switch/alpha-5@0.05": "wszystkie Variant=Outline, State=Hover & Active",
+      "SOLID:alpha/white/switch/alpha-100": "wszystkie Variant=Outline, State=Focus; wszystkie Variant=Outline, State=Invalid; wszystkie Variant=Outline, State=Invalid & Focus",
+      "SOLID:alpha/white/switch/alpha-001@0.00": "pozostałe",
+      "SOLID:alpha/black/switch/alpha-5@0.05": "wszystkie Variant=Ghost, State=Hover & Active",
+      "": "wszystkie Variant=Link, State=Hover & Active",
+      "SOLID:shadcn colors/general/destructive + SOLID:alpha/white/switch/alpha-85@0.85": "wszystkie Variant=Destructive"
+    },
+    "stroke": {
+      "": "pozostałe",
+      "SOLID:shadcn colors/general/destructive": "wszystkie Variant=Primary, State=Invalid; wszystkie Variant=Secondary, State=Invalid; wszystkie Variant=Ghost, State=Invalid; wszystkie Variant=Link, State=Invalid; wszystkie Variant=Destructive, State=Invalid",
+      "SOLID:shadcn colors/general/input": "wszystkie Variant=Outline, State=Default; wszystkie Variant=Outline, State=Hover & Active; wszystkie Variant=Outline, State=Disabled",
+      "SOLID:shadcn colors/general/input + SOLID:alpha/black/switch/alpha-20@0.20": "wszystkie Variant=Outline, State=Focus",
+      "SOLID:shadcn colors/general/input + SOLID:shadcn colors/general/destructive": "wszystkie Variant=Outline, State=Invalid"
+    },
+    "op": {
+      "1": "pozostałe",
+      "0.9": "wszystkie Variant=Primary, State=Hover & Active; wszystkie Variant=Destructive, State=Hover & Active",
+      "0.5": "wszystkie State=Disabled",
+      "0.8": "wszystkie Variant=Secondary, State=Hover & Active"
+    },
+    "fx": {
+      "": "pozostałe",
+      "DROP_SHADOW:0,0:0:2:shadcn colors/focus/ring": "wszystkie State=Focus",
+      "DROP_SHADOW:0,1:2:0:xs/color": "wszystkie Variant=Outline, State=Hover & Active; wszystkie Variant=Outline, State=Disabled",
+      "DROP_SHADOW:0,0:0:2:shadcn colors/focus/ring error": "wszystkie State=Invalid & Focus"
+    },
+    "parts.Spinner.komponent": {
+      "Spinner / Type=Default, Size=Default": "pozostałe",
+      "Spinner / Type=Default, Size=Large": "wszystkie Size=Large"
+    },
+    "parts.Left icon.komponent": {
+      "Lucide / square-dashed": "pozostałe"
+    },
+    "parts.tekst": {
+      "16 10 37 20": "pozostałe",
+      "16 12 42 24": "wszystkie Size=Large",
+      "12 8 37 20": "wszystkie Size=Small",
+      "12 8 32 16": "wszystkie Size=Extra small"
+    },
+    "parts.tekst.kolor": {
+      "SOLID:shadcn colors/general/primary foreground": "wszystkie Variant=Primary",
+      "SOLID:shadcn colors/general/secondary foreground": "wszystkie Variant=Secondary",
+      "SOLID:shadcn colors/general/foreground": "pozostałe",
+      "SOLID:shadcn colors/general/destructive foreground": "wszystkie Variant=Destructive"
+    },
+    "parts.tekst.font": {
+      "Geist Medium 14/20 styl paragraph small/medium": "pozostałe",
+      "Geist Medium 14/20 UNDERLINE": "Size=Default, Variant=Link, State=Hover & Active; Size=Default, Variant=Link, State=Focus; Size=Default, Variant=Link, State=Invalid; Size=Small, Variant=Link, State=Hover & Active; Size=Small, Variant=Link, State=Focus; Size=Small, Variant=Link, State=Invalid; Size=Default, Variant=Link, State=Invalid & Focus; Size=Small, Variant=Link, State=Invalid & Focus",
+      "Geist Medium 16/24 styl paragraph/medium": "wszystkie Size=Large, Variant=Primary; wszystkie Size=Large, Variant=Secondary; wszystkie Size=Large, Variant=Outline; wszystkie Size=Large, Variant=Ghost; wszystkie Size=Large, Variant=Destructive; Size=Large, Variant=Link, State=Default; Size=Large, Variant=Link, State=Disabled",
+      "Geist Medium 16/24 UNDERLINE styl paragraph/medium": "Size=Large, Variant=Link, State=Hover & Active; Size=Large, Variant=Link, State=Focus; Size=Large, Variant=Link, State=Invalid; Size=Large, Variant=Link, State=Invalid & Focus",
+      "Geist Medium 12/16 styl paragraph mini/medium": "wszystkie Size=Extra small"
+    },
+    "parts.Right icon.komponent": {
+      "Lucide / square-dashed": "pozostałe"
+    },
+    "def.Show right icon": {
+      "BOOLEAN": "pozostałe"
+    },
+    "def.⮑ Right icon": {
+      "INSTANCE_SWAP": "pozostałe"
+    },
+    "def.⮑ Left icon": {
+      "INSTANCE_SWAP": "pozostałe"
+    },
+    "def.Show left icon": {
+      "BOOLEAN": "pozostałe"
+    },
+    "def.Show spinner": {
+      "BOOLEAN": "pozostałe"
     }
   }
 }

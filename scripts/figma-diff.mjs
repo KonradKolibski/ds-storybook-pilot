@@ -4,15 +4,16 @@
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const props = (name) =>
-  Object.fromEntries(name.split(", ").map((kv) => kv.split("=")));
-
 /** Skraca listę wariantów: gdy obejmuje wszystkie warianty z daną wartością właściwości, podaje tylko ją. */
 function describe(names, all) {
+  if (names.length === all.length) return "wszystkie warianty";
   const byKey = {};
+  const add = (k, n) => (byKey[k] ??= []).push(n);
+  for (const n of all) for (const kv of n.split(", ")) add(kv, n);
   for (const n of all)
-    for (const [k, v] of Object.entries(props(n)))
-      (byKey[`${k}=${v}`] ??= []).push(n);
+    n.split(", ").forEach((a, i, kvs) =>
+      kvs.slice(i + 1).forEach((b) => add(`${a}, ${b}`, n)),
+    );
   const picked = new Set(names);
   const parts = [];
   for (const [kv, members] of Object.entries(byKey)) {
@@ -43,9 +44,13 @@ export function expand(snap) {
       if (desc === "pozostałe") continue;
       for (const part of desc.split("; ")) {
         const members = part.startsWith("wszystkie ")
-          ? snap.variants.filter((n) =>
-              n.split(", ").includes(part.slice("wszystkie ".length)),
-            )
+          ? snap.variants.filter((n) => {
+              const own = n.split(", ");
+              return part
+                .slice("wszystkie ".length)
+                .split(", ")
+                .every((kv) => own.includes(kv));
+            })
           : [part];
         for (const m of members) if (rows[m]) rows[m][k] = v;
       }

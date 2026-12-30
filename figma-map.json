@@ -1,5 +1,6 @@
 {
   "fileKey": "OvCZ51fp0RWjgvHEVQtW59",
+  "questionsIssue": 74,
   "note": "Mapa komponentów Figma → kod. Zastępuje Code Connect (niedostępny na planie Professional). Klucz componentSetKey bierzemy z webhooka LIBRARY_PUBLISH albo z REST API, figmaNodeId z linku do komponentu.",
   "components": [
     {

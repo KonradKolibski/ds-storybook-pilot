@@ -21,34 +21,37 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 
 ## Kroki
 
-1. **Linki i plan.** Z każdego linku wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ. Wyjątek: `/sync-design-system tokeny` robi tylko kroki 2, 3 i 10–12.
+1. **Linki i plan.** Najpierw `node scripts/figma-questions.mjs list`: otwarte pytania do designera (o to samo nie pytasz drugi raz). Z każdego linku wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ. Wyjątek: `/sync-design-system tokeny` robi tylko kroki 2, 3 i 10–12.
    - Link nie musi pochodzić z issue. Komponent opublikowany wcześniej, którego nie ma w kodzie, synchronizujesz tak samo: designer kopiuje link (Copy link to selection), bez nowego Publish i bez numeru issue. To nowy komponent (krok 6) i changeset minor.
-   - Dla każdego linku uruchom `scripts/figma-page-components.js` przez `use_figma` (tylko odczyt, `__NODE_ID__` = node z linku). Link do zestawu wariantów da jeden komponent, link do strony, sekcji albo ramki da wszystkie komponenty główne w środku. Instancji skrypt nie zwraca, więc przykłady zbudowane z instancji odpadają same.
-   - Połącz wyniki w jeden plik JSON i uruchom `node scripts/figma-plan.mjs <plik>`. Dzieli listę na: „sprawdzę” (są w `figma-map.json`), „utworzę” (nowe), „pominięte” (nazwa od `.` albo `_` = prywatne; ramka lub sekcja „Examples”, „Usage”, „Docs”, „Przykłady” = przykłady) i „na następny raz” (ponad limit 5 na uruchomienie, z gotową komendą).
+   - Node z linku jest w `figma-map.json`: komponent jest znany, pomiń dwa następne punkty i idź do kroku 2.
+   - Dla pozostałych linków uruchom `scripts/figma-page-components.js` przez `use_figma` (tylko odczyt, `__NODE_ID__` = node z linku). Link do zestawu wariantów da jeden komponent, link do strony, sekcji albo ramki da wszystkie komponenty główne w środku. Instancji skrypt nie zwraca, więc przykłady zbudowane z instancji odpadają same.
+   - Połącz wyniki w jeden plik JSON i uruchom `node scripts/figma-plan.mjs <plik>`. Dzieli listę na: „sprawdzę” (są w `figma-map.json`), „utworzę” (nowe), „pominięte” (nazwa od `.` albo `_` = prywatne; ramka lub sekcja „Examples”, „Usage”, „Docs”, „Przykłady” = przykłady) i „na następny raz” (ponad limit 5 nowych na uruchomienie, z gotową komendą). Sprawdzanie znanych komponentów nie ma limitu, bo robi je jedno wywołanie.
    - Każdemu komponentowi z planu nadaj poziom trudności (sekcja „Poziom trudności” niżej) i pokaż go w planie. Najwyżej jeden komponent trudny na uruchomienie.
    - Gdy plan ma więcej niż jeden komponent albo cokolwiek pominiętego: pokaż go designerowi i poczekaj na potwierdzenie. Designer może dopisać „bez X” albo „dodaj też X”. Przy jednym komponencie z linku do zestawu idź dalej bez pytania.
-   - Kroki 4–10 wykonaj dla każdego komponentu z planu po kolei, każdy kończąc osobnym commitem (krok 11). Komponent z „sprawdzę”, dla którego diff w kroku 5 jest pusty, pomiń bez commita i wypisz w raporcie jako „bez zmian”.
+   - Krok 4 zrób raz dla wszystkich komponentów. Kroki 5–10 tylko dla nowych i zmienionych, po kolei, każdy kończąc osobnym commitem (krok 11). Pozostałe wypisz w raporcie jako „bez zmian”.
 
 2. **Branch.** `git fetch origin`. Jeśli istnieje `origin/figma-sync`: `git checkout figma-sync && git pull --ff-only`, a potem `git merge --ff-only origin/main` (po merge'u poprzedniego PR branch jest za `main`; jeśli się nie da, zwykły `git merge origin/main`). Jeśli nie: `git checkout -b figma-sync origin/main`. Potem `npm install`: zmiany z `main` mogą dodać pakiet (np. dodatek do Storybooka), a bez niego lokalny Storybook nie pokaże nowej funkcji. Przy niezacommitowanych zmianach w drzewie: zatrzymaj się i zapytaj.
 
 3. **Tokeny (zawsze, przed komponentami).** Zmienne Figmy czytasz sam, bez Tokens Studio. Komponent może już używać nowego tokenu, więc tokeny idą pierwsze.
-   - `node scripts/figma-tokens.mjs script > <plik tymczasowy>.js`, potem przekaż całą treść pliku jako kod do `use_figma` (tylko odczyt). Skrypt wysyła do Figmy odciski obecnego `tokens.json` i odsyła tylko różnice.
-   - Wynik zapisz do pliku i uruchom `node scripts/figma-tokens.mjs apply <plik>`. „Tokeny bez zmian.” = przejdź do kroku 4.
+   - Znajdź serwer Figma MCP z dostępem do pliku: `create_session` z `fileKey`. Przy błędzie dostępu sprawdź inne serwery Figma, a gdy żaden nie działa: `whoami` i powiedz użytkownikowi, które konto trzeba podłączyć.
+   - `node scripts/figma-tokens.mjs script > <plik tymczasowy>.js`, potem przekaż całą treść pliku jako kod do `use_figma` (tylko odczyt). Skrypt wysyła do Figmy odciski obecnego `tokens.json` (128 koszyków) i odsyła tylko różnice. Nie czytaj przy tym `tokens.json` ani `figma-variables.js`.
+   - Wynik zapisz do pliku i uruchom `node scripts/figma-tokens.mjs apply <plik>`. „Tokeny bez zmian.” = przejdź do kroku 4. „Dużo zmian naraz” = uruchom podaną komendę i powtórz.
    - Są zmiany: `npm run tokens`, a potem `node scripts/check-token-names.mjs origin/main`. Gdy znika nazwa, zatrzymaj się i zapytaj designera, czy to pomyłka (wtedy cofa w Figmie), czy zmiana celowa (changeset major z listą „stara nazwa → nowa”, jak w skillu `tokeny`).
    - Changeset `.changeset/figma-sync-tokens.md` z `patch` i zdaniem „Tokeny zaktualizowane z Figmy.”, jeśli go nie ma.
    - Commit `feat(tokens): tokeny z Figmy` z `tokens/tokens.json`, `src/styles/generated/*` i changesetem, `git push origin figma-sync`. Listę zmian z `apply` wklej do PR (krok 11).
 
-4. **Odczyt z Figmy (MCP).**
-   - Znajdź serwer Figma MCP z dostępem do pliku: `create_session` z `fileKey`. Przy błędzie dostępu sprawdź inne serwery Figma, a gdy żaden nie działa: `whoami` i powiedz użytkownikowi, które konto trzeba podłączyć.
-   - Załaduj skill `figma:figma-design-to-code`, potem `get_design_context` dla `nodeId` (to jest REFERENCJA, nie kod do wklejenia).
-   - `get_metadata` (lista wariantów i ich właściwości), `get_variable_defs` (użyte zmienne), `get_screenshot` (do porównania wizualnego).
+4. **Co się zmieniło (jedno wywołanie na wszystkie komponenty, sam, bez pytania designera).**
+   - `node scripts/figma-snapshots.mjs script <node…> > <plik tymczasowy>.js` z node'ami wszystkich komponentów z planu, także nowych. Całą treść przekaż do `use_figma` (tylko odczyt). Wyślij to w tej samej wiadomości co skrypt tokenów z kroku 3: oba tylko czytają, więc mogą iść równolegle.
+   - Wynik zapisz do pliku i uruchom `node scripts/figma-snapshots.mjs diff <plik>`. Wypisuje zmiany, np. `rad: "radius-lg" → "radius-xl" (wszystkie Size=Large)`, komponenty bez zmian, nowe i usunięte. Listę zmian synchronizujesz w kodzie i wklejasz do PR.
+   - **„UWAGA, nieopublikowane zmiany w Figmie”** (przy komponentach albo przy tokenach z kroku 3): skrypt widzi bieżący plik, a nie ostatni Publish. Zatrzymaj się przed zmianą kodu i zapytaj designera: opublikuje teraz, synchronizować mimo to, czy pominąć ten komponent.
+   - „Bez zmian” = koniec pracy nad tym komponentem: bez odczytu z kroku 5, bez commita. Gdy issue zgłaszało jego zmianę, to zwykle zmieniła się wartość tokenu (jest w kroku 3).
+   - „Nie ma ich już w Figmie”: nie usuwaj kodu. Dopisz pytanie do listy (krok 12). Usunięcie to changeset major i decyzja designera.
+   - Nigdy nie pytaj designera, co zmienił.
+   - Niespójności między wariantami tego samego rozmiaru lub stanu (np. jeden rozmiar bez podkreślenia) nie przenoś do kodu: to pytania do designera (krok 12).
+   - Po zmianie kodu i wpisie w mapie (krok 6) zapisz zrzut: `node scripts/figma-snapshots.mjs save <plik> <Nazwa>` i dodaj `figma-snapshots/<Nazwa>.json` do commita. Zrzutu nie edytujesz ręcznie.
 
-5. **Co się zmieniło (sam, bez pytania designera).** Designer nie opisuje zmian wartość po wartości: listę daje porównanie ze zrzutem.
-   - Uruchom `scripts/figma-snapshot.js` przez `use_figma` (tylko odczyt), podmieniając `__NODE_ID__` na node zestawu. Wynik zapisz do pliku tymczasowego.
-   - `node scripts/figma-diff.mjs figma-snapshots/<Nazwa>.json <plik tymczasowy>` wypisuje zmiany, np. `rad: "radius-lg" → "radius-xl" (wszystkie Size=Large)`. Tę listę synchronizujesz w kodzie i wklejasz do PR.
-   - Brak zrzutu (nowy komponent) albo pusta lista przy zgłoszonej zmianie: porównaj wszystkie warianty z kodem, nie tylko jeden. Nigdy nie pytaj designera, co zmienił.
-   - Niespójności między wariantami tego samego rozmiaru lub stanu (np. jeden rozmiar bez podkreślenia) nie przenoś do kodu: wypisz je w PR jako pytania do designera.
-   - Na koniec nadpisz `figma-snapshots/<Nazwa>.json` nowym zrzutem (`npx prettier --write`) i dodaj go do commita.
+5. **Pełny odczyt z Figmy: tylko nowy komponent albo zmiana, której diff nie tłumaczy** (nowy wariant, nowy element w środku, zmieniony układ). Przy zmianie wartości (kolor, radius, odstęp, font) wystarczy lista z kroku 4: nie czytaj reszty, bo to najdroższy krok.
+   - Załaduj skill `figma:figma-design-to-code`, potem `get_design_context` dla `nodeId` (to jest REFERENCJA, nie kod do wklejenia). Do tego `get_screenshot`. `get_metadata` i `get_variable_defs` tylko, gdy czegoś brakuje: warianty, zmienne, teksty i ikony są już w zrzucie.
 
 6. **Mapa.** W `figma-map.json` znajdź wpis po `figmaNodeId`, a jeśli go brak, po nazwie.
    - Brak wpisu = nowy komponent: utwórz `src/components/<Nazwa>/<Nazwa>.tsx` i `<Nazwa>.stories.tsx`, dodaj eksport w `src/index.ts` i wpis w `figma-map.json` (`figmaNodeId`, `source`, `stories`).
@@ -64,7 +67,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
    - `major`: usunięty lub przemianowany prop albo wariant.
    Treść: jedno zdanie po polsku, co się zmieniło.
 
-10. **Sprawdzenie.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build-storybook`. Napraw błędy. Porównaj zrzut z Figmy ze story: uruchom `npm run dev` i obejrzyj story w przeglądarce, jeśli masz narzędzie do zrzutów. Różnice, których nie da się usunąć tokenami, wypisz w PR.
+10. **Sprawdzenie.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build-storybook`. Uruchom je równolegle, w jednym wywołaniu. Napraw błędy. Porównaj zrzut z Figmy ze story: uruchom `npm run dev` i obejrzyj story w przeglądarce, jeśli masz narzędzie do zrzutów. Różnice, których nie da się usunąć tokenami, wypisz w PR.
    - Publiczny Storybook pokazuje tylko `main`, więc przed merge'em zmianę widać wyłącznie lokalnie.
 
 11. **Commit i PR.**
@@ -76,6 +79,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 
 12. **Raport dla użytkownika** (po polsku): krótkie podsumowanie, a pod nim **cała aktualna treść PR** (`gh pr view <numer> --json body --jq .body`) wklejona w czacie, z pytaniami do designera (wartości bez tokenów, niejasne warianty) jako numerowaną listą. Designer odpowiada w czacie, bez wchodzenia na GitHuba.
     - Odpowiedzi designera: nanieś zmiany w kodzie, gdy trzeba, a decyzje dopisz komentarzem do PR (`gh pr comment`, „Odpowiedzi designera: 1. … 2. …”). Pytanie z odpowiedzią przekreśl w opisie PR (`~~…~~` + odpowiedź) i wklej nową treść PR do czatu.
+    - **Stała lista pytań** (issue „Pytania do designera”, numer w `figma-map.json`): każde nowe pytanie dodaj przez `node scripts/figma-questions.mjs add <Komponent> "<pytanie z propozycją>"` i podaj w raporcie z numerem (P5). Odpowiedź: `answer P5 "<odpowiedź>"`, a gdy designer ma jeszcze coś zmienić w Figmie, z `--figma`. Gdy diff pokaże, że już to zmienił: `close P5 "Zmienione w Figmie."`. W raporcie pokaż wynik `list`, stare pytania bez ponownego opisywania.
     Raport kończy się zawsze tym samym krokiem: przed merge'em uruchom `npm run dev` na `figma-sync` (gdy zgłosi brak pakietów: `npm install`) i porównaj story z Figmą w zakładce Design (kolory z tokenów i zmieniony komponent). W zakładce „Kod komponentu” obok sprawdź, czy klasy pochodzą z właściwych zmiennych Figmy. Merge dopiero, gdy się zgadza.
     - PR z komponentem średnim albo trudnym: merge dopiero, gdy programista zatwierdzi PR na GitHubie (Approve). Napisz to w raporcie.
 
@@ -120,7 +124,7 @@ CI (`.github/workflows/pr-sections.yml`) blokuje PR, który zmienia komponent ś
 
 | Data | Co umknęło | Reguła |
 | --- | --- | --- |
-| 2026-12-15 | Agent zapytał designera, co zmienił w Buttonie (144 warianty) | Krok 5: zrzut `figma-snapshots/` i `figma-diff.mjs` same wypisują zmiany |
+| 2026-12-15 | Agent zapytał designera, co zmienił w Buttonie (144 warianty) | Krok 4: zrzut `figma-snapshots/` i `figma-diff.mjs` same wypisują zmiany |
 | 2026-12-16 | Designer szukał nowych kolorów na publicznym Storybooku przed merge'em | Krok 12: raport każe sprawdzić `npm run dev` przed merge'em |
 | 2026-12-16 | Nie było opisane, co zrobić z komponentem opublikowanym przed podłączeniem webhooka | Krok 1: link prosto z Figmy, bez issue i bez nowego Publish |
 | 2026-12-16 | Kilka komponentów z jednej strony wymagało osobnych komend i linków | Krok 1: link do strony albo kilka linków, plan z `figma-plan.mjs`, limit 5 na uruchomienie |
@@ -130,4 +134,9 @@ CI (`.github/workflows/pr-sections.yml`) blokuje PR, który zmienia komponent ś
 | 2026-12-17 | Designer musiał wchodzić na GitHuba, żeby przeczytać PR i odpowiedzieć na pytania | Krok 12: pełna treść PR w czacie, odpowiedzi agent zapisuje komentarzem w PR |
 | 2026-12-17 | Lokalny Storybook nie miał zakładki Design, bo po pobraniu zmian nikt nie uruchomił `npm install` | Krok 2: `npm install`; `npm run dev` sprawdza pakiety (`scripts/check-deps.mjs`) |
 | 2026-12-17 | Designer nie widział w Storybooku, z jakich zmiennych zbudowany jest komponent | Zakładka „Kod komponentu” i sekcja na dole Docs: cały plik i tabela „klasa → zmienna w Figmie → light / dark”; `npm test` sprawdza, że każdy komponent z `figma-map.json` ją ma |
+| 2026-12-30 | Zrzut widział tylko pierwszy tekst komponentu i nie widział podmiany ikony | Krok 4: zrzut ma wszystkie teksty, font, ikonę po nazwie komponentu i jej kolor (`figma-snapshots.test.mjs`) |
+| 2026-12-30 | Skrypt tokenów miał 19 tys. znaków, agent przepisywał go ok. 80 s przy każdym syncu | Krok 3: odcisk na koszyk, nie na token. Test pilnuje, że skrypt ma mniej niż 6 tys. znaków |
+| 2026-12-30 | Skill kazał czytać z Figmy wszystko przed sprawdzeniem, czy coś się zmieniło | Krok 4 (porównanie wszystkich naraz) jest przed krokiem 5 (pełny odczyt), a krok 5 tylko dla nowych i niejasnych |
+| 2026-12-30 | Sync czytał zmiany z Figmy, których designer jeszcze nie opublikował | Krok 4: ostrzeżenie „nieopublikowane zmiany” i pytanie przed zmianą kodu |
+| 2026-12-30 | Pytania ginęły po merge'u PR: o Radio 30% agent pytał trzy razy, dwa pytania z grudnia nie dostały odpowiedzi | Krok 12: stała lista w jednym issue, `figma-questions.mjs` |
 | 2026-12-18 | Skill nie mówił, jak budować komponenty z zachowaniem, którego Figma nie pokazuje | Sekcja „Poziom trudności”: poziom w `figma-map.json`, biblioteka zachowań, testy zachowania, pytania o zachowanie do designera i przegląd programisty przy średnich i trudnych |
