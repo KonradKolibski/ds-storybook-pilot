@@ -1,5 +1,11 @@
 # @konradkolibski/ds-pilot
 
+## 0.3.3
+
+### Patch Changes
+
+- [#81](https://github.com/KonradKolibski/ds-storybook-pilot/pull/81) [`a6dd360`](https://github.com/KonradKolibski/ds-storybook-pilot/commit/a6dd360d1e9197900b3c994239d79aa76f5c078b) Thanks [@KonradKolibski](https://github.com/KonradKolibski)! - Tokeny zaktualizowane z Figmy.
+
 ## 0.3.2
 
 ### Patch Changes
