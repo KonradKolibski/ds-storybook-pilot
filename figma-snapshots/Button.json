@@ -235,13 +235,6 @@
       "SOLID:shadcn colors/general/foreground": "pozostałe",
       "SOLID:shadcn colors/general/destructive foreground": "wszystkie Variant=Destructive"
     },
-    "parts.tekst.font": {
-      "Geist Medium 14/20 styl paragraph small/medium": "pozostałe",
-      "Geist Medium 14/20 UNDERLINE": "Size=Default, Variant=Link, State=Hover & Active; Size=Default, Variant=Link, State=Focus; Size=Default, Variant=Link, State=Invalid; Size=Small, Variant=Link, State=Hover & Active; Size=Small, Variant=Link, State=Focus; Size=Small, Variant=Link, State=Invalid; Size=Default, Variant=Link, State=Invalid & Focus; Size=Small, Variant=Link, State=Invalid & Focus",
-      "Geist Medium 16/24 styl paragraph/medium": "wszystkie Size=Large, Variant=Primary; wszystkie Size=Large, Variant=Secondary; wszystkie Size=Large, Variant=Outline; wszystkie Size=Large, Variant=Ghost; wszystkie Size=Large, Variant=Destructive; Size=Large, Variant=Link, State=Default; Size=Large, Variant=Link, State=Disabled",
-      "Geist Medium 16/24 UNDERLINE styl paragraph/medium": "Size=Large, Variant=Link, State=Hover & Active; Size=Large, Variant=Link, State=Focus; Size=Large, Variant=Link, State=Invalid; Size=Large, Variant=Link, State=Invalid & Focus",
-      "Geist Medium 12/16 styl paragraph mini/medium": "wszystkie Size=Extra small"
-    },
     "parts.Right icon.komponent": {
       "Lucide / square-dashed": "pozostałe"
     },
@@ -259,6 +252,14 @@
     },
     "def.Show spinner": {
       "BOOLEAN": "pozostałe"
+    },
+    "parts.tekst.font": {
+      "Geist Medium 14/20 styl paragraph small/medium": "pozostałe",
+      "Geist Medium 14/20 UNDERLINE": "Size=Default, Variant=Link, State=Hover & Active; Size=Default, Variant=Link, State=Focus; Size=Default, Variant=Link, State=Invalid; Size=Small, Variant=Link, State=Hover & Active; Size=Small, Variant=Link, State=Focus; Size=Small, Variant=Link, State=Invalid; Size=Default, Variant=Link, State=Invalid & Focus; Size=Small, Variant=Link, State=Invalid & Focus",
+      "Geist Medium 16/24 styl paragraph/medium": "wszystkie Size=Large, Variant=Primary; wszystkie Size=Large, Variant=Secondary; wszystkie Size=Large, Variant=Outline; wszystkie Size=Large, Variant=Ghost; wszystkie Size=Large, Variant=Destructive; Size=Large, Variant=Link, State=Default; Size=Large, Variant=Link, State=Disabled",
+      "Geist Medium 16/24 UNDERLINE styl paragraph/medium": "Size=Large, Variant=Link, State=Hover & Active; Size=Large, Variant=Link, State=Focus; Size=Large, Variant=Link, State=Invalid; Size=Large, Variant=Link, State=Invalid & Focus",
+      "Geist Medium 12/16 styl paragraph mini/medium": "wszystkie Size=Extra small, Variant=Primary; wszystkie Size=Extra small, Variant=Secondary; wszystkie Size=Extra small, Variant=Outline; wszystkie Size=Extra small, Variant=Ghost; wszystkie Size=Extra small, Variant=Destructive; Size=Extra small, Variant=Link, State=Default; Size=Extra small, Variant=Link, State=Hover & Active; Size=Extra small, Variant=Link, State=Disabled",
+      "Geist Medium 12/16 UNDERLINE styl paragraph mini/medium": "Size=Extra small, Variant=Link, State=Focus; Size=Extra small, Variant=Link, State=Invalid; Size=Extra small, Variant=Link, State=Invalid & Focus"
     }
   }
 }
