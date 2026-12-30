@@ -76,6 +76,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
    - Commit: `feat(ds): sync <Nazwa> z Figmy`. `git push origin figma-sync`.
    - `gh pr list --head figma-sync --base main --state open --json number`. Brak PR: `gh pr create --base main --head figma-sync --title "Figma sync" --body-file .github/pull_request_template.md`. Jest PR: `gh pr comment` z podsumowaniem.
    - Issue zamykasz sam, bez numeru od designera: `gh issue list --label figma-sync --state open --json number,body > <plik tymczasowy>`, potem `node scripts/figma-close.mjs <plik> <figmaNodeId każdego komponentu zsynchronizowanego w tym PR>`. Wypisane linie `Closes #…` dopisz do opisu PR (`gh pr edit --body` z dotychczasową treścią), bez powtórzeń. Skrypt wybiera issue, w których każdy komponent z kodu jest już zsynchronizowany. Tokeny krok 3 sprawdza zawsze, więc issue z samymi tokenami zamyka każdy sync.
+   - Issue z linku nie wypisało się? Przeczytaj je jeszcze raz: Figma dosyła części Publish przez kilka minut i lista komponentów rośnie. Porównaj dopisane komponenty (krok 4) w tym samym PR, zanim dodasz `Closes`.
    - Podany numer issue (`#12`) dopisz jako `Closes #12` także wtedy, gdy skrypt go nie wypisał (np. issue sprzed 17.12.2026 bez zapisanego stanu).
 
 12. **Raport dla użytkownika** (po polsku): krótkie podsumowanie, a pod nim **cała aktualna treść PR** (`gh pr view <numer> --json body --jq .body`) wklejona w czacie, z pytaniami do designera (wartości bez tokenów, niejasne warianty) jako numerowaną listą. Designer odpowiada w czacie, bez wchodzenia na GitHuba.
@@ -223,4 +224,5 @@ CI (`.github/workflows/pr-sections.yml`) blokuje PR, który zmienia komponent ś
 | 2026-12-30 | Pytania ginęły po merge'u PR: o Radio 30% agent pytał trzy razy, dwa pytania z grudnia nie dostały odpowiedzi | Krok 12: stała lista w jednym issue, `figma-questions.mjs` |
 | 2026-12-30 | Raport zakładał, że czytelnik zna proces: nie mówił po kolei, co kliknąć, na co patrzeć i co odpisać | Sekcja „Prowadzenie za rękę”: mapa etapów, jeden „Twój ruch” naraz, wzory wiadomości. Krok 13 opisuje merge |
 | 2026-12-30 | Zakładka Design pokazywała ekran logowania mimo zalogowania (Brave blokuje ciasteczka w ramce) | Tabela „Gdy użytkownik utknie” |
+| 2026-12-30 | Issue #80 urosło o Switch już po odczycie i sync prawie je zamknął bez sprawdzenia Switcha | Krok 11: gdy `figma-close.mjs` nie wypisze issue, przeczytaj je ponownie |
 | 2026-12-18 | Skill nie mówił, jak budować komponenty z zachowaniem, którego Figma nie pokazuje | Sekcja „Poziom trudności”: poziom w `figma-map.json`, biblioteka zachowań, testy zachowania, pytania o zachowanie do designera i przegląd programisty przy średnich i trudnych |
