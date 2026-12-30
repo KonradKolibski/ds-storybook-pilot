@@ -142,6 +142,18 @@ W kroku 3 zawsze podaj, na co patrzeć: wariant i oczekiwaną wartość z listy 
 >
 > **👉 Nic nie musisz robić.** Zmianę widać na [publicznym Storybooku](https://konradkolibski.github.io/ds-storybook-pilot/). Następnym razem zacznij tak samo: zmiana w Figmie → Publish → `/sync-design-system <link z issue>`.
 
+### Dużo komponentów naraz
+
+„Twój ruch” ma najwyżej 5 kroków także przy 30 komponentach. Zamiast wydłużać listę:
+
+1. **Bez zmian:** jedna linia („18 bez zmian, nic nie musisz robić”).
+2. **Ta sama zmiana w wielu komponentach** (np. nowy radius w 12): jedna pozycja z 2 przykładami do obejrzenia, najlepiej najmniejszym i największym. Resztę porównujesz sam (krok 10) i piszesz wprost, że użytkownik jej nie oglądał.
+3. **Reszta w porcjach po najwyżej 5 komponentów**: tabela „komponent (link do story) | na co patrzeć”. Najpierw nowe oraz średnie i trudne, potem zmiany wyglądu. Nagłówek „Porcja 1 z 3”.
+4. Po każdej porcji użytkownik pisze „dalej” albo co poprawić, np. „Badge za jasny”. Następną porcję pokazujesz dopiero wtedy.
+5. Sprawdzone komponenty odhaczaj w opisie PR, żeby dało się przerwać i wrócić później. Słowo „zmerguj” podajesz dopiero po ostatniej porcji.
+
+Pytania do designera też pokazuj najwyżej po 5, najpierw te, które blokują merge.
+
 ### Gdy użytkownik utknie
 
 | Objaw | Co mu napisać |
