@@ -13,6 +13,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 
 ## Zasady, których nie łamiesz
 
+- Prowadzisz użytkownika za rękę: każda wiadomość, po której czekasz na niego, ma mapę etapów i blok „👉 Twój ruch” (sekcja „Prowadzenie za rękę”).
 - Figma jest źródłem prawdy. Przepływ jest jednokierunkowy: niczego nie zapisujesz w Figmie.
 - Style tylko z tokenów: klasy Tailwinda z `src/styles/generated/theme.css` (np. `bg-primary`, `px-lg`, `rounded-md`). Zero wartości arbitralnych (`bg-[#…]`, `p-[12px]`) i zero `style={{…}}` z kolorami lub px. Lint to blokuje.
 - Jeśli w Figmie jest wartość bez tokenu (np. kolor spoza zmiennych), nie wymyślaj tokenu: wypisz to w PR jako pytanie do designera.
@@ -21,7 +22,7 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 
 ## Kroki
 
-1. **Linki i plan.** Najpierw `node scripts/figma-questions.mjs list`: otwarte pytania do designera (o to samo nie pytasz drugi raz). Z każdego linku wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ. Wyjątek: `/sync-design-system tokeny` robi tylko kroki 2, 3 i 10–12.
+1. **Linki i plan.** Najpierw `node scripts/figma-questions.mjs list`: otwarte pytania do designera (o to samo nie pytasz drugi raz). Z każdego linku wyciągnij `fileKey` i `nodeId` (`node-id=272-27980` → `272:27980`). Bez linku: poproś o niego i zakończ. Wyjątek: `/sync-design-system tokeny` robi tylko kroki 2, 3 i 10–13.
    - Link nie musi pochodzić z issue. Komponent opublikowany wcześniej, którego nie ma w kodzie, synchronizujesz tak samo: designer kopiuje link (Copy link to selection), bez nowego Publish i bez numeru issue. To nowy komponent (krok 6) i changeset minor.
    - Node z linku jest w `figma-map.json`: komponent jest znany, pomiń dwa następne punkty i idź do kroku 2.
    - Dla pozostałych linków uruchom `scripts/figma-page-components.js` przez `use_figma` (tylko odczyt, `__NODE_ID__` = node z linku). Link do zestawu wariantów da jeden komponent, link do strony, sekcji albo ramki da wszystkie komponenty główne w środku. Instancji skrypt nie zwraca, więc przykłady zbudowane z instancji odpadają same.
@@ -80,8 +81,89 @@ Wynik: tokeny, komponent, story i changeset zaktualizowane, commit na `figma-syn
 12. **Raport dla użytkownika** (po polsku): krótkie podsumowanie, a pod nim **cała aktualna treść PR** (`gh pr view <numer> --json body --jq .body`) wklejona w czacie, z pytaniami do designera (wartości bez tokenów, niejasne warianty) jako numerowaną listą. Designer odpowiada w czacie, bez wchodzenia na GitHuba.
     - Odpowiedzi designera: nanieś zmiany w kodzie, gdy trzeba, a decyzje dopisz komentarzem do PR (`gh pr comment`, „Odpowiedzi designera: 1. … 2. …”). Pytanie z odpowiedzią przekreśl w opisie PR (`~~…~~` + odpowiedź) i wklej nową treść PR do czatu.
     - **Stała lista pytań** (issue „Pytania do designera”, numer w `figma-map.json`): każde nowe pytanie dodaj przez `node scripts/figma-questions.mjs add <Komponent> "<pytanie z propozycją>"` i podaj w raporcie z numerem (P5). Odpowiedź: `answer P5 "<odpowiedź>"`, a gdy designer ma jeszcze coś zmienić w Figmie, z `--figma`. Gdy diff pokaże, że już to zmienił: `close P5 "Zmienione w Figmie."`. W raporcie pokaż wynik `list`, stare pytania bez ponownego opisywania.
-    Raport kończy się zawsze tym samym krokiem: przed merge'em uruchom `npm run dev` na `figma-sync` (gdy zgłosi brak pakietów: `npm install`) i porównaj story z Figmą w zakładce Design (kolory z tokenów i zmieniony komponent). W zakładce „Kod komponentu” obok sprawdź, czy klasy pochodzą z właściwych zmiennych Figmy. Merge dopiero, gdy się zgadza.
-    - PR z komponentem średnim albo trudnym: merge dopiero, gdy programista zatwierdzi PR na GitHubie (Approve). Napisz to w raporcie.
+    - Raport kończy się blokiem „Twój ruch” (sekcja „Prowadzenie za rękę”, wzór „Sprawdź i zmerguj”). Merge dopiero, gdy użytkownik potwierdzi, że story zgadza się z Figmą.
+    - PR z komponentem średnim albo trudnym: merge dopiero, gdy programista zatwierdzi PR na GitHubie (Approve). Napisz to w bloku „Twój ruch” i podaj link do PR, który użytkownik ma wysłać programiście.
+
+13. **Merge, gdy użytkownik napisze „zmerguj”.** Sam nigdy go nie zaczynasz.
+    - `gh pr checks <numer> --watch --interval 10`. Czerwone CI: nie merguj, napisz, co nie przeszło, i napraw.
+    - Zielone: `gh pr merge <numer> --merge --match-head-commit <sha>`. Potem sprawdź, że PR ma stan MERGED, a issue z `Closes #…` są zamknięte.
+    - Poczekaj na workflow Release na `main` (`gh run watch`), bo on wydaje paczkę i publikuje Storybooka. Dopiero wtedy napisz, że zmiana jest publiczna (wzór „Po merge'u”).
+
+## Prowadzenie za rękę
+
+Pisz tak, jakby po drugiej stronie była osoba, która pierwszy raz widzi ten proces i nie zna GitHuba ani terminala. Ma w każdej chwili wiedzieć: co się właśnie stało, co ma teraz zrobić i po czym pozna, że się udało.
+
+### Zasady
+
+1. **Mapa na starcie i przy każdym zatrzymaniu**, jedna linia z pogrubionym bieżącym etapem: `Figma → porównanie → kod → **Twoje sprawdzenie** → merge → publiczny Storybook`.
+2. **Każda wiadomość, po której czekasz na użytkownika, kończy się blokiem „👉 Twój ruch”.** Jeden ruch naraz, z czasem. Kroki numerowane, najwyżej 5, w każdym jedna czynność: gdzie kliknąć, co wpisać, co powinno być widać.
+3. **Podaj dokładne słowo odpowiedzi**, np. napisz „zmerguj”, oraz co zrobić, gdy coś się nie zgadza.
+4. **Pojęcie wyjaśnij przy pierwszym użyciu**, w nawiasie, kilkoma słowami: PR (paczka zmian do zatwierdzenia), merge (zatwierdzenie zmian do głównej wersji), CI (automatyczne testy na GitHubie), Publish (wysłanie zmian do biblioteki Figmy).
+5. **Linki zawsze pełne i klikalne**, prosto do miejsca: komponent w Figmie, story w Storybooku, PR. Komenda w osobnym bloku kodu. Nie każ szukać.
+6. **Nie obiecuj, czego nie sprawdziłeś.** „CI jest zielone” tylko po sprawdzeniu.
+7. Gdy użytkownik nie ma nic do zrobienia, napisz to wprost: „Nic nie musisz robić”.
+
+### Wzory
+
+**Nieopublikowane zmiany (krok 4)**
+
+> Figma → **porównanie** → kod → Twoje sprawdzenie → merge → publiczny Storybook
+>
+> Zatrzymałem się: Radio ma w Figmie zmianę, której nie ma jeszcze w bibliotece. Krycie Checked + Disabled: 30% → 50%.
+>
+> **👉 Twój ruch (ok. 1 min)**
+> 1. W Figmie otwórz panel Assets → ikona książki (Libraries) → Publish.
+> 2. W opisie wpisz, co się zmieniło, i kliknij Publish.
+> 3. Napisz tutaj „opublikowane”.
+>
+> Inaczej? „sync mimo to” = biorę zmianę bez Publish. „pomiń” = nic nie zmieniam.
+
+**Sprawdź i zmerguj (krok 12)**
+
+> Figma → porównanie → kod → **Twoje sprawdzenie** → merge → publiczny Storybook
+>
+> Kod jest gotowy i czeka w PR #78 (paczka zmian do zatwierdzenia). Jeszcze nic nie jest publiczne.
+>
+> [cała treść PR]
+>
+> **👉 Twój ruch (ok. 3 min)**
+> 1. Uruchom Storybooka (podgląd komponentów na Twoim komputerze): `npm run dev`. Gdy działa, przejdź dalej.
+> 2. Otwórz [Radio → States](http://localhost:6006/?path=/story/components-radio--states).
+> 3. Na dole kliknij zakładkę **Design**: to ten sam komponent w Figmie. Porównaj Checked + Disabled, krycie ma być 50%.
+> 4. Zgadza się? Napisz „zmerguj”. Nie zgadza się? Napisz, co widzisz, np. „kolor jest za jasny”.
+
+W kroku 3 zawsze podaj, na co patrzeć: wariant i oczekiwaną wartość z listy zmian, nie „porównaj z Figmą”. Przy zmianie tokenów wskaż story, w której token widać, i zakładkę „Kod komponentu” z tabelą zmiennych. Otwarte pytania (P1, P2…) pokaż pod blokiem jako „Możesz odpowiedzieć teraz albo później”.
+
+**Po merge'u (krok 13)**
+
+> Figma → porównanie → kod → Twoje sprawdzenie → merge → **publiczny Storybook**
+>
+> Gotowe: Radio jest w głównej wersji. Issue #77 zamknięte. Wersja paczki: bez zmian (albo: 0.3.3).
+>
+> **👉 Nic nie musisz robić.** Zmianę widać na [publicznym Storybooku](https://konradkolibski.github.io/ds-storybook-pilot/). Następnym razem zacznij tak samo: zmiana w Figmie → Publish → `/sync-design-system <link z issue>`.
+
+### Dużo komponentów naraz
+
+„Twój ruch” ma najwyżej 5 kroków także przy 30 komponentach. Zamiast wydłużać listę:
+
+1. **Bez zmian:** jedna linia („18 bez zmian, nic nie musisz robić”).
+2. **Ta sama zmiana w wielu komponentach** (np. nowy radius w 12): jedna pozycja z 2 przykładami do obejrzenia, najlepiej najmniejszym i największym. Resztę porównujesz sam (krok 10) i piszesz wprost, że użytkownik jej nie oglądał.
+3. **Reszta w porcjach po najwyżej 5 komponentów**: tabela „komponent (link do story) | na co patrzeć”. Najpierw nowe oraz średnie i trudne, potem zmiany wyglądu. Nagłówek „Porcja 1 z 3”.
+4. Po każdej porcji użytkownik pisze „dalej” albo co poprawić, np. „Badge za jasny”. Następną porcję pokazujesz dopiero wtedy.
+5. Sprawdzone komponenty odhaczaj w opisie PR, żeby dało się przerwać i wrócić później. Słowo „zmerguj” podajesz dopiero po ostatniej porcji.
+
+Pytania do designera też pokazuj najwyżej po 5, najpierw te, które blokują merge.
+
+### Gdy użytkownik utknie
+
+| Objaw | Co mu napisać |
+| --- | --- |
+| W zakładce Design ciągle „Log in to Figma”, choć logowanie przeszło | Przeglądarka blokuje ciasteczka Figmy w ramce. Brave: ikona lwa w pasku adresu → Advanced options → „Block third-party cookies” zmień na „Allow all cookies”, potem F5. Chrome: ikona przy pasku adresu → pliki cookie innych firm → zezwól dla tej strony |
+| Nie chce albo nie może się zalogować | Link „Komponent w Figmie” na górze strony Docs otwiera Figmę w osobnej karcie |
+| `npm run dev` zgłasza brak pakietów | `npm install`, potem jeszcze raz `npm run dev` |
+| W Storybooku nie widać zmiany | Lokalny folder musi być na branchu `figma-sync`. Publiczny Storybook pokazuje zmianę dopiero po merge'u |
+
+Nowy objaw, na którym ktoś utknął, dopisz do tej tabeli.
 
 ## Poziom trudności
 
@@ -139,4 +221,6 @@ CI (`.github/workflows/pr-sections.yml`) blokuje PR, który zmienia komponent ś
 | 2026-12-30 | Skill kazał czytać z Figmy wszystko przed sprawdzeniem, czy coś się zmieniło | Krok 4 (porównanie wszystkich naraz) jest przed krokiem 5 (pełny odczyt), a krok 5 tylko dla nowych i niejasnych |
 | 2026-12-30 | Sync czytał zmiany z Figmy, których designer jeszcze nie opublikował | Krok 4: ostrzeżenie „nieopublikowane zmiany” i pytanie przed zmianą kodu |
 | 2026-12-30 | Pytania ginęły po merge'u PR: o Radio 30% agent pytał trzy razy, dwa pytania z grudnia nie dostały odpowiedzi | Krok 12: stała lista w jednym issue, `figma-questions.mjs` |
+| 2026-12-30 | Raport zakładał, że czytelnik zna proces: nie mówił po kolei, co kliknąć, na co patrzeć i co odpisać | Sekcja „Prowadzenie za rękę”: mapa etapów, jeden „Twój ruch” naraz, wzory wiadomości. Krok 13 opisuje merge |
+| 2026-12-30 | Zakładka Design pokazywała ekran logowania mimo zalogowania (Brave blokuje ciasteczka w ramce) | Tabela „Gdy użytkownik utknie” |
 | 2026-12-18 | Skill nie mówił, jak budować komponenty z zachowaniem, którego Figma nie pokazuje | Sekcja „Poziom trudności”: poziom w `figma-map.json`, biblioteka zachowań, testy zachowania, pytania o zachowanie do designera i przegląd programisty przy średnich i trudnych |
