@@ -16,13 +16,14 @@ Tokens Studio nie jest już potrzebne (od 17.12.2026). Plik `tokens/tokens.json`
 
 ## Jak agent czyta zmienne
 
-1. `node scripts/figma-tokens.mjs script` wypisuje kod dla `use_figma`: `scripts/figma-variables.js` z odciskami (hashami) obecnego `tokens.json`. Cały plik ma ok. 110 KB, więc z Figmy wracają tylko różnice.
+1. `node scripts/figma-tokens.mjs script` wypisuje kod dla `use_figma`: `scripts/figma-variables.js` z odciskami (hashami) obecnego `tokens.json`. Cały plik ma ok. 110 KB, więc z Figmy wracają tylko różnice. Tokeny są podzielone na 128 koszyków i odcisk ma cały koszyk, dlatego skrypt ma ok. 4 tys. znaków, a nie 19 tys. Z Figmy wracają wszystkie tokeny ze zmienionego koszyka (ok. 6), a `apply` odrzuca te bez zmian.
+   - Wynik `retry` (ponad 12 tys. znaków zmian): `node scripts/figma-tokens.mjs script <numery koszyków>` wysyła odciski tokenów z tych koszyków, więc wracają tylko zmienione.
 2. Skrypt w Figmie zamienia każdą zmienną na token w formacie Tokens Studio. Reguły sprawdzone 17.12.2026 na wszystkich 761 tokenach pliku:
    - zestaw = `kolekcja/tryb`, ścieżka = nazwa zmiennej podzielona po `/`,
    - alias = `{nazwa.z.kropkami}`, alias z przezroczystością = `rgba({alias}, ułamek)` (Figma trzyma procenty),
    - liczba = `Npx`, tekst ze scope „Font style” = typ `fontWeights`,
    - `$extensions.com.figma.scopes` tylko gdy zmienna nie ma „All scopes”.
-3. `node scripts/figma-tokens.mjs apply <wynik.json>` nanosi zmiany bez ruszania kolejności reszty pliku i wypisuje listę „było → jest”.
+3. `node scripts/figma-tokens.mjs apply <wynik.json>` nanosi zmiany bez ruszania kolejności reszty pliku i wypisuje listę „było → jest”. Sprawdza też liczbę tokenów: gdy coś wypadło przy zapisie wyniku, przerywa zamiast usunąć token. „UWAGA, nieopublikowane zmienne” = zapytaj designera, zanim pójdziesz dalej.
 4. Pomyłka przy przepisywaniu odcisków niczego nie psuje: token z błędnym odciskiem wraca jako zmiana z tą samą wartością i `apply` go pomija.
 
 ## Próba i cofanie
@@ -68,3 +69,4 @@ Tokens Studio nie jest już potrzebne (od 17.12.2026). Plik `tokens/tokens.json`
 | 2026-12-15 | Usunięty token i `max-w-xl` = 24 px psuły aplikację po cichu, CI było zielone (issue #8) | Kontrola nazw w CI z wymogiem changesetu major, `--max-width-*` z wartościami Tailwinda. Obie rzeczy mają testy |
 | 2026-12-17 | Tokens Studio było osobnym krokiem designera i osobnym narzędziem | Zmienne czyta `/sync-design-system` (`figma-variables.js`). Próba na prawdziwym pliku: 0 różnic na 761 tokenach |
 | 2026-12-17 | Nazwa `sync-tokens` brzmiała jak komenda, a synchronizację robi `/sync-design-system tokeny` | Skill nazywa się `tokeny`: to ściągawka, nie komenda |
+| 2026-12-30 | Skrypt z odciskiem na każdy token miał 19 tys. znaków i agent przepisywał go ok. 80 s | Odciski koszyków i skrypt bez komentarzy: ok. 4 tys. znaków. Próba na prawdziwym pliku: 0 różnic na 809 tokenach |

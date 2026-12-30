@@ -18,26 +18,60 @@
     "Checked?=True, Layout=Block, Weight=Normal, Disabled=True"
   ],
   "props": {
+    "pad": {
+      "0/0/0/0": "pozostałe"
+    },
+    "gap": {
+      "xs": "pozostałe"
+    },
+    "rad": {
+      "0": "pozostałe"
+    },
+    "minH": {
+      "": "pozostałe"
+    },
+    "fill": {
+      "": "pozostałe"
+    },
+    "stroke": {
+      "": "pozostałe"
+    },
+    "sw": {
+      "1": "pozostałe"
+    },
+    "op": {
+      "1": "pozostałe",
+      "0.5": "wszystkie Disabled=True"
+    },
+    "fx": {
+      "": "pozostałe"
+    },
     "wh": {
-      "61x24": "Checked?=False, Layout=Inline, Weight=Medium, Disabled=False; Checked?=False, Layout=Inline, Weight=Medium, Disabled=True; Checked?=True, Layout=Inline, Weight=Medium, Disabled=False; Checked?=True, Layout=Inline, Weight=Medium, Disabled=True",
-      "60x24": "Checked?=False, Layout=Inline, Weight=Normal, Disabled=False; Checked?=False, Layout=Inline, Weight=Normal, Disabled=True; Checked?=True, Layout=Inline, Weight=Normal, Disabled=False; Checked?=True, Layout=Inline, Weight=Normal, Disabled=True",
+      "61x24": "wszystkie Layout=Inline, Weight=Medium",
+      "60x24": "wszystkie Layout=Inline, Weight=Normal",
       "240x24": "pozostałe"
     },
-    "pad": { "0/0/0/0": "pozostałe" },
-    "gap": { "xs": "pozostałe" },
-    "rad": { "0": "pozostałe" },
-    "minH": { "": "pozostałe" },
-    "fill": { "": "pozostałe" },
-    "stroke": { "": "pozostałe" },
-    "sw": { "1": "pozostałe" },
-    "op": { "1": "pozostałe", "0.5": "wszystkie Disabled=True" },
-    "fx": { "": "pozostałe" },
-    "txt": { "SOLID:shadcn colors/general/foreground": "pozostałe" },
-    "font": {
-      "Medium 14/20": "pozostałe",
-      "Regular 14/20": "wszystkie Weight=Normal"
+    "dir": {
+      "HORIZONTAL MIN CENTER": "pozostałe"
     },
-    "deco": { "NONE": "pozostałe" },
-    "parts.Radio - Nova": { "0 4 16 16   0 1": "pozostałe" }
+    "parts.Radio - Nova": {
+      "0 4 16 16": "pozostałe"
+    },
+    "parts.Radio - Nova.komponent": {
+      "Radio - Nova / Checked?=False, State=Default": "pozostałe",
+      "Radio - Nova / Checked?=True, State=Default": "wszystkie Checked?=True"
+    },
+    "parts.tekst": {
+      "24 2 37 20": "wszystkie Layout=Inline, Weight=Medium",
+      "24 2 36 20": "wszystkie Layout=Inline, Weight=Normal",
+      "24 2 216 20": "pozostałe"
+    },
+    "parts.tekst.kolor": {
+      "SOLID:shadcn colors/general/foreground": "pozostałe"
+    },
+    "parts.tekst.font": {
+      "Geist Medium 14/20 styl paragraph small/medium": "pozostałe",
+      "Geist Regular 14/20 styl paragraph small/normal": "wszystkie Weight=Normal"
+    }
   }
 }

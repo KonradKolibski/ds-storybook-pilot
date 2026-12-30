@@ -1,7 +1,8 @@
 // Plan dla /sync-design-system z linkiem do strony albo kilkoma linkami: co utworzyć, co sprawdzić diffem, co pominąć.
 // Wejście: lista z scripts/figma-page-components.js (use_figma). Komponenty z figma-map.json idą do sprawdzenia
-// diffem ze zrzutem, nowe do utworzenia. Jedno uruchomienie robi najwyżej LIMIT komponentów, reszta idzie
-// do gotowej komendy na następny raz, bo przy dłuższej liście agentowi kończy się kontekst.
+// diffem ze zrzutem, nowe do utworzenia. Jedno uruchomienie tworzy najwyżej LIMIT nowych komponentów, reszta idzie
+// do gotowej komendy na następny raz, bo przy dłuższej liście agentowi kończy się kontekst. Sprawdzanie nie ma limitu:
+// jedno wywołanie use_figma porównuje wszystkie znane komponenty naraz.
 // CLI: node scripts/figma-plan.mjs <lista.json> [fileKey]
 
 import fs from 'node:fs';
@@ -29,9 +30,9 @@ export function planComponents(list, map, limit = LIMIT) {
       queue.push(m ? { ...c, action: 'sprawdzę', source: m.source } : { ...c, action: 'utworzę' });
     }
   }
-  // Najpierw komponenty z kodu: sprawdzenie diffem jest szybkie, a zmiany w nich są pilniejsze niż nowe.
-  queue.sort((a, b) => (a.action === b.action ? 0 : a.action === 'sprawdzę' ? -1 : 1));
-  return { now: queue.slice(0, limit), later: queue.slice(limit), skipped };
+  const check = queue.filter((c) => c.action === 'sprawdzę');
+  const create = queue.filter((c) => c.action === 'utworzę');
+  return { now: [...check, ...create.slice(0, limit)], later: create.slice(limit), skipped };
 }
 
 /** Nazwa zestawu bez dopisku biblioteki, np. „Button - Nova” → „Button”. */
@@ -52,7 +53,7 @@ export function describePlan(plan, fileKey) {
   if (plan.skipped.length) out.push('Pominięte:', ...plan.skipped.map((c) => `- ${c.name} (${c.reason})`));
   if (plan.later.length) {
     out.push(
-      `Na następny raz (limit ${LIMIT} na uruchomienie), komenda:`,
+      `Na następny raz (limit ${LIMIT} nowych na uruchomienie), komenda:`,
       `/sync-design-system ${plan.later.map((c) => link(fileKey, c.id)).join(' ')}`,
     );
   }

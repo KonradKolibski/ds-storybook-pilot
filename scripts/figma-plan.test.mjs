@@ -34,7 +34,15 @@ test('pomija komponenty prywatne i przykłady, ale nie instancje (tych lista nie
   assert.deepEqual(plan.now.map((c) => c.name), ['Alert']);
 });
 
-test('limit 5 na uruchomienie, reszta jako gotowa komenda', () => {
+test('sprawdzanie znanych komponentów nie zużywa limitu nowych', () => {
+  const known = map.components.map((c) => ({ id: c.figmaNodeId, name: c.name, type: 'COMPONENT_SET', path: [] }));
+  const fresh = Array.from({ length: 6 }, (_, i) => ({ id: `9:${i}`, name: `Nowy ${i}`, type: 'COMPONENT_SET', path: [] }));
+  const plan = planComponents([...fresh, ...known], map);
+  assert.equal(plan.now.length, known.length + 5);
+  assert.equal(plan.later.length, 1);
+});
+
+test('limit 5 nowych na uruchomienie, reszta jako gotowa komenda', () => {
   const many = Array.from({ length: 8 }, (_, i) => ({ id: `9:${i}`, name: `Nowy ${i}`, type: 'COMPONENT_SET', path: [] }));
   const plan = planComponents(many, map);
   assert.equal(plan.now.length, 5);

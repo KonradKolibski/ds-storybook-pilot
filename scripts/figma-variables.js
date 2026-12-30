@@ -1,10 +1,16 @@
-/* global figma, __INDEX__ -- skrypt działa we wtyczce Figmy (use_figma), nie w Node */
+/* global figma, __BUCKETS__, __INDEX__ -- skrypt działa we wtyczce Figmy (use_figma), nie w Node */
 // Tokeny prosto ze zmiennych Figmy, w formacie tokens/tokens.json (ten sam, który dawało Tokens Studio). Tylko odczyt.
-// Nie wklejaj tego pliku wprost: `node scripts/figma-tokens.mjs script` wstawia w miejsce __INDEX__ odciski obecnego
-// tokens.json i wypisuje gotowy kod dla use_figma. Skrypt odsyła tylko różnice, bo cały plik (ok. 110 KB) jest za duży.
+// Nie wklejaj tego pliku wprost: `node scripts/figma-tokens.mjs script` wstawia odciski obecnego tokens.json i wypisuje
+// skrócony kod dla use_figma. Tokeny są podzielone na koszyki, a odcisk ma cały koszyk, nie każdy token: agent przepisuje
+// ok. 1 KB zamiast 15 KB. Z Figmy wracają tokeny z koszyków, w których coś się zmieniło, a `apply` odrzuca te bez zmian.
 // Wynik zapisz do pliku i uruchom: node scripts/figma-tokens.mjs apply <plik>.
 
-const INDEX = __INDEX__; // { "<odcisk zestawu i nazwy>": "<odcisk tokenu>" }
+// Odcisk każdego koszyka.
+const BUCKETS = __BUCKETS__.split(',');
+// null albo, w drugim podejściu, { "<odcisk zestawu i nazwy>": "<odcisk tokenu>" } dla podanych koszyków.
+const INDEX = __INDEX__;
+// Więcej znaków w odpowiedzi = wynik `retry`: drugie podejście z odciskami tokenów z tych koszyków.
+const LIMIT = 12000;
 
 // CONVERT-START (te funkcje testuje scripts/figma-tokens.test.mjs)
 const hash = (s) => {
@@ -15,6 +21,8 @@ const hash = (s) => {
   }
   return x.toString(36);
 };
+const bucketOf = (key, count) => parseInt(key, 36) % count;
+const bucketHash = (list) => hash([...list].sort().join());
 const hx = (n) => Math.round(n * 255).toString(16).padStart(2, '0');
 const num = (n) => String(Math.round(n * 10000) / 10000);
 const ref = (name) => '{' + name.split('/').join('.') + '}';
@@ -52,22 +60,30 @@ async function toToken(v, x, aliasName) {
 const names = {};
 const aliasName = async (id) => (names[id] ??= (await figma.variables.getVariableByIdAsync(id))?.name ?? '?' + id);
 
-const sets = [];
-const changes = [];
-const seen = new Set();
+const all = [];
+const buckets = BUCKETS.map(() => []);
 for (const c of await figma.variables.getLocalVariableCollectionsAsync()) {
-  if (!c.variableIds.length) continue; // pusta kolekcja-separator, np. „---”
+  // Pusta kolekcja-separator, np. „---”.
+  if (!c.variableIds.length) continue;
   const vars = [];
   for (const id of c.variableIds) vars.push(await figma.variables.getVariableByIdAsync(id));
   for (const m of c.modes) {
     const set = `${c.name}/${m.name}`;
-    sets.push(set);
     for (const v of vars) {
       const token = await toToken(v, v.valuesByMode[m.modeId], aliasName);
       const key = hash(set + '\u0001' + v.name);
-      seen.add(key);
-      if (INDEX[key] !== hash(JSON.stringify(token))) changes.push({ set, name: v.name, token });
+      const h = hash(JSON.stringify(token));
+      const b = bucketOf(key, BUCKETS.length);
+      buckets[b].push(key + h);
+      all.push({ b, key, h, v, hidden: c.hiddenFromPublishing || v.hiddenFromPublishing, out: { set, name: v.name, token } });
     }
   }
 }
-return { sets, changes, removed: Object.keys(INDEX).filter((k) => !seen.has(k)) };
+const changed = BUCKETS.flatMap((h, i) => (h === bucketHash(buckets[i]) ? [] : [i]));
+const list = all.filter((t) => changed.includes(t.b) && INDEX?.[t.key] !== t.h);
+const changes = [];
+for (const t of list) changes.push(!t.hidden && (await t.v.getPublishStatusAsync()) !== 'CURRENT' ? { ...t.out, draft: true } : t.out);
+if (!INDEX && JSON.stringify(changes).length > LIMIT) return { retry: changed };
+const seen = new Set(all.map((t) => t.key));
+// `count` pozwala sprawdzić, czy przy zapisywaniu wyniku nic nie wypadło.
+return { count: all.length, buckets: changed, changes, ...(INDEX && { removed: Object.keys(INDEX).filter((k) => !seen.has(k)) }) };

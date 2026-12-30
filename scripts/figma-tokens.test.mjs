@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { applyChanges, entries, figmaScript, index, loadConvert } from './figma-tokens.mjs';
+import { applyChanges, bucketIndex, entries, figmaScript, index, loadConvert } from './figma-tokens.mjs';
 
 const json = JSON.parse(fs.readFileSync('tokens/tokens.json', 'utf8'));
 const { toToken } = loadConvert();
@@ -29,8 +29,38 @@ test('konwersja zmiennych Figmy daje tokeny jak w tokens.json (przypadki z prawd
 test('odciski: jeden na token, klucze się nie powtarzają, kod dla Figmy mieści się w limicie use_figma', () => {
   const all = entries(json);
   assert.equal(Object.keys(index(json)).length, all.length);
-  assert.ok(figmaScript(json).length < 50000, 'use_figma przyjmuje do 50 000 znaków kodu');
-  assert.match(figmaScript(json), /const INDEX = \{"/);
+  assert.ok(figmaScript(json).length < 6000, 'agent przepisuje kod w całości, więc ma być krótki');
+  assert.match(figmaScript(json), /const INDEX = null;/);
+  // Drugie podejście: odciski tokenów tylko z podanych koszyków.
+  const detailed = figmaScript(json, [0, 1]);
+  assert.match(detailed, /const INDEX = \{"/);
+  assert.ok(detailed.length < 7000);
+  const AsyncFunction = (async () => {}).constructor;
+  for (const code of [figmaScript(json), detailed]) assert.doesNotThrow(() => new AsyncFunction('figma', code));
+});
+
+test('koszyki: zmiana jednego tokenu zmienia odcisk jednego koszyka', () => {
+  const next = structuredClone(json);
+  next['shadcn colors/shadcn']['shadcn colors'].general.primary.$value = '#123456';
+  const [a, b] = [bucketIndex(json), bucketIndex(next)];
+  assert.equal(a.length, 128);
+  assert.equal(a.filter((h, i) => h !== b[i]).length, 1);
+});
+
+test('koszyki: token, którego Figma nie odesłała, jest usunięty, a reszta koszyka zostaje', () => {
+  const { bucketOf } = loadConvert();
+  const gone = entries(json).find((e) => e.set === 'spacing/shadcn' && e.name === '3xs');
+  const bucket = bucketOf(gone.key, 128);
+  const rest = entries(json).filter((e) => bucketOf(e.key, 128) === bucket && e.key !== gone.key);
+  assert.ok(rest.length > 0);
+  const { log, drafts } = applyChanges(json, {
+    buckets: [bucket],
+    changes: rest.map((e, i) => ({ set: e.set, name: e.name, token: e.token, ...(i === 0 && { draft: true }) })),
+  });
+  assert.equal(log.length, 1);
+  assert.match(log[0], /3xs/);
+  assert.throws(() => applyChanges(json, { count: 809, buckets: [bucket], changes: rest.map((e) => ({ set: e.set, name: e.name, token: e.token })) }), /niepełny/);
+  assert.deepEqual(drafts, [], 'szkic liczy się tylko przy tokenie, który się zmienił');
 });
 
 test('bez różnic plik zostaje bajt w bajt', () => {

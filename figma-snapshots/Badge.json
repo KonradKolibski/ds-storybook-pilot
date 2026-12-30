@@ -18,11 +18,21 @@
     "Variant=Info, State=Focus"
   ],
   "props": {
-    "wh": { "48x20": "pozostałe" },
-    "pad": { "3xs/xs/3xs/xs": "pozostałe" },
-    "gap": { "2xs": "pozostałe" },
-    "rad": { "radius-full": "pozostałe" },
-    "minH": { "": "pozostałe" },
+    "wh": {
+      "48x20": "pozostałe"
+    },
+    "pad": {
+      "3xs/xs/3xs/xs": "pozostałe"
+    },
+    "gap": {
+      "2xs": "pozostałe"
+    },
+    "rad": {
+      "radius-full": "pozostałe"
+    },
+    "minH": {
+      "": "pozostałe"
+    },
     "fill": {
       "SOLID:shadcn colors/general/primary": "pozostałe",
       "SOLID:shadcn colors/general/secondary": "wszystkie Variant=Secondary",
@@ -37,10 +47,38 @@
       "": "pozostałe",
       "SOLID:shadcn colors/general/border": "wszystkie Variant=Outline"
     },
-    "sw": { "1": "pozostałe" },
-    "op": { "1": "pozostałe" },
-    "fx": { "": "pozostałe", "DROP_SHADOW:2:0:v": "wszystkie State=Focus" },
-    "txt": {
+    "sw": {
+      "1": "pozostałe"
+    },
+    "op": {
+      "1": "pozostałe"
+    },
+    "parts.Spinner": {
+      "ukryty 12x12": "pozostałe"
+    },
+    "parts.Left icon": {
+      "ukryty 12x12": "pozostałe"
+    },
+    "parts.Right icon": {
+      "ukryty 12x12": "pozostałe"
+    },
+    "dir": {
+      "HORIZONTAL CENTER CENTER": "pozostałe"
+    },
+    "fx": {
+      "": "pozostałe",
+      "DROP_SHADOW:0,0:0:2:shadcn colors/focus/ring": "wszystkie State=Focus"
+    },
+    "parts.Spinner.komponent": {
+      "Spinner / Type=Default, Size=Small": "pozostałe"
+    },
+    "parts.Left icon.komponent": {
+      "Lucide / square-dashed": "pozostałe"
+    },
+    "parts.tekst": {
+      "8 2 32 16": "pozostałe"
+    },
+    "parts.tekst.kolor": {
       "SOLID:shadcn colors/general/primary foreground": "wszystkie Variant=Primary",
       "SOLID:shadcn colors/general/secondary foreground": "wszystkie Variant=Secondary",
       "SOLID:shadcn colors/general/foreground": "pozostałe",
@@ -49,10 +87,29 @@
       "SOLID:shadcn colors/general/warning foreground": "wszystkie Variant=Warning",
       "SOLID:shadcn colors/general/info foreground": "wszystkie Variant=Info"
     },
-    "font": { "SemiBold 12/16": "pozostałe" },
-    "deco": { "NONE": "pozostałe" },
-    "parts.Spinner": { "ukryty 12x12": "pozostałe" },
-    "parts.Left icon": { "ukryty 12x12": "pozostałe" },
-    "parts.Right icon": { "ukryty 12x12": "pozostałe" }
+    "parts.tekst.font": {
+      "Geist SemiBold 12/16 styl paragraph mini/bold": "pozostałe"
+    },
+    "parts.Right icon.komponent": {
+      "Lucide / square-dashed": "pozostałe"
+    },
+    "def.⮑ Icon left": {
+      "INSTANCE_SWAP": "pozostałe"
+    },
+    "def.Show left icon": {
+      "BOOLEAN": "pozostałe"
+    },
+    "def.Show right icon": {
+      "BOOLEAN": "pozostałe"
+    },
+    "def.⮑ Icon right": {
+      "INSTANCE_SWAP": "pozostałe"
+    },
+    "def.Label": {
+      "TEXT": "pozostałe"
+    },
+    "def.Show spinner": {
+      "BOOLEAN": "pozostałe"
+    }
   }
 }
