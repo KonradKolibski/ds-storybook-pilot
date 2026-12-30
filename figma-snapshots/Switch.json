@@ -65,18 +65,16 @@
       "SOLID:shadcn colors/general/muted + SOLID:alpha/black/switch/alpha-20@0.20": "pozostałe",
       "SOLID:shadcn colors/general/primary": "wszystkie State=Checked focus; wszystkie State=Checked"
     },
-    "parts.Toggle": {
-      "1 1 16 16 rad radius-full": "Size=Default, State=Unchecked; Size=Default, State=Unchecked focus; Size=Default, State=Unchecked disabled",
-      "15 1 16 16 rad radius-full": "Size=Default, State=Checked focus",
-      "16 1 16 16 rad radius-full": "Size=Default, State=Checked",
-      "14 1 16 16 rad radius-full": "Size=Default, State=Checked disabled",
-      "1 1 12 12 rad radius-full": "pozostałe",
-      "11 1 12 12 rad radius-full": "Size=Small, State=Checked focus; Size=Small, State=Checked",
-      "1 1 20 20 rad radius-full": "Size=Large, State=Unchecked; Size=Large, State=Unchecked focus; Size=Large, State=Unchecked disabled",
-      "19 1 20 20 rad radius-full": "Size=Large, State=Checked focus; Size=Large, State=Checked; Size=Large, State=Checked disabled"
-    },
     "parts.Toggle.kolor": {
       "SOLID:shadcn colors/general/primary foreground": "pozostałe"
+    },
+    "parts.Toggle": {
+      "1 1 16 16 rad radius-full": "pozostałe",
+      "15 1 16 16 rad radius-full": "Size=Default, State=Checked focus; Size=Default, State=Checked; Size=Default, State=Checked disabled",
+      "1 1 12 12 rad radius-full": "Size=Small, State=Unchecked; Size=Small, State=Unchecked focus; Size=Small, State=Unchecked disabled",
+      "11 1 12 12 rad radius-full": "Size=Small, State=Checked focus; Size=Small, State=Checked; Size=Small, State=Checked disabled",
+      "1 1 20 20 rad radius-full": "Size=Large, State=Unchecked; Size=Large, State=Unchecked focus; Size=Large, State=Unchecked disabled",
+      "19 1 20 20 rad radius-full": "Size=Large, State=Checked focus; Size=Large, State=Checked; Size=Large, State=Checked disabled"
     }
   }
 }

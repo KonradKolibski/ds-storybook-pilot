@@ -890,7 +890,7 @@
   "--color-secondary": {
     "css": "--ds-color-secondary",
     "figma": "shadcn colors/general/secondary",
-    "light": "#b1a4db",
+    "light": "#bfdbfe",
     "dark": "#27292a"
   },
   "--color-secondary-foreground": {
