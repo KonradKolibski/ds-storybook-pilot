@@ -1,5 +1,5 @@
 # Ścieżka B: Publish biblioteki w Figmie → Worker → repository_dispatch → issue „Zmieniono: …”.
-# Issue zawiera linki do zmienionych komponentów i gotową komendę /sync-design-system dla developera DS.
+# Issue zawiera linki do zmienionych komponentów i komendę /sync-design-system (bez linku bierze wszystkie otwarte issue) dla developera DS.
 # Issue powstaje tylko, gdy zmienił się komponent z kodu (figma-map.json) albo tokeny.
 # Figma dzieli duży Publish na kilka webhooków: części tego samego Publish dopisują się do jednego issue.
 # Równoległe uruchomienia czekają na blokadę (tag figma-issue-lock), żeby nie nadpisać sobie treści issue.

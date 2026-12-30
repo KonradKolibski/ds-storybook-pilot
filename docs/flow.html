@@ -213,7 +213,7 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <section class="phase">
     <h3 class="ph-t">Skill w Claude Code</h3>
     <div class="blk m"><div class="top"><span class="who">Developer DS · Claude Code</span><span class="badge">Ręcznie</span></div>
-     <h4>Uruchamia <code>/sync-design-system &lt;link&gt;</code></h4><p>Link z issue, do komponentu albo do całej strony Figmy. Sam <code>/sync-design-system tokeny</code> synchronizuje tylko tokeny. Potem czekanie. <span class="t">1 min + 5–10 min</span></p></div>
+     <h4>Uruchamia <code>/sync-design-system</code></h4><p>Bez linku agent bierze wszystkie otwarte issue z Figmy i wypisuje, co w nich jest. Link do issue, komponentu albo strony Figmy zawęża zakres. Potem czekanie. <span class="t">1 min + 5–10 min</span></p></div>
     <div class="ar"></div>
     <div class="gates">
      <p>Agent (Claude Code + Figma MCP), po kolei</p>
@@ -370,12 +370,12 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <ul class="list">
     <li><div><b>Designer</b><span>Zmienia komponent lub zmienne w Figmie</span></div><em>praca projektowa</em></li>
     <li><div><b>Designer</b><span>Publish biblioteki z opisem</span></div><em>1 min</em></li>
-    <li><div><b>Developer DS</b><span><code>/sync-design-system</code> z linkiem z issue</span></div><em>1 min</em></li>
+    <li><div><b>Developer DS</b><span><code>/sync-design-system</code>, bez linku</span></div><em>1 min</em></li>
     <li class="x"><div><b>Developer DS + Designer</b><span>Review z raportem, gdy bramka jest czerwona albo zmiana to major</span></div><em>5–15 min</em></li>
     <li class="x"><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko major</span></div><em>5 min+</em></li>
    </ul>
    <div class="per">
-    <div><strong>Zmiana samych tokenów</strong>3 ręczne kroki: zmiana, Publish, <code>/sync-design-system tokeny</code>. Dalej samo, aż do aplikacji. Wyjątek: usunięty token zatrzymuje PR.</div>
+    <div><strong>Zmiana samych tokenów</strong>3 ręczne kroki: zmiana, Publish, <code>/sync-design-system</code>. Dalej samo, aż do aplikacji. Wyjątek: usunięty token zatrzymuje PR.</div>
     <div><strong>Zmiana struktury komponentu</strong>3 ręczne kroki: zmiana, publish, <code>/sync-design-system</code>. Review tylko przy czerwonej bramce lub major.</div>
     <div><strong>Tokeny i komponent naraz</strong>Jeden Publish i jedno <code>/sync-design-system</code>: najpierw tokeny, potem komponent. Wszystko trafia do jednego PR „Figma sync”, który bramki sprawdzają raz.</div>
    </div>
@@ -389,12 +389,12 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <ul class="list">
     <li><div><b>Designer</b><span>Zmienia komponent lub zmienne w Figmie</span></div><em>praca projektowa</em></li>
     <li><div><b>Designer</b><span>Publish biblioteki z opisem</span></div><em>1 min</em></li>
-    <li><div><b>Developer DS</b><span><code>/sync-design-system</code> z linkiem z issue</span></div><em>1 min</em></li>
+    <li><div><b>Developer DS</b><span><code>/sync-design-system</code>, bez linku</span></div><em>1 min</em></li>
     <li><div><b>Developer DS + Designer</b><span>Równolegle: designer sprawdza wygląd na lokalnym Storybooku (<code>npm run dev</code>), developer kod. Potem merge PR w repo DS</span></div><em>5–15 min</em></li>
     <li><div><b>Developer aplikacji</b><span>Review PR od Renovate, tylko minor i major</span></div><em>5 min+</em></li>
    </ul>
    <div class="per">
-    <div><strong>Zmiana samych tokenów</strong>4 ręczne kroki: zmiana, Publish, <code>/sync-design-system tokeny</code>, review. W aplikacjach zwykle auto-merge. Usunięty token to major, więc tam review.</div>
+    <div><strong>Zmiana samych tokenów</strong>4 ręczne kroki: zmiana, Publish, <code>/sync-design-system</code>, review. W aplikacjach zwykle auto-merge. Usunięty token to major, więc tam review.</div>
     <div><strong>Zmiana struktury komponentu</strong>4 ręczne kroki w DS + review PR w każdej z 4 aplikacji.</div>
     <div><strong>Tokeny i komponent naraz</strong>Jeden Publish i jedno <code>/sync-design-system</code>, najpierw tokeny, potem komponent. Jeden PR „Figma sync”: 4 ręczne kroki, jeden review i jedno sprawdzenie na lokalnym Storybooku.</div>
    </div>
@@ -456,7 +456,7 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
    <tr><td data-l="Pojęcie">Plan synchronizacji</td><td data-l="Co to jest">Lista, którą <code>/sync-design-system</code> pokazuje przed startem przy linku do strony albo kilku linkach.</td><td data-l="U nas"><span class="st ok">działa</span>Sprawdzone 17.12.2026: link do strony Radio dał plan z 3 komponentami. Skrypty <code>figma-page-components.js</code> (lista komponentów ze strony Figmy) i <code>figma-plan.mjs</code> (podział: utworzę, sprawdzę, pominięte, na następny raz). Instancje i przykłady odpadają same.</td></tr>
    <tr><td data-l="Pojęcie">Claude Code</td><td data-l="Co to jest">Agent AI do pracy z kodem, w terminalu albo aplikacji.</td><td data-l="U nas"><span class="st ok">działa</span>Wykonuje <code>/sync-design-system</code> i pilnuje reguł zapisanych w skillach.</td></tr>
    <tr><td data-l="Pojęcie">Skill</td><td data-l="Co to jest">Zapisana instrukcja dla Claude Code, uruchamiana komendą albo automatycznie przy pasującym zadaniu.</td><td data-l="U nas"><span class="st ok">działa</span>W repo: <code>sync-design-system</code>, <code>tokeny</code>, <code>storybook-stories</code>. Gdy coś umknie, dopisujemy regułę do skilla w tym samym PR.</td></tr>
-   <tr><td data-l="Pojęcie">/sync-design-system</td><td data-l="Co to jest">Nasz skill do synchronizacji jednego komponentu.</td><td data-l="U nas"><span class="st ok">działa</span>Developer DS uruchamia go z linkiem z issue. Agent aktualizuje komponent, stories i changeset. Sprawdzone 14.12 na Switchu <code>lg</code>.</td></tr>
+   <tr><td data-l="Pojęcie">/sync-design-system</td><td data-l="Co to jest">Nasz skill do synchronizacji tokenów i komponentów z Figmy do kodu.</td><td data-l="U nas"><span class="st ok">działa</span>Developer DS uruchamia go bez linku: agent wypisuje otwarte issue i synchronizuje wszystkie w jednym PR. Bez issue sprawdza tokeny i wszystkie komponenty z kodu. Link do issue albo do Figmy zawęża zakres. Agent aktualizuje komponent, stories i changeset. Sprawdzone 14.12 na Switchu <code>lg</code>.</td></tr>
    <tr><td data-l="Pojęcie">Claude Code Action</td><td data-l="Co to jest">Claude Code uruchamiany w GitHub Actions.</td><td data-l="U nas"><span class="st pl">plan</span>Drugi agent robiący AI review w PR (wersja 2).</td></tr>
    <tr><td data-l="Pojęcie">Figma Console MCP / Desktop Bridge</td><td data-l="Co to jest">Nieoficjalny serwer MCP (open source) z pluginem do Figmy Desktop. Daje agentowi pełny dostęp do Plugin API.</td><td data-l="U nas">Oceniony 11.12: nie w głównym flow. Działa tylko z otwartą Figmą Desktop. Ryzyka: wykonuje dowolny kod, WebSocket bez uwierzytelnienia, jeden autor. Ewentualnie pilotaż jako zamiennik Tokens Studio.</td></tr>
   </tbody></table>
@@ -527,7 +527,7 @@ body[data-p="g"] header,body[data-p="g"] main,body[data-p="f"] .gl{display:none!
   </tbody></table>
   <h3 id="procesy">Nasze procesy</h3><p class="gl-sub">Rozgałęzienia i kolejność kroków pokazuje schemat wyżej (wersja 1 i wersja 2).</p>
   <table class="stack proc"><thead><tr><th>Proces</th><th>Kiedy</th><th>Przebieg</th><th>Ręcznie</th></tr></thead><tbody>
-   <tr><td data-l="Proces">Sync z Figmy (jedna ścieżka)</td><td data-l="Kiedy">Każda zmiana w bibliotece: wartości tokenów, struktura komponentu albo oba naraz.</td><td data-l="Przebieg"><span class="st ok">działa</span>Od 18.12 na schemacie jedna ścieżka. Wcześniej były dwie (A: tokeny, B: komponent), bo tokeny szły osobnym pushem z Tokens Studio. Publish → webhook → Worker → issue → <code>/sync-design-system &lt;link&gt;</code> → agent: najpierw tokeny, potem komponenty → PR „Figma sync” → CI → review. Sprawdzone 17.12.2026: 2 zmienione kolory odczytane ze zmiennych Figmy i wydane w 0.3.0, a jedno uruchomienie dało tokeny i 3 komponenty Radio w PR #60. Same tokeny: <code>/sync-design-system tokeny</code>.</td><td data-l="Ręcznie">Publish (designer), <code>/sync-design-system</code> (developer DS), review.</td></tr>
+   <tr><td data-l="Proces">Sync z Figmy (jedna ścieżka)</td><td data-l="Kiedy">Każda zmiana w bibliotece: wartości tokenów, struktura komponentu albo oba naraz.</td><td data-l="Przebieg"><span class="st ok">działa</span>Od 18.12 na schemacie jedna ścieżka. Wcześniej były dwie (A: tokeny, B: komponent), bo tokeny szły osobnym pushem z Tokens Studio. Publish → webhook → Worker → issue → <code>/sync-design-system</code> → agent: lista issue, najpierw tokeny, potem komponenty → PR „Figma sync” → CI → review. Sprawdzone 17.12.2026: 2 zmienione kolory odczytane ze zmiennych Figmy i wydane w 0.3.0, a jedno uruchomienie dało tokeny i 3 komponenty Radio w PR #60. Same tokeny: <code>/sync-design-system tokeny</code>.</td><td data-l="Ręcznie">Publish (designer), <code>/sync-design-system</code> (developer DS), review.</td></tr>
    <tr><td data-l="Proces">Komponent opublikowany wcześniej, którego nie ma w kodzie</td><td data-l="Kiedy">Komponent jest w bibliotece Figmy, ale nie ma go w Storybooku (Publish był przed podłączeniem webhooka albo issue zamknięto bez synca).</td><td data-l="Przebieg"><span class="st ok">działa</span>Sprawdzone 17.12.2026 na stronie Radio. Bez nowego Publish i bez issue. W Figmie skopiuj link do zestawu wariantów albo do całej strony (Copy link to selection). W Claude Code: <code>/sync-design-system &lt;link&gt;</code>, można podać kilka linków. Przy linku do strony agent pokazuje plan do potwierdzenia: co utworzy, co sprawdzi diffem, co pominie (prywatne <code>_</code> i <code>.</code>, ramki z przykładami). Najwyżej 5 komponentów na uruchomienie, na resztę daje gotową komendę. Każdy nowy komponent dostaje kod, story, wpis w <code>figma-map.json</code> i zrzut. Changeset minor, więc w aplikacjach Renovate czeka na review.</td><td data-l="Ręcznie">Link i <code>/sync-design-system</code>, potem lokalny Storybook i merge.</td></tr>
    <tr><td data-l="Proces">Usunięty albo przemianowany token</td><td data-l="Kiedy">Zmienna zniknęła z Figmy.</td><td data-l="Przebieg"><span class="st ok">działa</span>CI zatrzymuje PR z listą nazw. Pomyłka → przywrócenie w Figmie. Celowo → changeset major.</td><td data-l="Ręcznie">Decyzja designera.</td></tr>
    <tr><td data-l="Proces">Review w repo DS (wersja 1)</td><td data-l="Kiedy">Każdy PR.</td><td data-l="Przebieg"><span class="st ok">działa</span>Developer sprawdza kod, designer wygląd. Pytania z PR designer dostaje w czacie Claude Code, razem z całą treścią PR, i tam odpowiada. Przy komponencie średnim albo trudnym designer odpowiada też na pytania o zachowanie, a programista sprawdza punkty z listy „Do sprawdzenia przez programistę” i zatwierdza PR (Approve). Niezgodność → poprawka i ponowne CI.</td><td data-l="Ręcznie">Zawsze, 5–15 min.</td></tr>
