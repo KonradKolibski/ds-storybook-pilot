@@ -4,7 +4,9 @@ import { test } from "node:test";
 import {
   buildIssue,
   closableIssues,
+  describeIssues,
   fetchComponentIndex,
+  issueNumbers,
   mergeStates,
   readState,
   render,
@@ -72,7 +74,7 @@ test("Publish całej biblioteki: Button w jednym wierszu na górze, reszta zwini
   assert.match(issue.body, /\| Accordion - Nova \| nowy \| 20 \|/);
   assert.match(
     issue.body,
-    /^\/sync-design-system https:\/\/www\.figma\.com\/design\/F\/\?node-id=1953-29720$/m,
+    /```\n\/sync-design-system\n```/,
   );
   assert.doesNotMatch(issue.body, /\| (Large|Default|Small) \|/);
 });
@@ -179,7 +181,7 @@ test("indeks: jedno zapytanie o komponenty pliku, ponowienie po 429, pojedyncze 
   );
 });
 
-test("Publish samych zmiennych: issue „Zmieniono: tokeny” z komendą /sync-design-system tokeny", () => {
+test("Publish samych zmiennych: issue „Zmieniono: tokeny” z komendą /sync-design-system", () => {
   const issue = buildIssue(
     { ...publish, created_components: [], modified_variables: [{ key: "v1", name: "general/primary" }] },
     map,
@@ -187,12 +189,10 @@ test("Publish samych zmiennych: issue „Zmieniono: tokeny” z komendą /sync-d
   );
   assert.equal(issue.skip, false);
   assert.equal(issue.title, "Zmieniono: tokeny");
-  assert.match(issue.body, /\/sync-design-system tokeny/);
+  assert.match(issue.body, /```\n\/sync-design-system\n```/);
   assert.match(issue.body, /### Tokeny \(1\)\n- zmienione \(1\): `general\/primary`/);
-  // Z komponentem z kodu komenda jest jedna: /sync-design-system i tak zaczyna od tokenów.
   const both = buildIssue({ ...publish, modified_variables: [{ key: "v1" }] }, map, index);
   assert.match(both.title, /^Zmieniono: Button - Nova, tokeny/);
-  assert.doesNotMatch(both.body, /sync-design-system tokeny/);
 });
 
 
@@ -213,4 +213,33 @@ test("lista tokenów w issue: grupy nowe, zmienione, usunięte i skrót przy dł
   assert.match(issue.body, /- nowe \(1\): `spacing\/huge`/);
   assert.match(issue.body, /- zmienione \(35\): `raw\/c0`.*`raw\/c29` i 5 więcej/);
   assert.match(issue.body, /- usunięte \(1\): `radius\/old`/);
+});
+
+test("lista issue: każdy komponent z kodu raz, tokeny policzone, reszta pominięta", () => {
+  const createdAt = "2026-12-30T09:14:00Z";
+  const button = render(summarize({ ...publish, modified_variables: [{ key: "v1" }] }, map, index), map).body;
+  const again = render(summarize(publish, map, index), map).body;
+  const text = describeIssues(
+    [
+      { number: 84, title: "Zmieniono: Button - Nova", body: again, createdAt },
+      { number: 83, title: "Zmieniono: Button - Nova, tokeny", body: button, createdAt },
+      { number: 12, title: "Stare", body: "issue sprzed 17.12.2026", createdAt },
+    ],
+    map,
+  );
+  assert.match(text, /^Otwarte issue z Figmy: 3\n- #12 .*przeczytaj treść issue\.\n- #83 \(30\.12, 10:14\): Button, tokeny: 1\. Opis: Changed button\n- #84 /);
+  assert.match(text, /^Do sprawdzenia: tokeny i komponenty \(1\): Button$/m);
+  assert.match(text, /^Poza kodem, pomijam: 41$/m);
+  assert.match(text, /^Node'y: 1953:29720$/m);
+});
+
+test("bez otwartych issue: wszystkie komponenty z figma-map.json", () => {
+  const text = describeIssues([], map);
+  assert.match(text, /^Brak otwartych issue/);
+  for (const m of map.components) assert.ok(text.includes(m.figmaNodeId), m.name);
+});
+
+test("numer issue z argumentu: liczba, #liczba albo link", () => {
+  assert.deepEqual(issueNumbers(["80", "#81", "https://github.com/o/r/issues/82", "https://github.com/o/r/issues/83#issuecomment-1"]), [80, 81, 82, 83]);
+  assert.throws(() => issueNumbers(["https://www.figma.com/design/F/?node-id=1-2"]), /To nie jest numer/);
 });

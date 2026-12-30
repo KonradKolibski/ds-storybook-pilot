@@ -201,9 +201,6 @@ export function render(state, map) {
   const row = (g) =>
     `| ${esc(g.name)} | ${g.changes.join(", ")} | ${g.variants || "–"} | ${g.link ? `[otwórz](${g.link})` : "brak linku"} | ${g.mapped ? `\`${g.mapped.source}\`` : "brak w kodzie"} |`;
   const header = ["| Komponent | Zmiana | Warianty | Figma | Plik w kodzie |", "| --- | --- | --- | --- | --- |"];
-  const commands = inCode.filter((g) => g.link).map((g) => `/sync-design-system ${g.link}`);
-  // Każde /sync-design-system zaczyna od tokenów, więc osobna komenda jest potrzebna tylko bez komponentów z kodu.
-  if (!commands.length && hasTokens) commands.push("/sync-design-system tokeny");
 
   const body = [
     `**Publish biblioteki** w pliku ${esc(state.file_name)} przez ${esc(state.triggered_by) || "designera"}.`,
@@ -233,10 +230,11 @@ export function render(state, map) {
     "### Do zrobienia (developer DS)",
     "Uruchom w Claude Code, w repo ds-storybook-pilot:",
     "```",
-    commands.join("\n") || "/sync-design-system <link do komponentu w Figmie>",
+    "/sync-design-system",
     "```",
     "",
-    "`/sync-design-system` zamknie to issue, gdy zsynchronizuje wszystko z listy wyżej.",
+    "Bez linku komenda bierze wszystkie otwarte issue z Figmy. Tylko to jedno: dopisz po spacji link do tego issue.",
+    "Issue zamknie się samo po merge'u, gdy wszystko z listy wyżej będzie zsynchronizowane.",
     "",
     `<!-- figma-publish ${Buffer.from(JSON.stringify(state)).toString("base64")} -->`,
   ].join("\n");
@@ -274,4 +272,53 @@ export function closableIssues(issues, syncedNodeIds, map) {
       return state && state.groups.filter((g) => mappedOf(g, map)).every((g) => synced.has(g.nodeId));
     })
     .map((issue) => issue.number);
+}
+
+/** Numery issue z argumentów: `80`, `#80` albo link do issue na GitHubie. */
+export function issueNumbers(args) {
+  return args.map((arg) => {
+    const m = /^#?(\d+)$/.exec(arg) ?? /\/issues\/(\d+)(?:[?#].*)?$/.exec(arg);
+    if (!m) throw new Error(`To nie jest numer ani link do issue: ${arg}`);
+    return Number(m[1]);
+  });
+}
+
+const when = (iso) =>
+  new Date(iso).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+/** Lista issue do pokazania użytkownikowi i node'y komponentów z kodu, każdy raz. Bez issue: wszystkie komponenty z mapy. */
+export function describeIssues(issues, map) {
+  if (!issues.length)
+    return [
+      "Brak otwartych issue z Figmy. Do sprawdzenia: tokeny i wszystkie komponenty z kodu.",
+      `Node'y: ${map.components.map((m) => m.figmaNodeId).filter(Boolean).join(" ")}`,
+    ].join("\n");
+  const nodes = new Map();
+  const outside = new Set();
+  const lines = [...issues]
+    .sort((a, b) => a.number - b.number)
+    .map((issue) => {
+      const head = `- #${issue.number} (${when(issue.createdAt)})`;
+      const state = readState(issue.body);
+      if (!state) return `${head}: ${issue.title}. Bez zapisanej listy zmian, przeczytaj treść issue.`;
+      const names = [];
+      for (const g of state.groups) {
+        const mapped = mappedOf(g, map);
+        if (!mapped) outside.add(g.id);
+        else {
+          names.push(mapped.name + (g.changes.includes("usunięty") ? " (usunięty w Figmie)" : ""));
+          nodes.set(mapped.figmaNodeId, mapped.name);
+        }
+      }
+      const tokens = Object.values(state.variables).reduce((n, v) => n + v.count, 0);
+      if (tokens) names.push(`tokeny: ${tokens}`);
+      return `${head}: ${names.join(", ") || "nic z kodu"}${state.description ? `. Opis: ${state.description}` : ""}`;
+    });
+  return [
+    `Otwarte issue z Figmy: ${issues.length}`,
+    ...lines,
+    `Do sprawdzenia: tokeny${nodes.size ? ` i komponenty (${nodes.size}): ${[...nodes.values()].join(", ")}` : ""}`,
+    ...(outside.size ? [`Poza kodem, pomijam: ${outside.size}`] : []),
+    `Node'y: ${[...nodes.keys()].join(" ") || "brak"}`,
+  ].join("\n");
 }

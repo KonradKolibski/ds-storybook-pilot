@@ -5,7 +5,7 @@ description: Droga tokenów z Figmy do kodu: zmienne Figmy czytane przez /sync-d
 
 # Tokeny: zmienne Figmy → kod
 
-Kolejność: designer zmienia zmienne w Figmie i robi Publish → issue „Zmieniono: tokeny” → `/sync-design-system tokeny` (albo dowolne `/sync-design-system`, które zawsze zaczyna od tokenów) → `tokens/tokens.json`, `npm run tokens` → PR „Figma sync”.
+Kolejność: designer zmienia zmienne w Figmie i robi Publish → issue „Zmieniono: tokeny” → `/sync-design-system` (zawsze zaczyna od tokenów; same tokeny: `/sync-design-system tokeny`) → `tokens/tokens.json`, `npm run tokens` → PR „Figma sync”.
 
 Tokens Studio nie jest już potrzebne (od 17.12.2026). Plik `tokens/tokens.json` ma dalej jego format, więc build się nie zmienił.
 
